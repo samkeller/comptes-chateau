@@ -96,7 +96,7 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
   )
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
+    <div className="h-dvh flex flex-col overflow-hidden p-safe">
       {
         showConfigDialog &&
         <UserConfigDialog hideDialog={() => setShowConfigDialog(false)} />
@@ -183,7 +183,7 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
           visible={isMobileMenuVisible}
           onHide={() => setIsMobileMenuVisible(false)}
           position="left"
-          className="w-full max-w-xs"
+          className="w-full max-w-xs p-safe"
           style={{ width: "100%", maxWidth: "20rem" }}
         >
           <div className="flex flex-col h-full">
