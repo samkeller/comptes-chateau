@@ -15,15 +15,14 @@ Ce fichier est maintenu par l'agent ; le développeur valide et déplace.
  
 - [ ] [LOW] Notifications : pousser les nouvelles notifications en temps réel via le flux SSE existant (`/events/stream`) plutôt qu'au chargement de l'accueil
 - [ ] [LOW] Notifications : purger périodiquement `notification` / `notification_dismissal` (> 30 jours) dans le cron nocturne
-- [ ] [LOW] Remplacer les `Record<string, any>` de JobExecutionLogService (erreurs ESLint no-explicit-any)
  
 ### In Progress
 
-- [x] Corriger les erreurs ESLint existantes (react-hooks/set-state-in-effect) dans Sprite.tsx et EditableString.tsx
+- [ ]
  
 ### Review
 
-- [ ]
+- [x] Lint à zéro erreur sur node / react / shared (branche fix-lint) : react-hooks/set-state-in-effect, react-refresh/only-export-components (hooks de contexte et utilitaires de priorité extraits dans leurs propres fichiers), no-explicit-any de JobExecutionLogService
 
 ### Done ✓
 

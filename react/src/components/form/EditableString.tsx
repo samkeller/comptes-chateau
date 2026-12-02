@@ -26,10 +26,6 @@ export default function EditableString({
     const id = useId();
     const customTooltipClass = "editable-string-tooltip-" + id.replace(/:/g, "-");
 
-    // Hors édition, la valeur affichée est directement celle de la prop :
-    // le brouillon n'est initialisé qu'au démarrage de l'édition.
-    const displayedValue = isEditing ? draftValue : value;
-
     const startEdition = () => {
         if (disabled) {
             return;
@@ -70,7 +66,7 @@ export default function EditableString({
             <div className={"w-full flex items-center gap-2 " + (className ?? "")}>
                 <InputText
                     className="w-full px-2 py-1"
-                    value={displayedValue}
+                    value={draftValue}
                     onChange={(event) => setDraftValue(event.target.value)}
                     onKeyDown={onInputKeyDown}
                     autoFocus
