@@ -13,6 +13,11 @@
     min-width: 0;
 }
 
+/* Le toast fait 100% - indent et est décalé de 20px du bord : sans indent il dépasse de 20px de l'autre côté sur mobile */
+.p-toast {
+    --toast-indent: 40px;
+}
+
 .p-component.p-card.light {
         background-color: var(--surface-100) !important;
 }
