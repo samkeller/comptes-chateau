@@ -1,4 +1,4 @@
-import { Dialog } from "primereact/dialog"
+import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import KanbanColumn from "../../../interfaces/kanban/KanbanColumn"
 import { useState } from "react";
 import { Button } from "primereact/button";
@@ -149,12 +149,10 @@ export default function KanbanTaskDialog({
     );
 
     return (
-        <Dialog
+        <AppDialog
             visible
             onHide={() => closeDialog(false)}
-            className={isMobile
-                ? "m-0 h-dvh max-h-dvh w-screen max-w-none rounded-none p-0"
-                : "h-[90vh] w-[90vw] max-w-300 p-0"}
+            size="xl"
             contentClassName="flex flex-col min-h-0 flex-1 overflow-hidden"
             closeOnEscape
             dismissableMask
@@ -199,6 +197,6 @@ export default function KanbanTaskDialog({
                 }
             </div>
 
-        </Dialog>
+        </AppDialog>
     )
 }

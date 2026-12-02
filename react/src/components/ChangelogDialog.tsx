@@ -1,4 +1,4 @@
-import { Dialog } from "primereact/dialog";
+import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import changelog from "@assets/CHANGELOG.md?raw";
 import { MarkdownRenderer } from "./atoms/MarkdownRenderer";
 import Sprite from "./atoms/Sprite/Sprite";
@@ -10,7 +10,7 @@ interface ChangelogDialogProps {
 export default function ChangelogDialog({ hideDialog }: ChangelogDialogProps) {
 
     return (
-        <Dialog
+        <AppDialog
             visible={true} onHide={hideDialog}
             header={
                 <div className="flex items-center gap-2">
@@ -18,11 +18,11 @@ export default function ChangelogDialog({ hideDialog }: ChangelogDialogProps) {
                     <h2>Changelog</h2>
                 </div>
             }
-            className="w-[95vw] sm:w-[80vw] md:w-[60vw] lg:w-[50vw]"
+            size="md"
             modal
             dismissableMask
         >
             <MarkdownRenderer>{changelog}</MarkdownRenderer>
-        </Dialog>
+        </AppDialog>
     );
 }

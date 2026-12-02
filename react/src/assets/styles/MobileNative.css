@@ -1,0 +1,38 @@
+/*
+ * Couche plateforme mobile : ce qui fait qu'une PWA se comporte comme une app installée
+ * plutôt qu'un site dans un navigateur. Aucun style visuel ici, uniquement du comportement.
+ */
+
+@layer base {
+    html {
+        /* Supprime le flash gris/bleu au tap (iOS/Android) : les boutons PrimeReact ont leur propre :active */
+        -webkit-tap-highlight-color: transparent;
+        /* Pas d'agrandissement automatique du texte en paysage (iOS) */
+        -webkit-text-size-adjust: 100%;
+        /* Le scroll vit dans <main> : pas de pull-to-refresh ni de rebond de toute la page */
+        overscroll-behavior: none;
+    }
+
+    /* Pas de délai d'attente du double-tap : le click part immédiatement */
+    button,
+    a,
+    [role="button"] {
+        touch-action: manipulation;
+    }
+
+    /* Un appui long sur un contrôle ne sélectionne pas son libellé (le contenu, lui, reste sélectionnable) */
+    button,
+    [role="button"] {
+        user-select: none;
+        -webkit-user-select: none;
+    }
+}
+
+/*
+ * Écarte le contenu des zones système (encoche, Dynamic Island, barre d'accueil).
+ * Requiert viewport-fit=cover (index.html), sinon env() vaut 0.
+ * À poser sur toute surface qui touche les bords de l'écran : shell, sidebar, dialog plein écran.
+ */
+@utility p-safe {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}

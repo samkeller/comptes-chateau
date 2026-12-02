@@ -24,8 +24,9 @@ export default defineConfig(({ mode }) => ({
         name: 'Les choco-sous',
         short_name: 'Choco-sous',
         description: 'Application de gestion de comptes partagés',
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
+        // Fond de page du thème sombre (--surface-100) : pas de splash blanc au lancement
+        theme_color: '#374151',
+        background_color: '#374151',
         display: 'standalone',
         orientation: 'portrait',
         scope: '/',

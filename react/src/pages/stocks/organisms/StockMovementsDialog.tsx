@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Column } from "primereact/column";
 import { DataTable } from "primereact/datatable";
-import { Dialog } from "primereact/dialog";
+import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import StockDashboardService from "@/services/stocks/StockDashboardService";
 import { formatDistanceToNow, parseDateToDisplay } from "@/utils/DatesUtils";
 import StockMovementTypeTag from "../atoms/StockMovementTypeTag";
@@ -35,7 +35,7 @@ export default function StockMovementsDialog({ refreshKey, onClose }: StockMovem
     }, [loadMovements, refreshKey]);
 
     return (
-        <Dialog visible onHide={onClose} header="Historique" style={{ width: "min(32rem, 95vw)" }}>
+        <AppDialog visible onHide={onClose} header="Historique" size="sm">
             <DataTable
                 value={movements}
                 dataKey="id"
@@ -73,6 +73,6 @@ export default function StockMovementsDialog({ refreshKey, onClose }: StockMovem
                     body={(movement: StockMovement) => <StockMovementTypeTag type={movement.type} />}
                 />
             </DataTable>
-        </Dialog>
+        </AppDialog>
     );
 }
