@@ -2,7 +2,7 @@
 import { Button } from "primereact/button";
 import { InputText } from "primereact/inputtext";
 import { Tooltip } from "primereact/tooltip";
-import { KeyboardEvent, useEffect, useId, useState } from "react";
+import { KeyboardEvent, useId, useState } from "react";
 
 interface EditableStringProps {
     value: string;
@@ -26,11 +26,9 @@ export default function EditableString({
     const id = useId();
     const customTooltipClass = "editable-string-tooltip-" + id.replace(/:/g, "-");
 
-    useEffect(() => {
-        if (!isEditing) {
-            setDraftValue(value);
-        }
-    }, [value, isEditing]);
+    // Hors édition, la valeur affichée est directement celle de la prop :
+    // le brouillon n'est initialisé qu'au démarrage de l'édition.
+    const displayedValue = isEditing ? draftValue : value;
 
     const startEdition = () => {
         if (disabled) {
@@ -41,7 +39,6 @@ export default function EditableString({
     };
 
     const cancelEdition = () => {
-        setDraftValue(value);
         setIsEditing(false);
     };
 
@@ -73,7 +70,7 @@ export default function EditableString({
             <div className={"w-full flex items-center gap-2 " + (className ?? "")}>
                 <InputText
                     className="w-full px-2 py-1"
-                    value={draftValue}
+                    value={displayedValue}
                     onChange={(event) => setDraftValue(event.target.value)}
                     onKeyDown={onInputKeyDown}
                     autoFocus

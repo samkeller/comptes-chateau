@@ -23,6 +23,8 @@ export default function XpLeaderboardPage() {
     }, []);
 
     useEffect(() => {
+        // Chargement initial des données de la page (état piloté par l'API).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         void loadData();
     }, [loadData]);
 

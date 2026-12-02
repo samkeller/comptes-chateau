@@ -3,7 +3,8 @@ import { KANBAN_TASK_PRIORITIES, type KanbanTaskPriority } from "@chocosous/shar
 import { useRef, useState } from "react";
 import { OverlayPanel } from "primereact/overlaypanel";
 import { ListBox } from "primereact/listbox";
-import PriorityFlag, { getPriorityColor, getPriorityLabel } from "./PriorityFlag";
+import PriorityFlag from "./PriorityFlag";
+import { getPriorityColor, getPriorityLabel } from "./priorityUtils";
 import { SelectItem } from "primereact/selectitem";
 
 interface PriorityFlagSelectProps {

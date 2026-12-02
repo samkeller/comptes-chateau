@@ -2,7 +2,7 @@ import { Dialog } from "primereact/dialog";
 import UserAvatar from "./atoms/UserAvatar";
 import { Button } from "primereact/button";
 import { useState } from "react";
-import { useConnectedUser } from "../context/ConnectedUserContext";
+import { useConnectedUser } from "../context/useConnectedUser";
 import { useNavigate } from "react-router-dom";
 import UserService from "../services/UserService";
 

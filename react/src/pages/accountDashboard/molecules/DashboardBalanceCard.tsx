@@ -22,7 +22,7 @@ export default function DashboardBalanceCard({ overview }: DashboardBalanceCardP
     };
 
 
-    const timeLineValues = [{
+    const timeLineValues = useMemo(() => [{
         labelSuffix: "fin du mois",
         value: overview.forecastBalanceMonthEnd,
         displayValue: toMonetaryAmount(overview.forecastBalanceMonthEnd),
@@ -30,12 +30,9 @@ export default function DashboardBalanceCard({ overview }: DashboardBalanceCardP
         labelSuffix: "3 mois",
         value: overview.forecastBalanceThreeMonths,
         displayValue: toMonetaryAmount(overview.forecastBalanceThreeMonths)
-    }]
+    }], [overview.forecastBalanceMonthEnd, overview.forecastBalanceThreeMonths]);
 
-    const currentForecastValue = useMemo(() =>
-        timeLineValues[timelineActiveIndex],
-        [timelineActiveIndex, timeLineValues]
-    );
+    const currentForecastValue = timeLineValues[timelineActiveIndex];
 
     return (
         <Card title="Solde" className="h-full">

@@ -1,5 +1,5 @@
 import { Card } from "primereact/card";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import DashboardService from "../../../services/DashboardService";
 import type { MonthlyAggregateByPoste } from "@chocosous/shared";
 import MonthlyPosteChart from "./MonthlyPosteChart";
@@ -34,20 +34,7 @@ export default function MonthlyDashboard({ accountId }: MonthlyDashboardProps) {
         return [fromDate, now];
     });
 
-    useEffect(() => {
-        loadDashboardData();
-        new AccountLinePosteService().getAllAccountPostes(accountId)
-            .then((postes) => {
-                setPostes(postes);
-                setSelectedPostes(postes); // Par défaut, tous les postes sont sélectionnés
-            })
-    }, [accountId]);
-
-    useEffect(() => {
-        loadDashboardData();
-    }, [dateRange, selectedPostes]);
-
-    const loadDashboardData = (): void => {
+    const loadDashboardData = useCallback((): void => {
         if (!dateRange[0] || !dateRange[1]) return;
 
         setLoading(true);
@@ -70,7 +57,21 @@ export default function MonthlyDashboard({ accountId }: MonthlyDashboardProps) {
             .finally(() => {
                 setLoading(false);
             });
-    };
+    }, [accountId, dateRange, selectedPostes]);
+
+    useEffect(() => {
+        new AccountLinePosteService().getAllAccountPostes(accountId)
+            .then((postes) => {
+                setPostes(postes);
+                setSelectedPostes(postes); // Par défaut, tous les postes sont sélectionnés
+            })
+    }, [accountId]);
+
+    useEffect(() => {
+        // Rechargement des agrégats à chaque changement de période/postes (état piloté par l'API).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        loadDashboardData();
+    }, [loadDashboardData]);
 
     return (
         <Card className="flex-1 min-w-0" title="Statistiques mensuelles par poste">

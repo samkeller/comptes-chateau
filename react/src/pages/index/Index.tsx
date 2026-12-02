@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "primereact/card";
 import { ProgressSpinner } from "primereact/progressspinner";
-import { useConnectedUser } from "../../context/ConnectedUserContext";
+import { useConnectedUser } from "../../context/useConnectedUser";
 import AccountService from "../../services/AccountService";
 import DashboardService from "../../services/DashboardService";
 import { toMonetaryAmount } from "../../utils/NumberUtils";

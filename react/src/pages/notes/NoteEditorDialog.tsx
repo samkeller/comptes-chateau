@@ -5,7 +5,7 @@ import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
 import { useState } from "react";
 import MarkdownEditor from "@/components/form/markdown/MarkdownEditor";
-import { useGlobalToast } from "@/context/GlobalToastContext";
+import { useGlobalToast } from "@/context/useGlobalToast";
 import { useScreen } from "@/hooks/useScreen";
 import NotesService from "@/services/notes/NotesService";
 import { toNoteBody } from "./hooks/noteAutosaver";

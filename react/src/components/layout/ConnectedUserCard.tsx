@@ -1,6 +1,6 @@
 import UserAvatar from "@/components/atoms/UserAvatar";
-import { useConnectedUser } from "@/context/ConnectedUserContext";
-import { useXpFeedbackPulse } from "@/context/XpFeedbackContext";
+import { useConnectedUser } from "@/context/useConnectedUser";
+import { useXpFeedbackPulse } from "@/context/useXpFeedbackPulse";
 import { useScreen } from "@/hooks/useScreen";
 import { getUserFullProgress } from "@/utils/levelProgress";
 import { ProgressBar } from "primereact/progressbar";

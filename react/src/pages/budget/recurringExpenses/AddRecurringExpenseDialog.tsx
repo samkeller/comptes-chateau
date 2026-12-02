@@ -12,7 +12,7 @@ import type { RecurringExpenseFrequency } from "@chocosous/shared";
 import RecurringExpenseService from '../../../services/RecurringExpenseService';
 import { FloatLabel } from 'primereact/floatlabel';
 import { Calendar } from 'primereact/calendar';
-import { useGlobalToast } from '../../../context/GlobalToastContext';
+import { useGlobalToast } from '../../../context/useGlobalToast';
 import AccountLineNatureService from '../../../services/AccountLineNatureService';
 import AccountLinePosteService from '../../../services/AccountLinePosteService';
 import { generatePath, useNavigate, useOutletContext, useParams } from 'react-router-dom';

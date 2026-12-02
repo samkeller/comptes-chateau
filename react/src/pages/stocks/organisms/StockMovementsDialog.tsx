@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Column } from "primereact/column";
 import { DataTable } from "primereact/datatable";
 import { Dialog } from "primereact/dialog";
@@ -21,12 +21,18 @@ export default function StockMovementsDialog({ refreshKey, onClose }: StockMovem
     const [movements, setMovements] = useState<StockMovement[]>([]);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
+    const loadMovements = useCallback((): void => {
         setLoading(true);
         dashboardService.getLastMovements(HISTORY_LIMIT)
             .then(setMovements)
             .finally(() => setLoading(false));
-    }, [refreshKey]);
+    }, []);
+
+    useEffect(() => {
+        // Rechargement de l'historique à chaque modification du stock (état piloté par l'API).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        loadMovements();
+    }, [loadMovements, refreshKey]);
 
     return (
         <Dialog visible onHide={onClose} header="Historique" style={{ width: "min(32rem, 95vw)" }}>

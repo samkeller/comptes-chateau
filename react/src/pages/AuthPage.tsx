@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Password } from "primereact/password";
 import { Button } from "primereact/button";
 import { Card } from "primereact/card";
 import AuthService from "../services/AuthService";
 import { useNavigate } from "react-router-dom";
 import ChocoChou from "@assets/images/chocochou.png";
-import { useGlobalToast } from "../context/GlobalToastContext";
+import { useGlobalToast } from "../context/useGlobalToast";
 import { SelectButton } from "primereact/selectbutton";
-import { useConnectedUser } from "../context/ConnectedUserContext";
+import { useConnectedUser } from "../context/useConnectedUser";
 import CatsChase from "@/components/atoms/Sprite/CatsChase";
 import { useScreen } from "@/hooks/useScreen";
 import { Checkbox } from "primereact/checkbox";
@@ -24,8 +24,6 @@ export default function AuthPage() {
     const navigate = useNavigate();
     const showGlobalToast = useGlobalToast();
     const { refreshUser } = useConnectedUser();
-    
-    useEffect(() => { setError(null) }, [password])
 
     const submit = async () => {
         setLoading(true);
@@ -73,7 +71,10 @@ export default function AuthPage() {
                     </div>
                     <Password
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                            setPassword(e.target.value);
+                            setError(null);
+                        }}
                         feedback={false}
                         toggleMask
                         placeholder="Mot de passe"

@@ -1,4 +1,4 @@
-import { useGlobalToast } from "@/context/GlobalToastContext"
+import { useGlobalToast } from "@/context/useGlobalToast"
 import { useAccountId } from "@/hooks/useAccountId"
 import AccountLine from "@/interfaces/AccountLine"
 import AccountLineService from "@/services/AccountLineService"

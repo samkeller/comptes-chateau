@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import RecurringExpense from "../../../interfaces/RecurringExpense";
 import RecurringExpenseService from "../../../services/RecurringExpenseService";
 import { Button } from "primereact/button";
@@ -9,7 +9,7 @@ import { Message } from "primereact/message";
 import { formatDistanceToNow } from "@/utils/DatesUtils";
 import { Tooltip } from "primereact/tooltip";
 import { ConfirmPopup, confirmPopup } from "primereact/confirmpopup";
-import { useGlobalToast } from "@/context/GlobalToastContext";
+import { useGlobalToast } from "@/context/useGlobalToast";
 import JobService from "@/services/JobService";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAccountId } from "@/hooks/useAccountId";
@@ -21,15 +21,17 @@ export default function RecurringExpenses() {
     const showGlobalToast = useGlobalToast();
     const jobService = new JobService()
 
-    useEffect(() => {
-        loadRecurringExpenses()
-    }, [accountId])
-
-    const loadRecurringExpenses = async () => {
+    const loadRecurringExpenses = useCallback(async () => {
         const service = new RecurringExpenseService()
         const expenses = await service.getAccountRecurringExpenses(accountId)
         setRecurringExpenses(expenses)
-    }
+    }, [accountId])
+
+    useEffect(() => {
+        // Chargement des dépenses récurrentes du compte (état piloté par l'API).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        void loadRecurringExpenses()
+    }, [loadRecurringExpenses])
 
     const actionsBody = (data: RecurringExpense) => {
         if (!data) return null

@@ -23,7 +23,6 @@ export default function TakeStockUnitButton({
 
     useEffect(() => {
         if (!confirming) {
-            setProgress(100);
             return;
         }
 
@@ -48,6 +47,7 @@ export default function TakeStockUnitButton({
 
     function handleClick() {
         if (!confirming) {
+            setProgress(100);
             setConfirming(true);
             return;
         }

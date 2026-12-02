@@ -4,7 +4,7 @@ import { Button } from "primereact/button";
 import { parseBanquePostaleCsv } from "../../utils/banquePostaleCsvParser";
 import BanquePostaleService from "@/services/BanquePostaleService";
 import BanquePostaleImportResult from "@/interfaces/Externals/BanquePostaleImportResult";
-import { useGlobalToast } from "@/context/GlobalToastContext";
+import { useGlobalToast } from "@/context/useGlobalToast";
 
 interface BanquePostaleCsvImportProps {
     accountId: number;

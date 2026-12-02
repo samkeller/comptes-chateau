@@ -4,7 +4,7 @@ import { Card } from "primereact/card";
 import InputSearch from "@/components/atoms/primereact/InputSearch";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { useEffect, useMemo, useState } from "react";
-import { useGlobalToast } from "@/context/GlobalToastContext";
+import { useGlobalToast } from "@/context/useGlobalToast";
 import { PageTemplate } from "@/pages/PageTemplate";
 import NotesService from "@/services/notes/NotesService";
 import NoteEditorDialog from "./NoteEditorDialog";

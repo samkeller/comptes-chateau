@@ -152,14 +152,17 @@ export default function StockItemsTable({ locations, overview, filterLocationId,
         filters,
     };
 
-    useEffect(() => {
-        if (locations && selectedLocationId !== null && !locations.some((location) => location.id === selectedLocationId)) {
-            setFilters((current) => ({
-                ...current,
-                locationId: { value: null, matchMode: FilterMatchMode.EQUALS },
-            }));
-        }
-    }, [locations, selectedLocationId]);
+    // Un lieu filtré qui n'existe plus (supprimé ou hors périmètre) est retiré
+    // du filtre pendant le rendu, sans effet de synchronisation.
+    const hasUnknownLocation = Boolean(
+        locations && selectedLocationId !== null && !locations.some((location) => location.id === selectedLocationId),
+    );
+    if (hasUnknownLocation) {
+        setFilters((current) => ({
+            ...current,
+            locationId: { value: null, matchMode: FilterMatchMode.EQUALS },
+        }));
+    }
 
     useEffect(() => {
         let active = true;
@@ -174,6 +177,8 @@ export default function StockItemsTable({ locations, overview, filterLocationId,
             active = false;
             window.clearTimeout(timeout);
         };
+        // lazyState est reconstruit à chaque rendu : ses champs sont listés un à un.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filters, includeEmpty, refreshKey, sortField, sortOrder]);
 
     const setFilter = (field: string, value: unknown, matchMode = FilterMatchMode.EQUALS): void => {

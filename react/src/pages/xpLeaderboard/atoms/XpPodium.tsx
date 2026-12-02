@@ -1,4 +1,4 @@
-import { useConnectedUser } from "@/context/ConnectedUserContext";
+import { useConnectedUser } from "@/context/useConnectedUser";
 import { useEffect, useMemo, useState } from "react";
 import UserService from "@/services/UserService";
 import { User } from "@/interfaces/core/User";
@@ -17,25 +17,15 @@ export default function XpPodium() {
             .catch(() => setUsers([]));
     }, []);
 
-    useEffect(() => {
-        if (!connectedUser) {
-            return;
-        }
-
-        setUsers((previousUsers) => {
-            const hasConnectedUser = previousUsers.some((user) => user.id === connectedUser.id);
-
-            if (!hasConnectedUser) {
-                return [...previousUsers, connectedUser];
-            }
-
-            return previousUsers.map((user) => (user.id === connectedUser.id ? connectedUser : user));
-        });
-    }, [connectedUser]);
-
+    // Le classement est dérivé : l'utilisateur connecté est fusionné à la volée
+    // pour refléter son XP courant sans dupliquer d'état.
     const rankedUsers = useMemo(() => {
-        return [...users].sort((a, b) => b.totalXp - a.totalXp);
-    }, [users]);
+        const mergedUsers = connectedUser
+            ? [...users.filter((user) => user.id !== connectedUser.id), connectedUser]
+            : users;
+
+        return [...mergedUsers].sort((a, b) => b.totalXp - a.totalXp);
+    }, [connectedUser, users]);
 
     const topThree = rankedUsers.slice(0, 3);
 

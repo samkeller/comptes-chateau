@@ -12,26 +12,26 @@ interface SpriteProps {
 }
 
 export default function Sprite({ catVariant: variant, actionVariant }: SpriteProps) {
-    const [currentStep, setCurrentStep] = useState(0);
-
     const { rowNumber, animationSteps, frameDuration } = catsStepsVariations[actionVariant];
     const imgSrc = variant === "toulouse" ? toulouseSprite : berliozSprite;
 
     const size = 64; // Taille du sprite en pixels
 
-    // 1. Réinitialiser la frame à 0 dès que l'action change
-    useEffect(() => {
-        setCurrentStep(0);
-    }, [actionVariant]);
+    // La frame courante est indexée par action : changer d'action repart
+    // naturellement de la frame 0 sans effet de synchronisation.
+    const [stepByAction, setStepByAction] = useState<Record<string, number>>({});
+    const currentStep = stepByAction[actionVariant] ?? 0;
 
-    // 2. Mettre à jour l'intervalle avec animationSteps & frameDuration en dépendance
     useEffect(() => {
         const intervalId = setInterval(() => {
-            setCurrentStep((prevStep) => (prevStep + 1) % animationSteps);
+            setStepByAction((previousSteps) => ({
+                ...previousSteps,
+                [actionVariant]: ((previousSteps[actionVariant] ?? 0) + 1) % animationSteps,
+            }));
         }, frameDuration);
 
         return () => clearInterval(intervalId);
-    }, [animationSteps, frameDuration]);
+    }, [actionVariant, animationSteps, frameDuration]);
 
     const [offsetX, offsetY] = [
         currentStep * size, // Décalage horizontal basé sur le step actuel

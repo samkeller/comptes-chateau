@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "primereact/button";
 import { Card } from "primereact/card";
 import { Column } from "primereact/column";
@@ -7,7 +7,7 @@ import { DataTable } from "primereact/datatable";
 import { InputText } from "primereact/inputtext";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Dropdown } from "primereact/dropdown";
-import { useGlobalToast } from "../../../context/GlobalToastContext";
+import { useGlobalToast } from "../../../context/useGlobalToast";
 import { AccountLinePoste } from "../../../interfaces/AccountLinePoste";
 import { DEFAULT_SETUP_COLOR, fromColorPickerValue, isHexColor, toColorPickerValue } from "../setupUtils";
 import AccountLinePosteService from "../../../services/AccountLinePosteService";
@@ -39,6 +39,16 @@ export default function PosteSetupCard() {
     const [postes, setPostes] = useState<AccountLinePoste[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
 
+    const loadPostes = useCallback((accountId: number): void => {
+        setLoading(true);
+        service
+            .getAllAccountPostes(accountId)
+            .then(setPostes)
+            .finally(() => {
+                setLoading(false);
+            });
+    }, [])
+
     useEffect(() => {
         accountService.getAllAccounts().then((data) => {
             setAccounts(data);
@@ -50,19 +60,11 @@ export default function PosteSetupCard() {
 
     useEffect(() => {
         if (selectedAccountId !== null) {
+            // Chargement des postes du compte sélectionné (état piloté par l'API).
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             loadPostes(selectedAccountId);
         }
-    }, [selectedAccountId]);
-
-    const loadPostes = (accountId: number): void => {
-        setLoading(true);
-        service
-            .getAllAccountPostes(accountId)
-            .then(setPostes)
-            .finally(() => {
-                setLoading(false);
-            });
-    }
+    }, [loadPostes, selectedAccountId]);
 
     const [draftByPosteId, setDraftByPosteId] = useState<Record<number, SavePostePayload>>({
         [NEW_POSTE_ROW_ID]: buildEmptyPosteDraft()
@@ -189,7 +191,7 @@ export default function PosteSetupCard() {
         const dialog = confirmDialog({
             group: POSTE_CONFIRM_GROUP,
             header: "Supprimer le poste",
-            message: `Le poste \"${poste.label}\" sera supprime. ${poste.linkedAccountLines ?? 0} operation(s) liee(s) passeront a null. Continuer ?`,
+            message: `Le poste "${poste.label}" sera supprime. ${poste.linkedAccountLines ?? 0} operation(s) liee(s) passeront a null. Continuer ?`,
             icon: "pi pi-exclamation-triangle",
             acceptClassName: "p-button-danger",
             accept: () => {

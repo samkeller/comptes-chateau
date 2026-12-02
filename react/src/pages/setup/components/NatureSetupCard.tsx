@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "primereact/button";
 import { Card } from "primereact/card";
 import { Checkbox, CheckboxChangeEvent } from "primereact/checkbox";
@@ -8,7 +8,7 @@ import { DataTable } from "primereact/datatable";
 import { InputText } from "primereact/inputtext";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { BooleanIcon } from "../../../components/datatableBodys/BooleanIcon";
-import { useGlobalToast } from "../../../context/GlobalToastContext";
+import { useGlobalToast } from "../../../context/useGlobalToast";
 import { AccountLineNature } from "../../../interfaces/AccountLineNature";
 import { DEFAULT_SETUP_COLOR, fromColorPickerValue, isHexColor, toColorPickerValue } from "../setupUtils";
 import AccountLineNatureService from "../../../services/AccountLineNatureService";
@@ -41,11 +41,7 @@ export default function NatureSetupCard() {
         [NEW_NATURE_ROW_ID]: buildEmptyNatureDraft()
     });
 
-    useEffect(() => {
-        loadNatures();
-    }, []);
-
-    const loadNatures = (): void => {
+    const loadNatures = useCallback((): void => {
         setLoading(true);
         service
             .getAllNatures()
@@ -53,7 +49,13 @@ export default function NatureSetupCard() {
             .finally(() => {
                 setLoading(false);
             });
-    }
+    }, []);
+
+    useEffect(() => {
+        // Chargement initial des natures (état piloté par l'API).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        loadNatures();
+    }, [loadNatures]);
 
 
 
@@ -181,7 +183,7 @@ export default function NatureSetupCard() {
         const dialog = confirmDialog({
             group: NATURE_CONFIRM_GROUP,
             header: "Supprimer la nature",
-            message: `La nature \"${nature.label}\" sera supprimee. ${nature.linkedAccountLines ?? 0} operation(s) liee(s) perdront leur nature. Continuer ?`,
+            message: `La nature "${nature.label}" sera supprimee. ${nature.linkedAccountLines ?? 0} operation(s) liee(s) perdront leur nature. Continuer ?`,
             icon: "pi pi-exclamation-triangle",
             acceptClassName: "p-button-danger",
             accept: () => {

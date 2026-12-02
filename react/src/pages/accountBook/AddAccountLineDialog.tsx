@@ -14,7 +14,7 @@ import AccountLinePosteDropdown from "@/components/atoms/accountLine/AccountLine
 import AccountLineService from "../../services/AccountLineService";
 import AccountService from "../../services/AccountService";
 import { parseDateToDDMMYYYY, parseDDMMYYYYToDate } from "../../utils/DatesUtils";
-import { useGlobalToast } from "../../context/GlobalToastContext";
+import { useGlobalToast } from "../../context/useGlobalToast";
 import { useScreen } from "@/hooks/useScreen";
 import { useAccountId } from "@/hooks/useAccountId";
 import { generatePath, useNavigate, useOutletContext, useParams } from "react-router-dom";
@@ -76,7 +76,7 @@ export default function AddAccountLineDialog() {
         };
 
         fetchData();
-    }, [accountId, accountLineId]);
+    }, [accountId, accountLineId, isEditing]);
 
     const targetAccountOptions = accounts
         .filter((a) => a.id !== accountId)

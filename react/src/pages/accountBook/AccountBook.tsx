@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import AccountLine from "../../interfaces/AccountLine"
 import { DataTable, DataTablePageEvent } from "primereact/datatable"
 import { Column, ColumnFilterElementTemplateOptions } from "primereact/column"
@@ -51,11 +51,7 @@ export default function AccountBook() {
         }
     });
 
-    useEffect(() => {
-        loadAccountLines();
-    }, [lazyState, accountId]);
-
-    const loadAccountLines = async () => {
+    const loadAccountLines = useCallback(async () => {
         setLoading(true)
         try {
             const lines = await accountLineService.getAccountLinesLazy(accountId, lazyState)
@@ -64,7 +60,13 @@ export default function AccountBook() {
         } finally {
             setLoading(false)
         }
-    }
+    }, [accountId, lazyState])
+
+    useEffect(() => {
+        // Chargement des lignes à chaque changement de page/filtre (état piloté par l'API).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        void loadAccountLines();
+    }, [loadAccountLines]);
 
     const checkedRowFilterTemplate = (options: ColumnFilterElementTemplateOptions) => {
         if (options.value === null) {
