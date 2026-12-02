@@ -17,8 +17,8 @@ export default function Sprite({ catVariant: variant, actionVariant }: SpritePro
 
     const size = 64; // Taille du sprite en pixels
 
-    // La frame courante est indexée par action : changer d'action repart
-    // naturellement de la frame 0 sans effet de synchronisation.
+    // La frame courante est mémorisée par action : une action démarre à la frame 0,
+    // puis reprend là où elle s'était arrêtée si on y revient (animations cycliques).
     const [stepByAction, setStepByAction] = useState<Record<string, number>>({});
     const currentStep = stepByAction[actionVariant] ?? 0;
 
