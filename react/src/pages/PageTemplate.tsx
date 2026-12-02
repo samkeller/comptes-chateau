@@ -135,7 +135,7 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
             popup
             model={[
               {
-                label: "Reglages",
+                label: "Réglages",
                 icon: "pi pi-cog",
                 command: () => setShowConfigDialog(true),
               },
@@ -144,25 +144,20 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
                 icon: "pi pi-history",
                 command: () => setShowChangelogDialog(true),
               },
+              { separator: true },
+              {
+                label: "Déconnexion",
+                icon: "pi pi-power-off",
+                command: logout,
+              },
             ]}
           />
           <Button
             icon="pi pi-ellipsis-v"
             text
             rounded
-            tooltip="Actions"
-            tooltipOptions={{ position: "left" }}
-            className="p-1 w-6 h-6"
+            aria-label="Actions"
             onClick={(event) => quickActionsMenuRef.current?.toggle(event)}
-          />
-          <Button
-            icon="pi pi-power-off"
-            severity="danger"
-            text
-            rounded
-            tooltip="Deconnexion"
-            onClick={logout}
-            {...isMobile && { className: "p-1 w-6 h-6" }}
           />
         </div>
       </header>
