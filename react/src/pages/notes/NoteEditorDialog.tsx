@@ -1,12 +1,11 @@
 import type { NoteDto } from "@chocosous/shared";
 import { Button } from "primereact/button";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
-import { Dialog } from "primereact/dialog";
+import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { InputText } from "primereact/inputtext";
 import { useState } from "react";
 import MarkdownEditor from "@/components/form/markdown/MarkdownEditor";
 import { useGlobalToast } from "@/context/GlobalToastContext";
-import { useScreen } from "@/hooks/useScreen";
 import NotesService from "@/services/notes/NotesService";
 import { toNoteBody } from "./hooks/noteAutosaver";
 import { useNoteAutosave } from "./hooks/useNoteAutosave";
@@ -29,7 +28,6 @@ export default function NoteEditorDialog({
     onDeleted,
     onArchive,
 }: NoteEditorDialogProps) {
-    const { isMobile } = useScreen();
     const showToast = useGlobalToast();
     const [title, setTitle] = useState(note?.title ?? "");
     const [content, setContent] = useState(note?.content ?? "");
@@ -119,14 +117,11 @@ export default function NoteEditorDialog({
     );
 
     return (
-        <Dialog
+        <AppDialog
             visible
             onHide={() => void closeDialog()}
             header={header}
-            className={isMobile
-                ? "m-0 h-dvh max-h-dvh w-screen max-w-none rounded-none"
-                : "w-[min(42rem,90vw)]"
-            }
+            size="md"
             contentClassName="max-h-[70dvh] overflow-y-auto"
             draggable={false}
             dismissableMask
@@ -148,6 +143,6 @@ export default function NoteEditorDialog({
                 />
             </div>
             <ConfirmDialog />
-        </Dialog>
+        </AppDialog>
     );
 }

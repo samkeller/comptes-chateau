@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "primereact/button";
 import { confirmDialog } from "primereact/confirmdialog";
-import { Dialog } from "primereact/dialog";
+import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { useGlobalToast } from "@/context/GlobalToastContext";
 import type StockLocation from "@/interfaces/stocks/StockLocation";
 import StockLocationService from "@/services/stocks/StockLocationService";
@@ -53,10 +53,10 @@ export default function StockLocationsDialog({ locations, confirmGroup, onClose,
     };
 
     return (
-        <Dialog
+        <AppDialog
             visible onHide={onClose}
             header="Lieux de stockage"
-            style={{ width: "min(32rem, 95vw)" }}
+            size="sm"
             footer={
                 <div className="flex justify-end gap-2">
                     <Button className="mt-3" icon="pi pi-plus" label="Ajouter un lieu" onClick={() => setEditing("new")} />
@@ -97,6 +97,6 @@ export default function StockLocationsDialog({ locations, confirmGroup, onClose,
                 {locations.length === 0 && <li className="text-gray-500">Aucun lieu pour le moment.</li>}
             </ul>
             <div></div>
-        </Dialog>
+        </AppDialog>
     );
 }

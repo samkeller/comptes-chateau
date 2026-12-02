@@ -12,7 +12,6 @@ Project Description
 - [ ] Ajouter cache frontend (kanban, stocks, accountLines) - données qui changent peu ou batch quotidien. (node-cache obsolète ???)  
 - [ ] Cache des notifications : la cloche (montée dans `PageTemplate`) appelle GET /notifications à chaque changement de page et à chaque ouverture, et chaque appel recalcule `DashboardService.getOverview` pour tous les comptes (+ stocks, jobs). Mettre en cache côté serveur (courte durée) ou sortir la cloche du template de page / ne rafraîchir qu'à l'ouverture du panneau. Peu gênant tant qu'il y a peu d'utilisateurs.  
 - [ ] [LOW] Purger `notification_dismissal` : les notifications d'état ont une nouvelle clé chaque jour, leurs dismissals ne sont jamais supprimés et `getDismissedKeys` les charge tous à chaque appel. Supprimer ceux plus vieux que `EVENT_RETENTION_DAYS` (cron nocturne) ou filtrer sur `createdAt`.  
-- [ ] [MEDIUM] Fixer une fois dans toute l'application la taille des dialogues en fonction de la taille de l'écran.
 - [ ] [MEDIUM] Utiliser `useResponsiveDataTable` dans toutes les datatabes pour le responsive -> Va permettre de supprimer pas mal de code mort
 - [ ] [LOW] - Corriger BudgetItemTable.tsx pour qu'elle respecte les normes de l'application  
 - [ ] [LOW] Ajout Ctrl+Click sur liens pour qu'ils s'ouvrent dans un nouvel onglet (recherche react router)
@@ -36,4 +35,5 @@ Project Description
 - [x] [Mobile] - Le formulaire de création/modification d'une opération ne permet pas les valeurs négatives (android)  
 - [x] Ajouter "se rappeler du device" pour n'avoir à se logger que tous les 60 jours
 - [x] [MEDIUM] Ecran leaderboard - Déplacer les classements XP, afficher les barèmes de ce qui rapporte de l'xp, ajouter un "log" des dernier gains d'xp (new table db ?)  
+- [x] [MEDIUM] Fixer une fois dans toute l'application la taille des dialogues en fonction de la taille de l'écran. -> `AppDialog` (`size` : sm | md | lg | xl)
 
