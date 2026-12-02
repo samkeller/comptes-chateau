@@ -122,7 +122,6 @@ export default function NoteEditorDialog({
             onHide={() => void closeDialog()}
             header={header}
             size="md"
-            contentClassName="max-h-[70dvh] overflow-y-auto"
             draggable={false}
             dismissableMask
         >
