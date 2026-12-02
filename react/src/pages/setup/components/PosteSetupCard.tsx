@@ -208,7 +208,7 @@ export default function PosteSetupCard() {
     };
 
     return (
-        <Card title="Postes de depense" className="h-full">
+        <Card title="Postes de dépense" className="h-full">
             <div className="mb-4">
                 <Dropdown
                     value={selectedAccountId}
@@ -267,7 +267,7 @@ export default function PosteSetupCard() {
                     }}
                 />
                 <Column
-                    header="Ops liees"
+                    header="Ops liées"
                     body={(row: PosteTableRow) => isNewPosteRow(row) ? "-" : (row.linkedAccountLines ?? 0)}
                 />
                 <Column

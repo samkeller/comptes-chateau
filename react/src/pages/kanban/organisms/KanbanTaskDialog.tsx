@@ -121,7 +121,7 @@ export default function KanbanTaskDialog({
                     />
                 )}
                 {!isCreation && task.isDone && (
-                    <span className="flex items-center gap-1 text-green-400 text-sm px-1">
+                    <span className="flex items-center gap-1 text-success text-sm px-1">
                         <i className="pi pi-check-circle" />
                         Terminée
                     </span>

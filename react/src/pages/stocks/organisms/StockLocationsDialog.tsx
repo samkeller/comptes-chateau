@@ -72,7 +72,7 @@ export default function StockLocationsDialog({ locations, confirmGroup, onClose,
                 {locations.map((location) => (
                     <li key={location.id} className="flex items-center gap-2 py-1">
                         <span className="flex-1 min-w-0 truncate">{location.label}</span>
-                        <span className="text-sm text-gray-500">{
+                        <span className="text-sm text-muted-color">{
                             location.stockUnitCount > 0 ?
                                 `${location.stockUnitCount} produits`
                                 : "-"
@@ -94,7 +94,7 @@ export default function StockLocationsDialog({ locations, confirmGroup, onClose,
                         />
                     </li>
                 ))}
-                {locations.length === 0 && <li className="text-gray-500">Aucun lieu pour le moment.</li>}
+                {locations.length === 0 && <li className="text-muted-color">Aucun lieu pour le moment.</li>}
             </ul>
             <div></div>
         </AppDialog>

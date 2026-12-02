@@ -98,7 +98,7 @@ export default function AppNavigationMenu({
         {
             template: (_item, options) => (
                 <div
-                    className={classNames(options.className, 'w-full flex flex-col hover:surface-400')}
+                    className={classNames(options.className, 'w-full flex flex-col')}
                 >
                     <div className="w-full flex items-center justify-between pl-4">
                         <div>

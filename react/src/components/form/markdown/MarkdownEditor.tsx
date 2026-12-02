@@ -38,7 +38,7 @@ export default function MarkdownEditor({ value, onChange }: MarkdownEditorProps)
             </div>
                 <EditorContent
                     editor={editor}
-                    className="markdown-editor-surface rounded-border bg-gray-900 p-4 min-h-[12rem] focus-within:ring-2 focus-within:ring-teal-400/30 focus-within:border-teal-400 transition-all cursor-text"
+                    className="markdown-editor-surface rounded-border bg-surface-0 p-4 min-h-[12rem] focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary transition-all cursor-text"
                     style={{ border: "1px solid #424b57" }}
                     onClick={(event) => {
                         if (event.target === event.currentTarget) editor?.commands.focus("end");

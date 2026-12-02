@@ -24,7 +24,7 @@ export default function BudgetPosteRow({ row }: BudgetPosteRowProps) {
 
     const hasBudget = budgetAmount > 0;
 
-    const overBudgetClass = isOverBudget ? "text-red-400" : "";
+    const overBudgetClass = isOverBudget ? "text-error" : "";
     return (
         <div>
             <div className="flex justify-between items-center text-sm mb-1">

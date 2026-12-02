@@ -89,7 +89,7 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
       {
         !isMobile && <img src={ChocoChou} className="h-12" alt="Chocosous" />
       }
-      <h1 className={"text-xl md:text-2xl m-0 font-semibold1 md:break-all" + (isMobile ? " text-center" : " whitespace-nowrap overflow-hidden text-ellipsis")}>
+      <h1 className={"text-xl md:text-2xl m-0 md:break-all" + (isMobile ? " text-center" : " whitespace-nowrap overflow-hidden text-ellipsis")}>
         {pageTitle}
       </h1>
     </button>

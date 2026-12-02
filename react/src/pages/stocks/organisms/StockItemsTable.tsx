@@ -224,11 +224,11 @@ export default function StockItemsTable({ locations, overview, filterLocationId,
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                     <h4>{row.label}</h4>
-                    <span className="text-xs text-gray-500 line-clamp-1">
+                    <span className="text-xs text-muted-color line-clamp-1">
                         {row.description}
                     </span>
                 </div>
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-muted-color">
                     {row.item.brand && <>{row.item.brand} · </>}
                     {row.item.stockUnitsCount > 0 ? `${row.item.stockUnitsCount} en stock` : "Épuisé"}
                 </span>
@@ -326,7 +326,7 @@ export default function StockItemsTable({ locations, overview, filterLocationId,
                         header="Compte"
                         style={{ width: "8rem" }}
                         className="cursor-pointer"
-                        body={(row: StockLotRow) => row.lot ? `${row.lot.unitIds.length} ×` : <span className="text-gray-500">—</span>}
+                        body={(row: StockLotRow) => row.lot ? `${row.lot.unitIds.length} ×` : <span className="text-muted-color">—</span>}
                         editor={(options) => (
                             options.rowData as StockLotRow).lot
                             && numberEditor(options, { min: 1, max: 1000, inputClassName: "w-20" }
@@ -352,7 +352,7 @@ export default function StockItemsTable({ locations, overview, filterLocationId,
                         field="locationId"
                         header="Lieu"
                         className="cursor-pointer"
-                        body={(row: StockLotRow) => row.lot ? row.lot.locationLabel : <span className="text-gray-500">—</span>}
+                        body={(row: StockLotRow) => row.lot ? row.lot.locationLabel : <span className="text-muted-color">—</span>}
                         editor={(options) => dropdownEditor(options, locations ?? [])}
                         onCellEditComplete={(event) => void saveCell(event)} />
                     <Column

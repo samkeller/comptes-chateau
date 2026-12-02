@@ -230,7 +230,7 @@ export default function StockEntryDialog({ itemId, addLot = false, locations, de
                                         itemTemplate={(item: StockItemWithLotsDto) => (
                                             <span>
                                                 {item.label}{item.brand ? ` — ${item.brand}` : ""}
-                                                <span className="ml-2 text-sm text-gray-500">
+                                                <span className="ml-2 text-sm text-muted-color">
                                                     ({item.stockUnitsCount} en stock)
                                                 </span>
                                             </span>
@@ -288,7 +288,7 @@ export default function StockEntryDialog({ itemId, addLot = false, locations, de
                                             }}
                                         />
                                         <label htmlFor="stock-entry-barcode">
-                                            Code-barres <span className="text-gray-500">(facultatif)</span>
+                                            Code-barres <span className="text-muted-color">(facultatif)</span>
                                         </label>
                                     </FloatLabel>
                                 </div>

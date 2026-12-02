@@ -72,16 +72,16 @@ export default function KanbanCommentSection({ taskId, onCommentCountChange }: K
         <FillRemainingHeight>
             <ScrollPanel className="w-full h-full">
                 <div className="flex flex-col">
-                    <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wide">
+                    <h3 className="text-sm font-semibold text-surface-500 uppercase tracking-wide">
                         Commentaires {!loading && `(${comments.length})`}
                     </h3>
                     <ScrollPanel className="min-h-50 flex-1">
                         <div className="flex flex-col gap-2">
                             {loading && (
-                                <div className="text-slate-400 text-sm italic">Chargement…</div>
+                                <div className="text-muted-color text-sm italic">Chargement…</div>
                             )}
                             {!loading && comments.length === 0 && (
-                                <div className="rounded-lg border border-dashed border-slate-500/60 px-3 py-4 text-sm italic text-slate-400 text-center">
+                                <div className="rounded-lg border border-dashed border-surface-300/60 px-3 py-4 text-sm italic text-muted-color text-center">
                                     Aucun commentaire pour le moment
                                 </div>
                             )}
@@ -100,10 +100,10 @@ export default function KanbanCommentSection({ taskId, onCommentCountChange }: K
                                         </div>
                                         <div className="flex flex-col gap-1 grow min-w-0">
                                             <div className="flex items-baseline gap-2">
-                                                <span className="text-sm font-semibold text-slate-200">
+                                                <span className="text-sm font-semibold text-surface-600">
                                                     {comment.authorUsername}
                                                 </span>
-                                                <span className="text-xs text-slate-400">
+                                                <span className="text-xs text-muted-color">
                                                     {toCommentDateFormat(comment.createdAt)}
                                                 </span>
                                                 {isOwn && (
@@ -120,7 +120,7 @@ export default function KanbanCommentSection({ taskId, onCommentCountChange }: K
                                                     />
                                                 )}
                                             </div>
-                                            <div className="tiptap rounded-lg bg-slate-900/40 px-3 py-2 text-sm text-slate-200/90 [&_p]:m-0">
+                                            <div className="tiptap rounded-lg bg-surface-0/40 px-3 py-2 text-sm text-surface-600/90 [&_p]:m-0">
                                                 <MarkdownRenderer>{comment.content}</MarkdownRenderer>
                                             </div>
                                         </div>
@@ -130,7 +130,7 @@ export default function KanbanCommentSection({ taskId, onCommentCountChange }: K
                         </div>
                     </ScrollPanel>
 
-                    <div className="border-t border-slate-600/40 py-3">
+                    <div className="border-t border-surface py-3">
                         <div className="h-full w-full relative">
                             <MarkdownEditor
                                 value={newContent}

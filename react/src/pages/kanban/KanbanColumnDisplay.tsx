@@ -54,7 +54,7 @@ export default function KanbanColumnDisplay({ column, tasks, setSelectedTask, ac
     return (
         <div
             ref={setNodeRef}
-            className={"h-full border rounded-xl overflow-hidden " + (isOver ? "border-cyan-300/60 shadow-lg" : " border-surface shadow-sm") + (className ? " " + className : "")}
+            className={"h-full border rounded-xl overflow-hidden " + (isOver ? "border-primary/60 shadow-lg" : " border-surface shadow-sm") + (className ? " " + className : "")}
         >
             <Card
                 title={column.label}

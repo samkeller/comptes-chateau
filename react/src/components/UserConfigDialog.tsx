@@ -83,7 +83,7 @@ export default function UserConfigDialog({ hideDialog }: UserConfigDialogProps) 
 
                         <Button
                             link
-                            label="Si la selection proposée ne vous convient pas. Merci de le signaler via la page kanban."
+                            label="Si la sélection proposée ne vous convient pas. Merci de le signaler via la page kanban."
                             onClick={() => navigate("/kanban")}
                             className="text-xs"
                         />

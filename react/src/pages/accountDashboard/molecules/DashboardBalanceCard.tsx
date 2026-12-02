@@ -16,9 +16,9 @@ export default function DashboardBalanceCard({ overview }: DashboardBalanceCardP
     const [timelineActiveIndex, setTimelineActiveIndex] = useState<number>(0);
 
     const getBalanceClass = (value: number): string => {
-        if (value < 0) return "text-red-500";
-        if (value <= 100) return "text-orange-500";
-        return "text-green-500";
+        if (value < 0) return "text-error";
+        if (value <= 100) return "text-warn";
+        return "text-success";
     };
 
 

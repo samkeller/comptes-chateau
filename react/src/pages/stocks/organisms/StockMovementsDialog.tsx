@@ -51,7 +51,7 @@ export default function StockMovementsDialog({ refreshKey, onClose }: StockMovem
                     body={(movement: StockMovement) => (
                         <div className="flex flex-col gap-1">
                             <span>{formatDistanceToNow(movement.createdAt)}</span>
-                            <span className="text-sm text-gray-500">{parseDateToDisplay(movement.createdAt)}</span>
+                            <span className="text-sm text-muted-color">{parseDateToDisplay(movement.createdAt)}</span>
                         </div>
                     )} />
                 <Column

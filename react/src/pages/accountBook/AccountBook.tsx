@@ -187,7 +187,7 @@ export default function AccountBook() {
                                         data.source === "system" && <>
                                             <Tooltip target=".custom-icon-is-system" />
                                             <i
-                                                className="pi pi-small pi-cog text-xs text-gray-500 mr-1 custom-icon-is-system"
+                                                className="pi pi-small pi-cog text-xs text-muted-color mr-1 custom-icon-is-system"
                                                 data-pr-tooltip="Générée automatiquement par le système"
                                             />
                                         </>
@@ -197,7 +197,7 @@ export default function AccountBook() {
                                         data.transferGroupId && <>
                                             <Tooltip target=".custom-icon-is-transfer" />
                                             <i
-                                                className="pi pi-small pi-arrows-h text-xs text-blue-400 mr-1 custom-icon-is-transfer"
+                                                className="pi pi-small pi-arrows-h text-xs text-info mr-1 custom-icon-is-transfer"
                                                 data-pr-tooltip={data.targetAccount ? `Lié à ${data.targetAccount.label}` : "Virement"}
                                             />
                                         </>
@@ -263,7 +263,7 @@ export default function AccountBook() {
                     />
                     <Column
                         field="isChecked"
-                        header="Verif"
+                        header="Vérif."
                         dataType="boolean"
                         sortable
                         filter

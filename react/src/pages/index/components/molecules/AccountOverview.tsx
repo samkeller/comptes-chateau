@@ -90,9 +90,9 @@ export default function AccountOverview({ model }: AccountOverviewProps) {
                     value={Math.min(100, budgetProgress)}
                     displayValueTemplate={() => null}
                     className="h-2 flex-1"
-                    pt={budgetProgress >= 100 ? { value: { style: { backgroundColor: "var(--red-400)" } } } : undefined}
+                    pt={budgetProgress >= 100 ? { value: { style: { backgroundColor: "var(--color-error)" } } } : undefined}
                 />
-                <span className={`shrink-0 text-sm whitespace-nowrap ${budgetProgress >= 100 ? "text-red-400 font-semibold" : "text-surface-600"}`}>
+                <span className={`shrink-0 text-sm whitespace-nowrap ${budgetProgress >= 100 ? "text-error font-semibold" : "text-surface-600"}`}>
                     {toMonetaryAmount(overview.monthExpenses)} / {toMonetaryAmount(overview.monthlyBudget)}
                     {budgetProgress >= 100 && <i className="pi pi-exclamation-triangle ml-1" />}
                 </span>

@@ -26,7 +26,7 @@ export default function BanquePostaleCsvImport({ accountId, afterImportResults, 
             try {
                 const fileCandidate = event.files?.[0];
                 if (!fileCandidate) {
-                    throw new Error("Aucun fichier CSV selectionne.");
+                    throw new Error("Aucun fichier CSV sélectionné.");
                 }
                 const csvBuffer = await fileCandidate.arrayBuffer();
                 parsedCsv = parseBanquePostaleCsv(csvBuffer);

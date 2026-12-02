@@ -96,7 +96,7 @@ export default function AccountDashboard() {
                         <Card title="Dépenses" className="h-full flex flex-col justify-between">
                             <div className="flex justify-between items-center mb-1 text-lg font-semibold">
                                 Budget global
-                                <span className={isGloballyOver ? "text-red-400" : ""}>
+                                <span className={isGloballyOver ? "text-error" : ""}>
                                     {toMonetaryAmount(totalActual)}
                                     {" / "}
                                     {toMonetaryAmount(totalBudget)}

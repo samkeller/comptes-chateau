@@ -128,7 +128,7 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
                             <ScrollPanel style={{ width: "100%", height: "400px" }}>
                                 {active.length === 0 ? (
                                     <div className="flex flex-col items-center gap-2 py-6">
-                                        <i className="pi pi-check-circle text-3xl text-green-500" />
+                                        <i className="pi pi-check-circle text-3xl text-success" />
                                         <span className="text-surface-500">All done !</span>
                                     </div>
                                 ) : (

@@ -20,7 +20,7 @@ export default function ExpenseTypologyBar({ recurringTotal, budgetTotal }: Expe
                     root: { className: "bg-info/80 h-3" }
                 }}
             />
-            <div className="flex justify-between text-xs text-slate-400">
+            <div className="flex justify-between text-xs text-muted-color">
                 <span>Dépenses récurrentes <span className="text-success">{recurringPercentage.toFixed(0)}%</span></span>
                 <span><span className="text-info">{(100 - recurringPercentage).toFixed(0)}%</span> Budget</span>
             </div>

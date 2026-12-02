@@ -217,7 +217,7 @@ export default function KanbanPage() {
                                                 className="w-full"
                                             />
                                         ) : (
-                                            <div className="flex w-full items-center justify-center text-gray-400">
+                                            <div className="flex w-full items-center justify-center text-muted-color">
                                                 Aucune colonne disponible
                                             </div>
                                         )

@@ -63,8 +63,8 @@ export default function RecurringExpenses() {
 
     const isActiveBody = (isActive: boolean) => {
         return isActive ?
-            <i className="pi pi-check text-green-500"></i> :
-            <i className="pi pi-times text-red-500"></i>
+            <i className="pi pi-check text-success"></i> :
+            <i className="pi pi-times text-error"></i>
     }
 
     return (

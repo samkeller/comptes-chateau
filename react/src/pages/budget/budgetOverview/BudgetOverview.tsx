@@ -41,10 +41,10 @@ export default function BudgetOverview() {
 
             {!loading && groupedData.length > 0 && (
                 <div className="flex flex-col gap-4">
-                    <div className="flex flex-col gap-3 rounded-xl border border-slate-700/80 bg-slate-800/50 px-3 py-3 sm:px-4">
+                    <div className="flex flex-col gap-3 rounded-xl border border-surface bg-surface-50/50 px-3 py-3 sm:px-4">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex min-w-0 flex-col gap-1">
-                                <span className="font-semibold text-slate-100">
+                                <span className="font-semibold text-surface-700">
                                     Budget global
                                 </span>
                             </div>
