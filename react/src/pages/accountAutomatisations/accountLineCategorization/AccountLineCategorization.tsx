@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useGlobalToast } from '@/context/GlobalToastContext';
+import { useGlobalToast } from '@/context/useGlobalToast';
 import { PageTemplate } from '../../PageTemplate';
 import AccountLineCategorizationDatatable from './organisms/AccountLineCategorizationDatatable';
 import AccountLineRule from '@/interfaces/AccountLineRule';
@@ -25,6 +25,8 @@ export default function AccountLineCategorization() {
   }, []);
 
   useEffect(() => {
+    // Chargement initial des données de la page (état piloté par l'API).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadData();
   }, [loadData])
 

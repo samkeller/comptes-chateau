@@ -1,17 +1,9 @@
 import type { XpRealtimeEvent } from "@chocosous/shared";
 import xpEventStreamService from "@/services/XpEventStreamService";
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { useConnectedUser } from "./ConnectedUserContext";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useConnectedUser } from "./useConnectedUser";
 import { didLevelUp } from "@/utils/levelProgress";
-
-interface XpFeedbackContextValue {
-    pulseKey: number;
-    pulseType: "gain" | "level-up" | null;
-    lastGainedXp: number | null;
-    previousTotalXp: number | null;
-}
-
-const XpFeedbackContext = createContext<XpFeedbackContextValue | null>(null);
+import { XpFeedbackContext, type XpFeedbackContextValue } from "./xpFeedbackContextValue";
 
 export function XpFeedbackProvider({ children }: { children: ReactNode }) {
     const { connectedUser, refreshUser, setUserTotalXp } = useConnectedUser();
@@ -129,12 +121,3 @@ export function XpFeedbackProvider({ children }: { children: ReactNode }) {
     );
 }
 
-export function useXpFeedbackPulse(): XpFeedbackContextValue {
-    const context = useContext(XpFeedbackContext);
-
-    if (!context) {
-        throw new Error("useXpFeedbackPulse must be used within XpFeedbackProvider");
-    }
-
-    return context;
-}

@@ -1,5 +1,5 @@
 import { ProgressSpinner } from "primereact/progressspinner";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { UnifiedBudgetLine } from "@chocosous/shared";
 import BudgetService from "../../../services/BudgetService";
 import { useAccountId } from "../../../hooks/useAccountId";
@@ -15,13 +15,19 @@ export default function BudgetOverview() {
     const [loading, setLoading] = useState<boolean>(true);
     const [display, setDisplay] = useState<"Graph" | "List">("Graph");
 
-    useEffect(() => {
+    const loadBudget = useCallback((): void => {
         setLoading(true);
         new BudgetService()
             .getUnifiedBudget(accountId)
             .then(setLines)
             .finally(() => setLoading(false));
     }, [accountId]);
+
+    useEffect(() => {
+        // Chargement du budget unifié du compte (état piloté par l'API).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        loadBudget();
+    }, [loadBudget]);
 
     const { groupedData } = useMemo(() => buildBudgetOverviewData(lines), [lines]);
 

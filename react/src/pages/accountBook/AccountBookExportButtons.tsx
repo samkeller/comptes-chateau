@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "primereact/button";
 import AccountLineService from "../../services/AccountLineService";
 import { parseDateToDDMMYYYY } from "../../utils/DatesUtils";
-import { useGlobalToast } from "../../context/GlobalToastContext";
+import { useGlobalToast } from "../../context/useGlobalToast";
 import AccountLine from "../../interfaces/AccountLine";
 import { exportToCsv, ExportRow } from "../../utils/ExportUtils";
 

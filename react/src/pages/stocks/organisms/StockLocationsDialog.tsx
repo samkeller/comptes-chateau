@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "primereact/button";
 import { confirmDialog } from "primereact/confirmdialog";
 import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
-import { useGlobalToast } from "@/context/GlobalToastContext";
+import { useGlobalToast } from "@/context/useGlobalToast";
 import type StockLocation from "@/interfaces/stocks/StockLocation";
 import StockLocationService from "@/services/stocks/StockLocationService";
 import StockLocationDialog from "../molecules/StockLocationDialog";

@@ -8,7 +8,7 @@ import AccountLineService from "../../services/AccountLineService";
 import { Calendar } from "primereact/calendar";
 import { Button } from "primereact/button";
 import { toMonetaryAmount } from "../../utils/NumberUtils";
-import { useGlobalToast } from "../../context/GlobalToastContext";
+import { useGlobalToast } from "../../context/useGlobalToast";
 import BanquePostaleCsvImport from "./BanquePostaleCsvImport";
 import { useAccountId } from "../../hooks/useAccountId";
 import BanquePostaleImportResult, {
@@ -83,6 +83,8 @@ export default function AccountChecks() {
     }, [accountId]);
 
     useEffect(() => {
+        // Chargement initial des lignes non pointées (état piloté par l'API).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         loadUncheckedLines();
     }, [loadUncheckedLines]);
 

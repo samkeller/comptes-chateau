@@ -4,7 +4,7 @@ import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
 import { InputSwitch } from "primereact/inputswitch";
 import { ProgressSpinner } from "primereact/progressspinner";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ColoredLabel } from "../../components/datatableBodys/ColoredLabel";
 import BudgetService from "../../services/BudgetService";
 import { toMonetaryAmount } from "../../utils/NumberUtils";
@@ -36,12 +36,18 @@ export default function BudgetItemsTable() {
     const [editingId, setEditingId] = useState<number | "new" | null>(null);
     const [draft, setDraft] = useState<BudgetDraft>(emptyDraft);
 
-    useEffect(() => {
+    const loadBudgetLines = useCallback((): Promise<void> => {
         setLoading(true);
-        new BudgetService().getAccountBudgetItems(accountId)
+        return new BudgetService().getAccountBudgetItems(accountId)
             .then(setLines)
             .finally(() => setLoading(false));
     }, [accountId]);
+
+    useEffect(() => {
+        // Chargement des lignes de budget du compte (état piloté par l'API).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        void loadBudgetLines();
+    }, [loadBudgetLines]);
 
 
     const refreshBudgetLines = (): Promise<void> => {

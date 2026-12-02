@@ -8,7 +8,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import type { StockItemWithLotsDto } from "@chocosous/shared";
 import BarcodeScanner from "@/components/atoms/BarcodeScanner";
 import RequiredMark from "@/components/atoms/form/RequiredMark";
-import { useGlobalToast } from "@/context/GlobalToastContext";
+import { useGlobalToast } from "@/context/useGlobalToast";
 import type StockLocation from "@/interfaces/stocks/StockLocation";
 import StockBarcodeService from "@/services/stocks/StockBarcodeService";
 import StockEntryService from "@/services/stocks/StockEntryService";

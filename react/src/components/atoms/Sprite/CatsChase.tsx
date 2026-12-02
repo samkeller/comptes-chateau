@@ -20,7 +20,7 @@ export default function CatsChase() {
       return { min: -CAT_WIDTH, max: parentWidth };
     };
 
-    let { max: maxX, min: minX } = getBounds();
+    const { max: maxX, min: minX } = getBounds();
     let x = maxX;
 
     const animate = () => {

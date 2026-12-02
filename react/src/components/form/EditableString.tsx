@@ -2,7 +2,7 @@
 import { Button } from "primereact/button";
 import { InputText } from "primereact/inputtext";
 import { Tooltip } from "primereact/tooltip";
-import { KeyboardEvent, useEffect, useId, useState } from "react";
+import { KeyboardEvent, useId, useState } from "react";
 
 interface EditableStringProps {
     value: string;
@@ -26,12 +26,6 @@ export default function EditableString({
     const id = useId();
     const customTooltipClass = "editable-string-tooltip-" + id.replace(/:/g, "-");
 
-    useEffect(() => {
-        if (!isEditing) {
-            setDraftValue(value);
-        }
-    }, [value, isEditing]);
-
     const startEdition = () => {
         if (disabled) {
             return;
@@ -41,7 +35,6 @@ export default function EditableString({
     };
 
     const cancelEdition = () => {
-        setDraftValue(value);
         setIsEditing(false);
     };
 

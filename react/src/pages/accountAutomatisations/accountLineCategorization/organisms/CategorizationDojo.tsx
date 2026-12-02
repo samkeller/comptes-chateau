@@ -7,7 +7,7 @@ import ChocoKarate from "@assets/images/chocokarate_flip.png"
 import ChocoKarateVsRobot from "@assets/images/chocokaratevsrobot.png"
 import type { UnmappedAccountLineRuleResponse } from "@chocosous/shared"
 import { getUserFullProgress } from "@/utils/levelProgress"
-import { useConnectedUser } from "@/context/ConnectedUserContext"
+import { useConnectedUser } from "@/context/useConnectedUser"
 import { ColoredLabel } from "@/components/datatableBodys/ColoredLabel"
 import { Skeleton } from "primereact/skeleton"
 
@@ -31,18 +31,26 @@ export default function CategorizationDojo({ unmapped, onConfirm }: Categorizati
     const { connectedUser, refreshUser } = useConnectedUser()
     const previousLevelRef = useRef(getUserFullProgress(connectedUser?.totalXp ?? 0).level)
 
-    useEffect(() => {
+    // La liste des lignes non catégorisées peut changer après chaque validation :
+    // on repart de la première ligne dès qu'une nouvelle liste est fournie.
+    const [previousUnmapped, setPreviousUnmapped] = useState(unmapped)
+    if (previousUnmapped !== unmapped) {
+        setPreviousUnmapped(unmapped)
         setCurrentIndex(0)
-    }, [unmapped])
+    }
 
     const currentItem = unmapped[currentIndex]
     const remaining = Math.max(0, unmapped.length - currentIndex)
     const currentProgress = useMemo(() => getUserFullProgress(connectedUser?.totalXp ?? 0), [connectedUser?.totalXp])
 
-    useEffect(() => {
+    // Les sélections portent sur la ligne courante : elles sont réinitialisées
+    // au changement de ligne pendant le rendu (pas d'effet de synchronisation).
+    const [selectionItem, setSelectionItem] = useState(currentItem)
+    if (selectionItem !== currentItem) {
+        setSelectionItem(currentItem)
         setSelectedPoste(false)
         setSelectedNature(false)
-    }, [currentItem])
+    }
 
     useEffect(() => {
         const currentProgress = getUserFullProgress(connectedUser?.totalXp ?? 0)
