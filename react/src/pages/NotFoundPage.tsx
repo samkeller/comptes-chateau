@@ -7,7 +7,7 @@ export default function NotFoundPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex items-center justify-center min-h-screen px-6">
+    <div className="flex items-center justify-center min-h-svh px-6">
       <Card className="w-full sm:w-[30rem] text-center">
         <img
           src={ChocoChou}

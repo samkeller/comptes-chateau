@@ -1,4 +1,4 @@
-import { Dialog } from 'primereact/dialog';
+import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
@@ -122,17 +122,17 @@ export default function AddRecurringExpenseDialog() {
     </div>
 
     if (loading) {
-        return <Dialog visible header="Chargement..." style={{ width: '60vw' }} onHide={hideDialog}>
+        return <AppDialog visible size="md" header="Chargement..." onHide={hideDialog}>
             <div>Chargement des options...</div>
-        </Dialog>
+        </AppDialog>
     }
 
     return (
-        <Dialog
+        <AppDialog
             visible
             header={editingExpense?.id ? "Modifier une dépense récurrente" : "Ajouter une dépense récurrente"}
             footer={footer}
-            style={{ width: '60vw' }}
+            size="md"
             onHide={() => hideDialog()}
         >
             <div className="flex flex-col gap-12 pt-12">
@@ -212,6 +212,6 @@ export default function AddRecurringExpenseDialog() {
                     </FloatLabel>
                 </div>
             </div>
-        </Dialog>
+        </AppDialog>
     );
 }

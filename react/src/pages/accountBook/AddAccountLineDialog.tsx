@@ -1,4 +1,4 @@
-import { Dialog } from "primereact/dialog";
+import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { useEffect, useState } from "react";
 import { Button } from "primereact/button";
 import { Calendar } from "primereact/calendar";
@@ -15,7 +15,6 @@ import AccountLineService from "../../services/AccountLineService";
 import AccountService from "../../services/AccountService";
 import { parseDateToDDMMYYYY, parseDDMMYYYYToDate } from "../../utils/DatesUtils";
 import { useGlobalToast } from "../../context/GlobalToastContext";
-import { useScreen } from "@/hooks/useScreen";
 import { useAccountId } from "@/hooks/useAccountId";
 import { generatePath, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { routePaths } from "@/routes/routePaths";
@@ -52,7 +51,6 @@ export default function AddAccountLineDialog() {
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [loading, setLoading] = useState(true);
     const showGlobalToast = useGlobalToast();
-    const { isMobile, isTablet } = useScreen();
 
     useEffect(() => {
         const fetchData = async () => {
@@ -133,18 +131,18 @@ export default function AddAccountLineDialog() {
 
     if (loading) {
         return (
-            <Dialog visible header="Chargement..." style={{ width: "60vw" }} onHide={hideDialog}>
+            <AppDialog visible size="md" header="Chargement..." onHide={hideDialog}>
                 <div>Chargement des options...</div>
-            </Dialog>
+            </AppDialog>
         );
     }
 
     return (
-        <Dialog
+        <AppDialog
             visible
             header={isEditing ? "Modifier une dépense" : "Ajouter une dépense"}
             footer={footer}
-            style={{ width: isMobile || isTablet ? "90vw" : "60vw" }}
+            size="md"
             onHide={hideDialog}
         >
             <div className="flex flex-col gap-12 pt-12">
@@ -269,6 +267,6 @@ export default function AddAccountLineDialog() {
                     <label htmlFor="targetAccount">Compte lié <Optional /></label>
                 </FloatLabel>
             </div>
-        </Dialog>
+        </AppDialog>
     );
 }

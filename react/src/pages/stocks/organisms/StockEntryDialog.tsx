@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AutoComplete } from "primereact/autocomplete";
 import { Button } from "primereact/button";
-import { Dialog } from "primereact/dialog";
+import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { InputText } from "primereact/inputtext";
 import { Message } from "primereact/message";
 import { ProgressSpinner } from "primereact/progressspinner";
@@ -9,7 +9,6 @@ import type { StockItemWithLotsDto } from "@chocosous/shared";
 import BarcodeScanner from "@/components/atoms/BarcodeScanner";
 import RequiredMark from "@/components/atoms/form/RequiredMark";
 import { useGlobalToast } from "@/context/GlobalToastContext";
-import { useScreen } from "@/hooks/useScreen";
 import type StockLocation from "@/interfaces/stocks/StockLocation";
 import StockBarcodeService from "@/services/stocks/StockBarcodeService";
 import StockEntryService from "@/services/stocks/StockEntryService";
@@ -45,7 +44,6 @@ type LookupInfo = { severity: "info" | "success"; text: string };
  * Le produit et ses exemplaires sont enregistrés ensemble, en une seule requête.
  */
 export default function StockEntryDialog({ itemId, addLot = false, locations, defaultLocationId, onClose, onSaved }: StockEntryDialogProps) {
-    const { isMobile } = useScreen();
     const showToast = useGlobalToast();
 
     const [draft, setDraft] = useState<StockEntryDraft | null>(() => itemId ? null : emptyEntryDraft(defaultLocationId));
@@ -207,9 +205,9 @@ export default function StockEntryDialog({ itemId, addLot = false, locations, de
     );
 
     return (
-        <Dialog visible onHide={onClose} maximized={isMobile} blockScroll
+        <AppDialog visible onHide={onClose} size="lg" blockScroll
             header={isEditing ? "Modifier le produit" : "Ajouter au stock"}
-            style={{ width: "min(56rem, 95vw)" }} footer={footer}>
+            footer={footer}>
             {!draft ? (
                 <div className="flex justify-center p-8"><ProgressSpinner /></div>
             ) : (
@@ -371,6 +369,6 @@ export default function StockEntryDialog({ itemId, addLot = false, locations, de
                     </div>
                 </div>
             )}
-        </Dialog>
+        </AppDialog>
     );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dialog } from "primereact/dialog";
+import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { Button } from "primereact/button";
 import { FloatLabel } from "primereact/floatlabel";
 import { InputText } from "primereact/inputtext";
@@ -39,11 +39,11 @@ export default function StockLocationDialog({
     };
 
     return (
-        <Dialog
+        <AppDialog
             visible={visible}
             header={location ? "Modifier un lieu" : "Ajouter un lieu"}
             onHide={onHide}
-            style={{ width: "min(32rem, 95vw)" }}
+            size="sm"
             footer={(
                 <div>
                     <Button label="Annuler" text onClick={onHide} />
@@ -63,6 +63,6 @@ export default function StockLocationDialog({
                     <label htmlFor="stock-location-label">Nom du lieu<RequiredMark /></label>
                 </FloatLabel>
             </div>
-        </Dialog>
+        </AppDialog>
     );
 }

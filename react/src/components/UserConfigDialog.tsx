@@ -1,4 +1,4 @@
-import { Dialog } from "primereact/dialog";
+import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import UserAvatar from "./atoms/UserAvatar";
 import { Button } from "primereact/button";
 import { useState } from "react";
@@ -41,10 +41,10 @@ export default function UserConfigDialog({ hideDialog }: UserConfigDialogProps) 
     return (
         <>
             {connectedUser !== null && (
-                <Dialog
+                <AppDialog
                     visible={true} onHide={hideDialog}
                     header={`Réglages - ${connectedUser.username}`}
-                    className="w-[95vw] sm:w-[80vw] md:w-[60vw] lg:w-[50vw]"
+                    size="md"
                     modal
                     dismissableMask
                 >
@@ -91,7 +91,7 @@ export default function UserConfigDialog({ hideDialog }: UserConfigDialogProps) 
                     </div>
 
 
-                </Dialog>
+                </AppDialog>
             )}
         </>
     );

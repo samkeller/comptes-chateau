@@ -7,6 +7,7 @@
 @import "./styles/MarkdownStyles.css" layer(components);
 @import "./styles/PrimereactOverrides.css" layer(components);
 @import "./styles/ThemeOverrides.css";
+@import "./styles/MobileNative.css";
 
 @theme {
   --color-surface-0: var(--surface-0);
@@ -50,7 +51,7 @@
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
 
-  color-scheme: light dark;
+  color-scheme: dark;
   background-color: var(--surface-100);
 
   font-synthesis: none;
