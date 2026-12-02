@@ -8,6 +8,11 @@
     padding: 0.25rem 0.5rem!important;
 }
 
+/* Un FloatLabel en flex-1 doit pouvoir rétrécir sous la largeur naturelle de son champ (sinon scroll horizontal sur mobile) */
+.p-float-label {
+    min-width: 0;
+}
+
 .p-component.p-card.light {
         background-color: var(--surface-100) !important;
 }
