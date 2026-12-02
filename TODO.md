@@ -17,7 +17,6 @@ Project Description
 - [ ] [LOW] Ajout Ctrl+Click sur liens pour qu'ils s'ouvrent dans un nouvel onglet (recherche react router)
 - [ ] [LOW] Repasser les icones liées à un input (utiliser primereact Iconfield>InputIcon en parallèle de l'Input)
 - [ ] [LOW] /shared - simplifier les exports pour permettre de n'importe que le type voulu et non pas tout depuis '@chocosous/shared' (nécessaire ?) 
-- [ ] [LOW] /npm run lint renvoie des erreurs à corriger
 - [ ] [HIGH] Assurer qu'on remplit à chaque PR react/src/assets/CHANGELOG.md
 
 ### In Progress
@@ -38,4 +37,5 @@ Project Description
 - [x] Ajouter "se rappeler du device" pour n'avoir à se logger que tous les 60 jours
 - [x] [MEDIUM] Ecran leaderboard - Déplacer les classements XP, afficher les barèmes de ce qui rapporte de l'xp, ajouter un "log" des dernier gains d'xp (new table db ?)  
 - [x] [MEDIUM] Fixer une fois dans toute l'application la taille des dialogues en fonction de la taille de l'écran. -> `AppDialog` (`size` : sm | md | lg | xl)
+- [x] [LOW] /npm run lint renvoie des erreurs à corriger
 
