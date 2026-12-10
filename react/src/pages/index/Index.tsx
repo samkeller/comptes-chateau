@@ -11,6 +11,7 @@ import HomeWelcomeCard from "./components/HomeWelcomeCard";
 import type { DashboardOverview } from "@chocosous/shared";
 import Account from "@/interfaces/Account";
 import AccountOverview from "./components/molecules/AccountOverview";
+import AccountsToCheck from "./components/molecules/AccountsToCheck";
 
 export interface AccountOverviewModel {
     account: Account;
@@ -94,7 +95,7 @@ export default function Index() {
 
     return (
         <PageTemplate pageTitle="Accueil">
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-4">
                 {loading ? (
                     <div className="flex justify-center p-12">
                         <ProgressSpinner />
@@ -114,23 +115,25 @@ export default function Index() {
                             </div>
                         ) : (
                             <>
+                                <AccountsToCheck models={accountOverviews} />
                                 <Card title="Synthèse">
-                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                                        <div>
-                                            <div className="text-sm text-surface-500">Solde actuel</div>
-                                            <div className="text-3xl font-bold text-surface-900">{toMonetaryAmount(totalCurrentBalance)}</div>
+                                    <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-3">
+                                        <div className="col-span-2 md:col-span-1">
+                                            <dt className="text-sm text-muted-color">Solde actuel</dt>
+                                            <dd className="m-0 text-3xl font-bold">{toMonetaryAmount(totalCurrentBalance)}</dd>
                                         </div>
                                         <div>
-                                            <div className="text-sm text-surface-500">Solde prévisionnel (fin du mois)</div>
-                                            <div className="text-3xl font-bold text-surface-900">{toMonetaryAmount(totalForecastBalanceMonthEnd)}</div>
+                                            <dt className="text-sm text-muted-color">Fin du mois</dt>
+                                            <dd className="m-0 text-xl font-bold md:text-3xl">{toMonetaryAmount(totalForecastBalanceMonthEnd)}</dd>
                                         </div>
                                         <div>
-                                            <div className="text-sm text-surface-500">Solde prévisionnel (trois mois)</div>
-                                            <div className="text-3xl font-bold text-surface-900">{toMonetaryAmount(totalForecastBalanceThreeMonths)}</div>
+                                            <dt className="text-sm text-muted-color">Dans 3 mois</dt>
+                                            <dd className="m-0 text-xl font-bold md:text-3xl">{toMonetaryAmount(totalForecastBalanceThreeMonths)}</dd>
                                         </div>
-                                    </div>
+                                    </dl>
                                 </Card>
-                                <Card title="Vue synthétique par compte">
+                                <section className="flex flex-col gap-3">
+                                    <h2 className="m-0 text-xl font-semibold">Comptes</h2>
                                     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                                         {accountOverviews.map((model) => (
                                             <AccountOverview
@@ -139,7 +142,7 @@ export default function Index() {
                                             />
                                         ))}
                                     </div>
-                                </Card>
+                                </section>
                             </>
                         )}
                     </>
