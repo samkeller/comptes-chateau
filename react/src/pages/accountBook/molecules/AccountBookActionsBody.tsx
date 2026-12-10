@@ -11,7 +11,7 @@ import { routePaths } from "@/routes/routePaths"
 interface AccountBookActionsBodyProps {
     data: AccountLine,
     onDelete?: (accountLineId: number) => void,
-    onDuplicate?: (accountLineId: number) => void,
+    onDuplicate?: (duplicatedLineId: number) => void,
 }
 
 const accountService = new AccountLineService();
@@ -28,7 +28,7 @@ export default function AccountBookActionsBody({ data, onDelete, onDuplicate }: 
     const duplicateLine = () => {
         accountService
             .duplicateLine(accountId, data.id)
-            .then(() => {
+            .then((duplicatedLine) => {
                 showGlobalToast({
                     severity: 'success',
                     summary: 'Duplication effectuée',
@@ -36,13 +36,12 @@ export default function AccountBookActionsBody({ data, onDelete, onDuplicate }: 
                         ? `Le virement a été dupliqué, y compris l'opération liée sur « ${data.targetAccount?.label} ».`
                         : "L'opération a été dupliquée."
                 });
+                // Ouvre la copie (et non la ligne d'origine) pour que l'édition qui suit porte sur elle.
                 navigate(generatePath(routePaths.account.accountBookDialog, {
                     accountId: String(accountId),
-                    accountLineId: data.id.toString(),
+                    accountLineId: String(duplicatedLine.id),
                 }))
-                // Pas besoin de synchrone pour les effets secondaires
-                // La navigation peut se faire immédiatement après la duplication.
-                onDuplicate?.(data.id);
+                onDuplicate?.(duplicatedLine.id);
             })
     }
 
