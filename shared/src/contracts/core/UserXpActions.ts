@@ -24,6 +24,12 @@ export const USER_XP_ACTIONS = {
         label: "Opération comptable créée",
         category: "ACCOUNTING",
     },
+    // Moins qu'une création : la copie reprend une saisie existante.
+    ACCOUNT_LINE_OPERATION_DUPLICATED: {
+        xp: 2,
+        label: "Opération comptable dupliquée",
+        category: "ACCOUNTING",
+    },
     ACCOUNT_LINE_OPERATION_VALIDATED: {
         xp: 20,
         label: "Opération comptable validée",
