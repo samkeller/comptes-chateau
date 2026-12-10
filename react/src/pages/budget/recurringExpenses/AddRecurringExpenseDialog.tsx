@@ -135,8 +135,8 @@ export default function AddRecurringExpenseDialog() {
             size="md"
             onHide={() => hideDialog()}
         >
-            <div className="flex flex-col gap-12 pt-12">
-                <FloatLabel className='flex-1'>
+            <div className="flex flex-col gap-8 pt-5">
+                <FloatLabel>
                     <InputText
                         id="label"
                         value={label}
@@ -145,8 +145,8 @@ export default function AddRecurringExpenseDialog() {
                     />
                     <label htmlFor="label">Libellé <RequiredMark /></label>
                 </FloatLabel>
-                <div className='flex gap-1'>
-                    <FloatLabel className='flex-1'>
+                <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-2">
+                    <FloatLabel>
                         <AccountLineNatureDropdown
                             id="nature"
                             value={natureId}
@@ -155,7 +155,7 @@ export default function AddRecurringExpenseDialog() {
                         />
                         <label htmlFor="nature">Nature <RequiredMark /></label>
                     </FloatLabel>
-                    <FloatLabel className='flex-1'>
+                    <FloatLabel>
                         <AccountLinePosteDropdown
                             id="poste"
                             accountId={accountId}
@@ -166,8 +166,8 @@ export default function AddRecurringExpenseDialog() {
                         <label htmlFor="poste">Poste <RequiredMark /></label>
                     </FloatLabel>
                 </div>
-                <div className='flex gap-1 items-center'>
-                    <FloatLabel className='flex-1'>
+                <div className="flex items-center gap-2">
+                    <FloatLabel className="min-w-0 flex-1">
                         <InputNumber
                             id="solde"
                             value={solde}
@@ -176,17 +176,18 @@ export default function AddRecurringExpenseDialog() {
                             currency="EUR"
                             locale="fr-FR"
                             className='w-full'
+                            inputClassName="w-full"
                             inputMode="numeric" // Nécessaire pour téléphone - signe "-"
                         />
                         <label htmlFor="solde">Montant <Optional /></label>
                     </FloatLabel>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                         <label htmlFor="isActive">Actif <RequiredMark /></label>
                         <InputSwitch id="isActive" checked={isActive} onChange={(e) => setIsActive(e.value)} />
                     </div>
                 </div>
-                <div className='flex gap-1'>
-                    <FloatLabel className='flex-1'>
+                <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-2">
+                    <FloatLabel>
                         <Calendar
                             id='nextOccurrence'
                             dateFormat="dd/mm/yy"
@@ -196,7 +197,7 @@ export default function AddRecurringExpenseDialog() {
                         />
                         <label htmlFor="nextOccurrence">Première activation <RequiredMark /></label>
                     </FloatLabel>
-                    <FloatLabel className='flex-1'>
+                    <FloatLabel>
                         <Dropdown id="frequency"
                             value={frequency}
                             options={[

@@ -16,6 +16,7 @@ Ce fichier est maintenu par l'agent ; le développeur valide et déplace.
 - [ ] [LOW] Notifications : pousser les nouvelles notifications en temps réel via le flux SSE existant (`/events/stream`) plutôt qu'au chargement de l'accueil
 - [ ] [LOW] Graphiques Chart.js (ex. `BudgetDonut.tsx`) : couleurs en hexadécimal en dur (`#1e293b`, `#94a3b8`, `#f1f5f9`). Les lire depuis les variables du thème (`getComputedStyle(document.documentElement).getPropertyValue("--surface-card")`) pour rester alignées avec `docs/front/DESIGN.md`
 - [ ] [MEDIUM] Suppressions sans confirmation : tâche Kanban (`KanbanTaskDialog.deleteTask`, supprime aussi ses commentaires), commentaire Kanban (`KanbanCommentSection.handleDelete`), ligne de budget (`BudgetItemsTable.deleteLine`). Ajouter un `confirmDialog({ ...DELETE_CONFIRMATION, … })` comme ailleurs (voir docs/front/DESIGN.md, section Dialogues)
+- [ ] [LOW] Aligner l'espacement des autres formulaires à `FloatLabel` sur la règle de docs/front/DESIGN.md (section Dialogues) : `KanbanTaskDialogForm` (`gap-8 mt-8`), `StockProductFields` et `StockLotEditor` (`gap-4` + `pt-2`). Vérifier aussi le débordement des `InputNumber` en ligne flex (ajouter `min-w-0` au `FloatLabel` et `inputClassName="w-full"`)
 - [ ] [LOW] Notifications : purger périodiquement `notification` / `notification_dismissal` (> 30 jours) dans le cron nocturne
  
 ### In Progress

@@ -50,6 +50,7 @@ Un bouton icône seule n'affiche son infobulle que sur un appareil à souris : s
 ## Dialogues
 
 - **Taille** : toujours [AppDialog](../../react/src/components/atoms/primereact/dialog/AppDialog.tsx) avec `size` (`sm` | `md` | `lg` | `xl`), jamais de largeur ad hoc. Sur mobile, le dialogue garde une marge pour rester identifiable.
+- **Formulaire à `FloatLabel`** : champs empilés en `flex flex-col gap-8 pt-5`. Un libellé flottant remonte à 20px au-dessus de son champ : `pt-5` évite qu'il soit coupé en haut du dialogue, `gap-8` laisse 12px entre un champ et le libellé suivant. Deux champs côte à côte : `grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-2` (empilés sur mobile, où les libellés ne tiennent pas). Exemple : [AddAccountLineDialog](../../react/src/pages/accountBook/AddAccountLineDialog.tsx).
 - **Confirmation de suppression** : étaler [DELETE_CONFIRMATION](../../react/src/components/atoms/primereact/dialog/deleteConfirmation.ts) dans `confirmDialog` ou `<ConfirmDialog>`. Il fixe les libellés « Supprimer / Annuler » (la locale afficherait « Oui / Non »), le bouton danger et le focus sur « Annuler ». Titre : « Supprimer la note », « Supprimer le lieu »…
 
 ## Tableaux

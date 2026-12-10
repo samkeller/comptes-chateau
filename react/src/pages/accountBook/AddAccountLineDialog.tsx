@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { CancelButton, ConfirmButton } from "@/components/atoms/actions/ActionButtons";
 import { Calendar } from "primereact/calendar";
 import { Dropdown } from "primereact/dropdown";
-import { InputNumber } from "primereact/inputnumber";
 import { FloatLabel } from "primereact/floatlabel";
 import { ToggleButton } from "primereact/togglebutton";
 import { Message } from "primereact/message";
@@ -20,6 +19,7 @@ import { generatePath, useNavigate, useOutletContext, useParams } from "react-ro
 import { routePaths } from "@/routes/routePaths";
 import Optional from "@/components/atoms/form/Optional";
 import OperationLabelAutocomplete from "./atoms/OperationLabelAutocomplete";
+import SignedAmountField from "./molecules/SignedAmountField";
 
 const accountService = new AccountService();
 const accountLineService = new AccountLineService()
@@ -28,7 +28,7 @@ export default function AddAccountLineDialog() {
 
     const accountId = useAccountId();
     const { accountLineId } = useParams<{ accountLineId: string | "new" }>();
-    const isEditing = accountLineId && accountLineId !== "new";
+    const isEditing = accountLineId !== undefined && accountLineId !== "new";
     const navigate = useNavigate();
     /**
      * Permet de rafraichir la liste des lignes de compte après l'ajout ou la modification d'une ligne.
@@ -47,6 +47,10 @@ export default function AddAccountLineDialog() {
     const [posteId, setPosteId] = useState<number | null>(null);
     const [amount, setAmount] = useState<number>(0);
     const [targetAccount, setTargetAccount] = useState<Account | null>(null);
+    /** L'erreur de montant n'apparaît qu'une fois le champ quitté ou l'enregistrement tenté. */
+    const [amountTouched, setAmountTouched] = useState(false);
+    const [submitAttempted, setSubmitAttempted] = useState(false);
+    const amountInvalid = amount === 0 && (amountTouched || submitAttempted);
 
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [loading, setLoading] = useState(true);
@@ -81,12 +85,13 @@ export default function AddAccountLineDialog() {
         .map((value) => ({ label: value.label, value }));
 
     const handleSubmit = () => {
-        if (!dateOperation) {
+        setSubmitAttempted(true);
+        if (!dateOperation || amount === 0) {
             return;
         }
 
         const accountLine: Partial<AccountLine> = {
-            id: accountLineId && accountLineId !== "new" ? parseInt(accountLineId) : 0,
+            id: isEditing ? parseInt(accountLineId) : 0,
             dateOperation: parseDDMMYYYYToDate(dateOperation),
             isChecked,
             dateValeur: isChecked ? (dateValeur ? parseDDMMYYYYToDate(dateValeur) : new Date()) : null,
@@ -104,8 +109,8 @@ export default function AddAccountLineDialog() {
             .then(() => {
                 showGlobalToast({
                     severity: "success",
-                    summary: accountLineId && accountLineId !== "new" ? "Dépense modifiée" : "Dépense ajoutée",
-                    detail: accountLineId && accountLineId !== "new" ? "La dépense a été modifiée avec succès." : "La dépense a été ajoutée avec succès."
+                    summary: isEditing ? "Dépense modifiée" : "Dépense ajoutée",
+                    detail: isEditing ? "La dépense a été modifiée avec succès." : "La dépense a été ajoutée avec succès."
                 });
                 navigate(generatePath(routePaths.account.accountBook, {
                     accountId: String(accountId),
@@ -145,7 +150,7 @@ export default function AddAccountLineDialog() {
             size="md"
             onHide={hideDialog}
         >
-            <div className="flex flex-col gap-12 pt-12">
+            <div className="flex flex-col gap-8 pt-5">
                 {isEditing && targetAccount && (
                     <Message
                         severity="info"
@@ -153,18 +158,60 @@ export default function AddAccountLineDialog() {
                         text={`Virement lié au compte « ${targetAccount.label} » : les montants, dates et le statut de vérification seront répercutés sur l'opération miroir de ce compte. Retirer le compte lié supprimera l'opération miroir.`}
                     />
                 )}
-                <div className="flex gap-1">
-                    <FloatLabel className="flex-1">
-                        <Calendar
-                            id="dateOperation"
-                            value={dateOperation ? parseDDMMYYYYToDate(dateOperation) : null}
-                            onChange={(e) => e.value && setDateOperation(parseDateToDDMMYYYY(e.value))}
-                            dateFormat="dd/mm/yy"
+                <SignedAmountField
+                    id="amount"
+                    label="Montant"
+                    value={amount}
+                    onChange={setAmount}
+                    onBlur={() => setAmountTouched(true)}
+                    invalid={amountInvalid}
+                    autoFocus={!isEditing}
+                />
+                <OperationLabelAutocomplete
+                    operationLabel={operationLabel}
+                    changeLabel={setOperationLabel}
+                    selectOperation={(op) => {
+                        setOperationLabel(op.label);
+                        // Le poste et la nature de l'opération reprise remplacent ceux saisis, s'ils existent
+                        if (op.natureId !== null)
+                            setNatureId(op.natureId!);
+                        if (op.posteId !== null)
+                            setPosteId(op.posteId!);
+                    }}
+                />
+                <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-2">
+                    <FloatLabel>
+                        <AccountLinePosteDropdown
+                            id="poste"
+                            accountId={accountId}
+                            value={posteId}
+                            onChange={(e) => setPosteId(e.value ?? null)}
                             className="w-full"
+                            showClear
                         />
-                        <label htmlFor="dateOperation">Date d'opération</label>
+                        <label htmlFor="poste">Poste <Optional /></label>
+                    </FloatLabel>
+                    <FloatLabel>
+                        <AccountLineNatureDropdown
+                            id="nature"
+                            value={natureId}
+                            onChange={(e) => setNatureId(e.value ?? null)}
+                            className="w-full"
+                            showClear
+                        />
+                        <label htmlFor="nature">Nature <Optional /></label>
                     </FloatLabel>
                 </div>
+                <FloatLabel>
+                    <Calendar
+                        id="dateOperation"
+                        value={dateOperation ? parseDDMMYYYYToDate(dateOperation) : null}
+                        onChange={(e) => e.value && setDateOperation(parseDateToDDMMYYYY(e.value))}
+                        dateFormat="dd/mm/yy"
+                        className="w-full"
+                    />
+                    <label htmlFor="dateOperation">Date d'opération</label>
+                </FloatLabel>
                 <div className="flex items-center gap-2">
                     <ToggleButton
                         onIcon="pi pi-check"
@@ -196,64 +243,7 @@ export default function AddAccountLineDialog() {
                         <label htmlFor="dateValeur">Date de valeur</label>
                     </FloatLabel>
                 </div>
-                <OperationLabelAutocomplete
-                    operationLabel={operationLabel}
-                    changeLabel={setOperationLabel}
-                    selectOperation={(op) => {
-                        setOperationLabel(op.label);
-                        // Override the nature si non null
-                        if (op.natureId !== null)
-                            setNatureId(op.natureId!);
-                        // Override the poste si non null
-                        if (op.posteId !== null)
-                            setPosteId(op.posteId!);
-                    }}
-                />
-                <div className="flex gap-1">
-                    <FloatLabel className="flex-1">
-                        <AccountLineNatureDropdown
-                            id="nature"
-                            value={natureId}
-                            onChange={(e) => setNatureId(e.value ?? null)}
-                            className="w-full"
-                            showClear
-                        />
-                        <label htmlFor="nature">Nature <Optional /></label>
-                    </FloatLabel>
-                    <FloatLabel className="flex-1">
-                        <AccountLinePosteDropdown
-                            id="poste"
-                            accountId={accountId}
-                            value={posteId}
-                            onChange={(e) => setPosteId(e.value ?? null)}
-                            className="w-full"
-                            showClear
-                        />
-                        <label htmlFor="poste">Poste <Optional /></label>
-                    </FloatLabel>
-                </div>
-
-                <div className="flex gap-2">
-                    <FloatLabel className="flex-1">
-                        <InputNumber
-                            id="amount"
-                            value={amount}
-                            onValueChange={(e) => setAmount(e.value || 0)}
-                            mode="currency"
-                            currency="EUR"
-                            locale="fr-FR"
-                            className="w-full"
-                            invalid={amount === 0}
-                            inputMode="numeric" // Nécessaire pour téléphone - signe "-"
-                        />
-                        <label htmlFor="amount">Montant</label>
-                    </FloatLabel>
-
-                    <div className="flex items-center">
-                        <small>{amount < 0 ? "Débit" : "Crédit"}</small>
-                    </div>
-                </div>
-                <FloatLabel className="flex-1">
+                <FloatLabel>
                     <Dropdown
                         id="targetAccount"
                         value={targetAccount}
