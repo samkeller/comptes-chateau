@@ -1,7 +1,10 @@
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
+import { USER_XP_ACTIONS } from "@chocosous/shared";
 import { AccountLine } from "../entities/AccountLine";
-import { TEST_ACCOUNT_ID, fixtures, testDataSource } from "../../../tests/testDbSetup";
+import { User } from "../../core/entities/User";
+import { UserXpLog } from "../../core/entities/UserXpLog";
+import { TEST_ACCOUNT_ID, TEST_USER_ID, fixtures, testDataSource } from "../../../tests/testDbSetup";
 import { createTestApp } from "../../../tests/testApp";
 
 /**
@@ -179,6 +182,20 @@ describe("Operation duplication - the original line is never modified (integrati
         expect(secondCopy.label).toBe("Virement Mariage (2)");
         expect(await snapshot(originalId)).toEqual(originalBefore);
         expect(await snapshot(firstCopy.id)).toEqual(firstCopyBefore);
+    });
+
+    it("grants the duplication XP to the user, once per duplication", async () => {
+        const originalId = await createLine(novemberCheckedTransfer);
+        const xpLogs = testDataSource.getRepository(UserXpLog);
+        const users = testDataSource.getRepository(User);
+        const xpBefore = (await users.findOneByOrFail({ id: TEST_USER_ID })).totalXp;
+
+        await duplicate(originalId);
+
+        const duplicationXp = USER_XP_ACTIONS.ACCOUNT_LINE_OPERATION_DUPLICATED.xp;
+        expect(duplicationXp).toBeLessThan(USER_XP_ACTIONS.ACCOUNT_LINE_OPERATION_CREATED.xp);
+        expect((await users.findOneByOrFail({ id: TEST_USER_ID })).totalXp).toBe(xpBefore + duplicationXp);
+        expect(await xpLogs.countBy({ action: "ACCOUNT_LINE_OPERATION_DUPLICATED" })).toBe(1);
     });
 
     it("splitting a payment by editing the copy keeps the card line (meal voucher case)", async () => {

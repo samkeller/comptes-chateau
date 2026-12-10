@@ -78,7 +78,8 @@ AccountLineRoutes.delete('/:id', validateParams(IdParamSchema), async (req: Requ
 
 AccountLineRoutes.post('/:id/duplicate', validateParams(IdParamSchema), async (req: Request, res: Response) => {
     const accountId = getAccountIdFromParams(req.params);
-    const duplicatedLine = await accountLineService.duplicateLine(accountId, Number(req.params.id));
+    const userId = requireUserId(req);
+    const duplicatedLine = await accountLineService.duplicateLine(accountId, Number(req.params.id), userId);
     res.json(duplicatedLine);
 });
 
