@@ -1,6 +1,6 @@
 import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { useEffect, useState } from 'react';
-import { Button } from 'primereact/button';
+import { CancelButton, ConfirmButton } from "@/components/atoms/actions/ActionButtons";
 import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import AccountLineNatureDropdown from "../../../components/atoms/accountLine/AccountLineNatureDropdown";
@@ -117,8 +117,8 @@ export default function AddRecurringExpenseDialog() {
     const hideDialog = () => navigate(generatePath(routePaths.account.recurringExpenses, { accountId: accountId.toString() }));
 
     const footer = <div>
-        <Button label="Annuler" icon="pi pi-times" className="p-button-text" onClick={hideDialog} />
-        <Button label={editingExpense?.id ? "Modifier" : "Ajouter"} icon="pi pi-check" onClick={handleSubmit} />
+        <CancelButton showLabel onClick={hideDialog} />
+        <ConfirmButton showLabel label={editingExpense?.id ? "Enregistrer" : "Ajouter"} onClick={handleSubmit} />
     </div>
 
     if (loading) {

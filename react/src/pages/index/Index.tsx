@@ -109,7 +109,6 @@ export default function Index() {
                                 <Button
                                     label="Réessayer"
                                     icon="pi pi-refresh"
-                                    outlined
                                     onClick={() => setLoadAttempt((attempt) => attempt + 1)}
                                 />
                             </div>

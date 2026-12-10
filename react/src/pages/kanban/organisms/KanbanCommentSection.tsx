@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "primereact/button";
+import { DeleteButton } from "@/components/atoms/actions/ActionButtons";
 import { MarkdownRenderer } from "@/components/atoms/MarkdownRenderer";
 import KanbanService from "../../../services/kanban/KanbanService";
 import MarkdownEditor from "../../../components/form/markdown/MarkdownEditor";
@@ -107,17 +108,12 @@ export default function KanbanCommentSection({ taskId, onCommentCountChange }: K
                                                     {toCommentDateFormat(comment.createdAt)}
                                                 </span>
                                                 {isOwn && (
-                                                    <Button
-                                                        icon="pi pi-trash"
-                                                        text
-                                                        rounded
-                                                        severity="danger"
-                                                        size="small"
-                                                        className="ml-auto min-h-11 min-w-11"
-                                                        onClick={() => handleDelete(comment.id)}
-                                                        tooltip="Supprimer"
-                                                        aria-label="Supprimer le commentaire"
-                                                    />
+                                                    <div className="ml-auto">
+                                                        <DeleteButton
+                                                            label="Supprimer le commentaire"
+                                                            onClick={() => handleDelete(comment.id)}
+                                                        />
+                                                    </div>
                                                 )}
                                             </div>
                                             <div className="tiptap rounded-lg bg-surface-0/40 px-3 py-2 text-sm text-surface-600/90 [&_p]:m-0">
@@ -139,12 +135,12 @@ export default function KanbanCommentSection({ taskId, onCommentCountChange }: K
                             <Button
                                 className="absolute! right-2 bottom-2 z-10!"
                                 icon="pi pi-send"
-                                rounded
-                                text
+                                text rounded
+                                aria-label="Envoyer le commentaire"
+                                tooltip="Envoyer le commentaire"
                                 disabled={newContent.trim().length === 0 || submitting}
                                 loading={submitting}
                                 onClick={handleSubmit}
-                                tooltip="Envoyer"
                                 tooltipOptions={{ position: "left" }}
                             />
                         </div>

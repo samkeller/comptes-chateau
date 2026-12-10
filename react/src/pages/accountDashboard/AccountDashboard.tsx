@@ -55,8 +55,9 @@ export default function AccountDashboard() {
                 <>
                     <div className="w-full flex gap-1 items-center mb-2">
                         <Button
-                            text rounded
                             icon="pi pi-angle-left"
+                            text rounded
+                            aria-label="Mois précédent"
                             tooltip="Mois précédent"
                             tooltipOptions={{ position: "left" }}
                             size="small"
@@ -67,17 +68,19 @@ export default function AccountDashboard() {
                             }}
                         />
                         <Button
-                            text rounded
                             icon="pi pi-home"
-                            tooltip="Aujourd'hui"
+                            text rounded
+                            aria-label="Mois en cours"
+                            tooltip="Mois en cours"
                             tooltipOptions={{ position: "left" }}
                             size="small"
                             onClick={() => setCurrentBudgetDate(new Date())}
                         />
                         <h2 className="grow">{`Dashboard : (${monthLabel})`} </h2>
                         <Button
-                            text rounded
                             icon="pi pi-angle-right"
+                            text rounded
+                            aria-label="Mois suivant"
                             tooltip="Mois suivant"
                             tooltipOptions={{ position: "left" }}
                             size="small"

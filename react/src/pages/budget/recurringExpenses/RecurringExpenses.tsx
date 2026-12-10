@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import RecurringExpense from "../../../interfaces/RecurringExpense";
 import RecurringExpenseService from "../../../services/RecurringExpenseService";
 import { Button } from "primereact/button";
+import { AddButton, EditButton } from "@/components/atoms/actions/ActionButtons";
+import { BooleanIcon } from "@/components/datatableBodys/BooleanIcon";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { ColoredLabel } from "../../../components/datatableBodys/ColoredLabel";
@@ -37,11 +39,7 @@ export default function RecurringExpenses() {
         if (!data) return null
         return (
             <div className="flex">
-                <Button
-                    rounded text icon="pi pi-pencil" className="p-1"
-                    tooltip="Modifier"
-                    onClick={() => navigate(`${data.id}`)}
-                ></Button>
+                <EditButton onClick={() => navigate(`${data.id}`)} />
             </div>
         )
     }
@@ -61,21 +59,17 @@ export default function RecurringExpenses() {
         }
     }
 
-    const isActiveBody = (isActive: boolean) => {
-        return isActive ?
-            <i className="pi pi-check text-success"></i> :
-            <i className="pi pi-times text-error"></i>
-    }
-
     return (
         <>
             <Outlet context={{ refresh: loadRecurringExpenses }} />
             <div className="flex-1">
                 <Message text="Les dépenses récurrentes sont automatiquement ajoutées comme opérations à une fréquence donnée." className="mb-2" />
                 <div className="flex justify-end mb-6 gap-4">
-                    <Button label="Ajouter" icon="pi pi-plus" onClick={() => navigate('new')} />
+                    <AddButton showLabel onClick={() => navigate('new')} />
                     <Button
-                        severity="danger" text icon="pi pi-server"
+                        severity="danger" icon="pi pi-server"
+                        text rounded
+                        aria-label="Déclencher manuellement les crons"
                         tooltip="⚠️ Déclencher manuellement les crons"
                         tooltipOptions={{ position: "left" }}
                         onClick={(event) => {
@@ -126,7 +120,7 @@ export default function RecurringExpenses() {
                     <Column
                         field="isActive"
                         header="Actif"
-                        body={(v: RecurringExpense) => isActiveBody(v.isActive)}
+                        body={(v: RecurringExpense) => <BooleanIcon value={v.isActive} />}
                     />
                     <Column
                         field="frequency"

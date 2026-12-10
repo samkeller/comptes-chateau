@@ -160,19 +160,21 @@ export default function KanbanPage() {
                                     <div className="flex justify-end gap-2">
                                         <Button
                                             icon="pi pi-arrow-left"
-                                            rounded text
-                                            size="small"
-                                            onClick={() => mobileDisplayedColumn - 1 >= 0 && setMobileDisplayedColumn(mobileDisplayedColumn - 1)}
+                                            text rounded
+                                            aria-label="Colonne précédente"
                                             tooltip="Colonne précédente"
-                                            tooltipOptions={{ position: "bottom" }}
+                                            size="small"
+                                            disabled={mobileDisplayedColumn === 0}
+                                            onClick={() => setMobileDisplayedColumn(mobileDisplayedColumn - 1)}
                                         />
                                         <Button
                                             icon="pi pi-arrow-right"
-                                            rounded text
-                                            size="small"
-                                            onClick={() => mobileDisplayedColumn + 1 < columns.length && setMobileDisplayedColumn(mobileDisplayedColumn + 1)}
+                                            text rounded
+                                            aria-label="Colonne suivante"
                                             tooltip="Colonne suivante"
-                                            tooltipOptions={{ position: "bottom" }}
+                                            size="small"
+                                            disabled={mobileDisplayedColumn >= columns.length - 1}
+                                            onClick={() => setMobileDisplayedColumn(mobileDisplayedColumn + 1)}
                                         />
                                     </div>
                                 )

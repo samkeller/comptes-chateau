@@ -1,4 +1,5 @@
 import { Button } from "primereact/button";
+import { DeleteButton } from "@/components/atoms/actions/ActionButtons";
 import { Calendar } from "primereact/calendar";
 import { Dropdown } from "primereact/dropdown";
 import { FloatLabel } from "primereact/floatlabel";
@@ -50,9 +51,8 @@ export default function StockLotEditor({ lot, index, locations, onChange, onRemo
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                     {lot.expirationDate && expiry.severity && <Tag value={expiry.label} severity={expiry.severity} />}
-                    <Button type="button" icon="pi pi-trash" text rounded severity="danger"
-                        aria-label={existing ? `Retirer le lot ${index + 1} du stock` : `Supprimer le lot ${index + 1}`}
-                        tooltip={existing ? "Retirer du stock" : "Supprimer ce lot"} tooltipOptions={{ position: "left" }}
+                    <DeleteButton
+                        label={existing ? `Retirer le lot ${index + 1} du stock` : `Supprimer le lot ${index + 1}`}
                         onClick={onRemove} />
                 </div>
             </div>

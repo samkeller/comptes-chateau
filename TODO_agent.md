@@ -14,7 +14,8 @@ Ce fichier est maintenu par l'agent ; le développeur valide et déplace.
 - [ ] [MEDIUM] Utiliser runInTransaction (node/src/utils/transaction.ts) dans NatureService, PosteService, AccountLineService et BanquePostaleService : ils ouvrent une transaction via this.manager.transaction / AppDataSource.transaction, ce qui produirait un SAVEPOINT non supporté par pg-mem s'ils étaient appelés depuis une transaction existante — effort faible
  
 - [ ] [LOW] Notifications : pousser les nouvelles notifications en temps réel via le flux SSE existant (`/events/stream`) plutôt qu'au chargement de l'accueil
-- [ ] [LOW] Graphiques Chart.js (ex. `BudgetDonut.tsx`) : couleurs en hexadécimal en dur (`#1e293b`, `#94a3b8`, `#f1f5f9`). Les lire depuis les variables du thème (`getComputedStyle(document.documentElement).getPropertyValue("--surface-card")`) pour rester alignées avec `docs/front/colors.md`
+- [ ] [LOW] Graphiques Chart.js (ex. `BudgetDonut.tsx`) : couleurs en hexadécimal en dur (`#1e293b`, `#94a3b8`, `#f1f5f9`). Les lire depuis les variables du thème (`getComputedStyle(document.documentElement).getPropertyValue("--surface-card")`) pour rester alignées avec `docs/front/DESIGN.md`
+- [ ] [MEDIUM] Suppressions sans confirmation : tâche Kanban (`KanbanTaskDialog.deleteTask`, supprime aussi ses commentaires), commentaire Kanban (`KanbanCommentSection.handleDelete`), ligne de budget (`BudgetItemsTable.deleteLine`). Ajouter un `confirmDialog({ ...DELETE_CONFIRMATION, … })` comme ailleurs (voir docs/front/DESIGN.md, section Dialogues)
 - [ ] [LOW] Notifications : purger périodiquement `notification` / `notification_dismissal` (> 30 jours) dans le cron nocturne
  
 ### In Progress

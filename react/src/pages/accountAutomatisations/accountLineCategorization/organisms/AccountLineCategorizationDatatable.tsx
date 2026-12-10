@@ -1,8 +1,9 @@
 import { ColoredLabel } from "@/components/datatableBodys/ColoredLabel";
+import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
 import AccountLineNatureDropdown from "@/components/atoms/accountLine/AccountLineNatureDropdown";
 import AccountLinePosteDropdown from "@/components/atoms/accountLine/AccountLinePosteDropdown";
 import AccountLineRule from "@/interfaces/AccountLineRule";
-import { Button } from "primereact/button";
+import { CancelButton, ConfirmButton, DeleteButton, EditButton } from "@/components/atoms/actions/ActionButtons";
 import { Card } from "primereact/card";
 import { Column } from "primereact/column";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
@@ -125,10 +126,9 @@ export default function AccountLineCategorizationDatatable({
 
     const requestDelete = (rule: AccountLineRule) => {
         confirmDialog({
+            ...DELETE_CONFIRMATION,
             header: "Supprimer la règle",
             message: `La règle "${rule.pattern}" sera supprimée. Continuer ?`,
-            icon: "pi pi-exclamation-triangle",
-            acceptClassName: "p-button-danger",
             accept: async () => {
                 await onDelete(rule.id);
             },
@@ -225,50 +225,24 @@ export default function AccountLineCategorizationDatatable({
                         <div className="flex gap-1 justify-end">
                             {isEditing(row) ? (
                                 <>
-                                    <Button
-                                        icon="pi pi-check"
-                                        text
-                                        rounded
-                                        className="p-button-sm"
+                                    <ConfirmButton
                                         onClick={() => void saveEdit()}
                                         disabled={!canSave || isSaving}
-                                        tooltip="Valider"
-                                        tooltipOptions={{ position: "left" }}
                                     />
-                                    <Button
-                                        icon="pi pi-times"
-                                        text
-                                        rounded
-                                        severity="secondary"
-                                        className="p-button-sm"
+                                    <CancelButton
                                         onClick={cancelEdit}
                                         disabled={isSaving}
-                                        tooltip="Annuler"
-                                        tooltipOptions={{ position: "left" }}
                                     />
                                 </>
                             ) : (
                                 <>
-                                    <Button
-                                        icon="pi pi-pencil"
-                                        text
-                                        rounded
-                                        className="p-button-sm"
+                                    <EditButton
                                         onClick={() => startEdit(row)}
                                         disabled={editingId !== null}
-                                        tooltip="Modifier"
-                                        tooltipOptions={{ position: "left" }}
                                     />
-                                    <Button
-                                        icon="pi pi-trash"
-                                        text
-                                        rounded
-                                        severity="danger"
-                                        className="p-button-sm"
+                                    <DeleteButton
                                         onClick={() => requestDelete(row)}
                                         disabled={editingId !== null}
-                                        tooltip="Supprimer"
-                                        tooltipOptions={{ position: "left" }}
                                     />
                                 </>
                             )}

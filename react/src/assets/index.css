@@ -11,7 +11,7 @@
 
 /*
  * Pont entre les variables du thème PrimeReact (lara-dark-teal) et les utilities Tailwind.
- * Seules les couleurs déclarées ici génèrent des classes : voir docs/front/colors.md.
+ * Seules les couleurs déclarées ici génèrent des classes : voir docs/front/DESIGN.md.
  */
 @theme {
   /* Neutres : échelle inversée en thème sombre (0 = le plus sombre, 900 = blanc) */

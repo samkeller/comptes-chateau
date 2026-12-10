@@ -1,6 +1,6 @@
 import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { useEffect, useState } from "react";
-import { Button } from "primereact/button";
+import { CancelButton, ConfirmButton } from "@/components/atoms/actions/ActionButtons";
 import { Calendar } from "primereact/calendar";
 import { Dropdown } from "primereact/dropdown";
 import { InputNumber } from "primereact/inputnumber";
@@ -124,8 +124,8 @@ export default function AddAccountLineDialog() {
 
     const footer = (
         <div>
-            <Button label="Annuler" icon="pi pi-times" className="p-button-text" onClick={hideDialog} />
-            <Button label={isEditing ? "Modifier" : "Ajouter"} icon="pi pi-check" onClick={handleSubmit} />
+            <CancelButton showLabel onClick={hideDialog} />
+            <ConfirmButton showLabel label={isEditing ? "Enregistrer" : "Ajouter"} onClick={handleSubmit} />
         </div>
     );
 

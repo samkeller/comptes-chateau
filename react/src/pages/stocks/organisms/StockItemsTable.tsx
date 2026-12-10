@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AddButton, EditButton } from "@/components/atoms/actions/ActionButtons";
 import { Button } from "primereact/button";
 import { Column, type ColumnEvent } from "primereact/column";
 import { DataTable, type DataTableFilterMeta } from "primereact/datatable";
@@ -233,10 +234,8 @@ export default function StockItemsTable({ locations, overview, filterLocationId,
                     {row.item.stockUnitsCount > 0 ? `${row.item.stockUnitsCount} en stock` : "Épuisé"}
                 </span>
             </div>
-            <Button icon="pi pi-plus" rounded text aria-label={`Ajouter du stock : ${row.item.label}`}
-                tooltip="Ajouter" tooltipOptions={{ position: "top" }} onClick={() => onAddToItem(row.item, selectedLocationId)} />
-            <Button icon="pi pi-pencil" rounded text severity="secondary" aria-label={`Modifier ${row.item.label}`}
-                tooltip="Modifier le produit" tooltipOptions={{ position: "top" }} onClick={() => onEditItem(row.item)} />
+            <AddButton label={`Ajouter du stock : ${row.item.label}`} onClick={() => onAddToItem(row.item, selectedLocationId)} />
+            <EditButton label={`Modifier ${row.item.label}`} onClick={() => onEditItem(row.item)} />
         </div>
     );
 

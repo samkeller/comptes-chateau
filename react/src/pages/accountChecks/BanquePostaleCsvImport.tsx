@@ -49,7 +49,7 @@ export default function BanquePostaleCsvImport({ accountId, afterImportResults, 
     };
 
     if (loading) {
-        return <Button label="Import en cours" icon="pi pi-spin pi-spinner" disabled outlined />;
+        return <Button label="Import en cours" icon="pi pi-spin pi-spinner" disabled outlined severity="secondary" />;
     }
 
     return <FileUpload

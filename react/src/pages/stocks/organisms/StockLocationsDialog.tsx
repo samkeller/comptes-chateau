@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button } from "primereact/button";
+import { AddButton, DeleteButton, EditButton } from "@/components/atoms/actions/ActionButtons";
+import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
 import { confirmDialog } from "primereact/confirmdialog";
 import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { useGlobalToast } from "@/context/useGlobalToast";
@@ -35,11 +36,10 @@ export default function StockLocationsDialog({ locations, confirmGroup, onClose,
 
     const requestDelete = (location: StockLocation): void => {
         confirmDialog({
+            ...DELETE_CONFIRMATION,
             group: confirmGroup,
             header: "Supprimer le lieu",
             message: `Supprimer le lieu « ${location.label} » ?`,
-            icon: "pi pi-exclamation-triangle",
-            acceptClassName: "p-button-danger",
             accept: () => {
                 locationService.deleteLocation(location.id)
                     .then(() => {
@@ -58,8 +58,8 @@ export default function StockLocationsDialog({ locations, confirmGroup, onClose,
             header="Lieux de stockage"
             size="sm"
             footer={
-                <div className="flex justify-end gap-2">
-                    <Button className="mt-3" icon="pi pi-plus" label="Ajouter un lieu" onClick={() => setEditing("new")} />
+                <div className="mt-3 flex justify-end gap-2">
+                    <AddButton showLabel label="Ajouter un lieu" onClick={() => setEditing("new")} />
                 </div>
             }
 
@@ -77,21 +77,8 @@ export default function StockLocationsDialog({ locations, confirmGroup, onClose,
                                 `${location.stockUnitCount} produits`
                                 : "-"
                         }</span>
-                        <Button
-                            icon="pi pi-pencil"
-                            rounded text
-                            aria-label={`Renommer ${location.label}`}
-                            tooltip="Renommer"
-                            onClick={() => setEditing(location)}
-                        />
-                        <Button
-                            icon="pi pi-trash"
-                            rounded text
-                            severity="danger"
-                            aria-label={`Supprimer ${location.label}`}
-                            tooltip="Supprimer"
-                            onClick={() => requestDelete(location)}
-                        />
+                        <EditButton label={`Renommer ${location.label}`} onClick={() => setEditing(location)} />
+                        <DeleteButton label={`Supprimer ${location.label}`} onClick={() => requestDelete(location)} />
                     </li>
                 ))}
                 {locations.length === 0 && <li className="text-muted-color">Aucun lieu pour le moment.</li>}

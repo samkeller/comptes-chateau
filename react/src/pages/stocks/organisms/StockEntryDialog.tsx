@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AutoComplete } from "primereact/autocomplete";
 import { Button } from "primereact/button";
+import { AddButton, CancelButton, ConfirmButton } from "@/components/atoms/actions/ActionButtons";
 import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { InputText } from "primereact/inputtext";
 import { Message } from "primereact/message";
@@ -196,8 +197,8 @@ export default function StockEntryDialog({ itemId, addLot = false, locations, de
     const footer = (
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-end">
             <div className="flex flex-wrap justify-end gap-2">
-                <Button type="button" label="Annuler" text onClick={onClose} disabled={saving} />
-                <Button type="button" label="Enregistrer" icon="pi pi-check"
+                <CancelButton showLabel onClick={onClose} disabled={saving} />
+                <ConfirmButton showLabel label={isEditing ? "Enregistrer" : "Ajouter"}
                     disabled={!draft || busy} loading={saving}
                     onClick={() => void save()} />
             </div>
@@ -359,13 +360,7 @@ export default function StockEntryDialog({ itemId, addLot = false, locations, de
                         ))}
                     </section>
                     <div className="flex justify-end">
-                        <Button
-                            type="button"
-                            label="Ajouter"
-                            icon="pi pi-plus"
-                            size="small"
-                            onClick={appendLot}
-                        />
+                        <AddButton showLabel label="Ajouter un lot" onClick={appendLot} />
                     </div>
                 </div>
             )}

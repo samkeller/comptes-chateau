@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "primereact/button";
+import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
+import { AddButton, ConfirmButton, DeleteButton, EditButton } from "@/components/atoms/actions/ActionButtons";
 import { Card } from "primereact/card";
 import { Checkbox, CheckboxChangeEvent } from "primereact/checkbox";
 import { Column } from "primereact/column";
@@ -181,11 +182,10 @@ export default function NatureSetupCard() {
 
     const requestDeleteNature = (nature: AccountLineNature) => {
         const dialog = confirmDialog({
+            ...DELETE_CONFIRMATION,
             group: NATURE_CONFIRM_GROUP,
             header: "Supprimer la nature",
-            message: `La nature "${nature.label}" sera supprimee. ${nature.linkedAccountLines ?? 0} operation(s) liee(s) perdront leur nature. Continuer ?`,
-            icon: "pi pi-exclamation-triangle",
-            acceptClassName: "p-button-danger",
+            message: `La nature "${nature.label}" sera supprimée. ${nature.linkedAccountLines ?? 0} opération(s) liée(s) perdront leur nature. Continuer ?`,
             accept: () => {
                 service
                     .deleteNature(nature.id)
@@ -271,14 +271,14 @@ export default function NatureSetupCard() {
                             {
                                 row.uiEditing ?
                                     isNewNatureRow(row) ?
-                                        <Button icon="pi pi-plus" text className="p-button-sm" onClick={() => createNature()} /> :
-                                        <Button icon="pi pi-check" text className="p-button-sm" onClick={() => saveNature(row.id)} /> :
+                                        <AddButton onClick={() => createNature()} /> :
+                                        <ConfirmButton label="Enregistrer" onClick={() => saveNature(row.id)} /> :
                                     !isNewNatureRow(row) &&
-                                    <Button icon="pi pi-pencil" text className="p-button-sm" onClick={() => startEditNature(row)} />
+                                    <EditButton onClick={() => startEditNature(row)} />
                             }
                             {
                                 !isNewNatureRow(row) &&
-                                <Button icon="pi pi-trash" text className="p-button-danger p-button-sm" onClick={() => requestDeleteNature(row)} />
+                                <DeleteButton onClick={() => requestDeleteNature(row)} />
                             }
                         </div>
                     )}

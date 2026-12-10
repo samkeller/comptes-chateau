@@ -3,7 +3,7 @@ import AccountLine from "../../interfaces/AccountLine"
 import { DataTable, DataTablePageEvent } from "primereact/datatable"
 import { Column, ColumnFilterElementTemplateOptions } from "primereact/column"
 import { Card } from "primereact/card"
-import { Button } from "primereact/button"
+import { AddButton } from "@/components/atoms/actions/ActionButtons"
 import { InputText } from "primereact/inputtext"
 import { Calendar } from "primereact/calendar"
 import AccountLineNatureDropdown from "../../components/atoms/accountLine/AccountLineNatureDropdown";
@@ -85,7 +85,7 @@ export default function AccountBook() {
             <div className="flex justify-end mb-6">
                 <div className="flex flex-wrap justify-end gap-2">
                     <AccountBookExportButtons accountId={accountId} />
-                    <Button label="Ajouter une dépense" icon="pi pi-plus" onClick={() => navigate(generatePath(routePaths.account.accountBookDialog, {
+                    <AddButton showLabel label="Ajouter une dépense" onClick={() => navigate(generatePath(routePaths.account.accountBookDialog, {
                         accountId: String(accountId),
                         accountLineId: "new",
                     }))} />
