@@ -31,6 +31,15 @@ interface NavHandle {
     navKey?: NavKey;
 }
 
+/**
+ * Page courante : fond et texte en couleur primaire.
+ * `!` : les couleurs des liens de .p-menu sont injectées hors @layer.
+ */
+const ACTIVE_ITEM_CLASSNAME = "rounded-md bg-primary/15 [&_.p-menuitem-text]:text-primary! [&_.p-menuitem-icon]:text-primary!";
+
+/** Coins arrondis au survol et au focus ; fond transparent pour le même rendu dans la colonne desktop et le tiroir mobile. */
+const MENU_CLASSNAME = "border-0 bg-transparent! [&_.p-menuitem-content]:rounded-md";
+
 export default function AppNavigationMenu({
     navigateTo,
     accounts,
@@ -57,11 +66,7 @@ export default function AppNavigationMenu({
     const accountPath = (path: string): string => resolvedAccountId
         ? generatePath(path, { accountId: String(resolvedAccountId) })
         : routePaths.home;
-    const isOnAccountDashboard = activeNavKey === "account-dashboard";
-    const isOnAccountBook = activeNavKey === "account-book";
-    const isOnAccountChecks = activeNavKey === "account-checks";
-    const isOnAccountBudget = activeNavKey === "account-budget";
-    const isOnAutomatisations = activeNavKey === "automatisations";
+    const itemClassName = (navKey: NavKey) => (navKey === activeNavKey ? ACTIVE_ITEM_CLASSNAME : undefined);
 
     /**
      * Popup menu items for switching between accounts.
@@ -89,7 +94,7 @@ export default function AppNavigationMenu({
         {
             label: "Home",
             icon: "pi pi-home",
-            className: activeNavKey === "home" ? "bg-surface-200" : undefined,
+            className: itemClassName("home"),
             command: () => navigateTo("/")
         },
         {
@@ -121,30 +126,30 @@ export default function AppNavigationMenu({
                     </div>
                     <div className="ml-4">
                         <Menu
-                            className="border-0 border-l-2 rounded-none pl-1"
+                            className={`${MENU_CLASSNAME} border-l-2! rounded-none pl-1`}
                             model={[
                                 {
                                     label: "Dashboard",
                                     icon: "pi pi-chart-line",
-                                    className: "font-bold " + (isOnAccountDashboard ? " bg-surface-200" : ""),
+                                    className: itemClassName("account-dashboard"),
                                     command: () => navigateTo(accountPath(routePaths.account.dashboard)),
                                 },
                                 {
                                     label: "Opérations",
                                     icon: "pi pi-book",
-                                    className: (isOnAccountBook ? " bg-surface-200" : ""),
+                                    className: itemClassName("account-book"),
                                     command: () => navigateTo(accountPath(routePaths.account.accountBook)),
                                 },
                                 {
                                     label: "Vérifications",
                                     icon: "pi pi-check-square",
-                                    className: (isOnAccountChecks ? " bg-surface-200" : ""),
+                                    className: itemClassName("account-checks"),
                                     command: () => navigateTo(accountPath(routePaths.account.accountChecks))
                                 },
                                 {
                                     label: "Budget",
                                     icon: "pi pi-calculator",
-                                    className: isOnAccountBudget ? "bg-surface-200" : undefined,
+                                    className: itemClassName("account-budget"),
                                     command: () => navigateTo(accountPath(routePaths.account.budget))
                                 },
 
@@ -158,13 +163,13 @@ export default function AppNavigationMenu({
         {
             label: "Configuration",
             icon: "pi pi-cog",
-            className: activeNavKey === "setup" ? "bg-surface-200" : undefined,
+            className: itemClassName("setup"),
             command: () => navigateTo("/setup")
         },
         {
             label: "Automatisations",
             icon: "pi pi-android",
-            className: isOnAutomatisations ? "bg-surface-200" : undefined,
+            className: itemClassName("automatisations"),
             command: () => navigateTo("/automatisations")
         }
     ];
@@ -173,25 +178,25 @@ export default function AppNavigationMenu({
         {
             label: "Stocks",
             icon: "pi pi-box",
-            className: activeNavKey === "stocks" ? "bg-surface-200" : undefined,
+            className: itemClassName("stocks"),
             command: () => navigateTo("/stocks")
         },
         {
             label: "Notes",
             icon: "pi pi-file-edit",
-            className: activeNavKey === "notes" ? "bg-surface-200" : undefined,
+            className: itemClassName("notes"),
             command: () => navigateTo(routePaths.notes)
         },
         {
             label: "Kanban",
             icon: "pi pi-th-large",
-            className: activeNavKey === "kanban" ? "bg-surface-200" : undefined,
+            className: itemClassName("kanban"),
             command: () => navigateTo("/kanban")
         },
         {
             label: "Leaderboard XP",
             icon: "pi pi-trophy",
-            className: activeNavKey === "xp-leaderboard" ? "bg-surface-200" : undefined,
+            className: itemClassName("xp-leaderboard"),
             command: () => navigateTo(routePaths.xpLeaderboard)
         },
     ]
@@ -201,9 +206,9 @@ export default function AppNavigationMenu({
             {/* Popup */}
             <Menu ref={accountSwitchMenuRef} popup model={accountsItems} />
             {/* Menu */}
-            <Menu model={startItems} className="w-full border-0" />
+            <Menu model={startItems} className={`w-full ${MENU_CLASSNAME}`} />
             <div className="grow"></div>
-            <Menu model={endItems} className="w-full border-0" />
+            <Menu model={endItems} className={`w-full ${MENU_CLASSNAME}`} />
         </div>
     )
 
