@@ -2,6 +2,7 @@ import { FloatLabel } from "primereact/floatlabel";
 import { IconField } from "primereact/iconfield";
 import { InputIcon } from "primereact/inputicon";
 import { InputNumber } from "primereact/inputnumber";
+import { useRef } from "react";
 import { describeAmount } from "./amountHint";
 
 interface SignedAmountFieldProps {
@@ -27,6 +28,16 @@ const EMPTY_HINT = "Négatif pour une dépense, positif pour une recette.";
 export default function SignedAmountField({ id, label, value, onChange, onBlur, invalid = false, autoFocus = false }: SignedAmountFieldProps) {
     const hint = describeAmount(value);
     const hintId = `${id}-hint`;
+    /**
+     * Valeur en cours de frappe : PrimeReact ne remonte `onValueChange` qu'au blur ou sur Entrée,
+     * or le bouton ± garde le focus. Sans ça, ± inverserait l'ancienne valeur et écraserait la saisie.
+     */
+    const typedValueRef = useRef<number | null>(null);
+
+    const commit = (newValue: number) => {
+        typedValueRef.current = null;
+        onChange(newValue);
+    };
 
     return (
         <div className="flex flex-col gap-1">
@@ -35,7 +46,8 @@ export default function SignedAmountField({ id, label, value, onChange, onBlur, 
                     <InputNumber
                         inputId={id}
                         value={value}
-                        onValueChange={(event) => onChange(event.value ?? 0)}
+                        onChange={(event) => { typedValueRef.current = event.value; }}
+                        onValueChange={(event) => commit(event.value ?? 0)}
                         onBlur={onBlur}
                         mode="currency"
                         currency="EUR"
@@ -57,7 +69,7 @@ export default function SignedAmountField({ id, label, value, onChange, onBlur, 
                             className="relative flex h-4 cursor-pointer items-center text-lg leading-none after:absolute after:-inset-3 after:content-['']"
                             // Garde le focus (et le clavier) sur le champ
                             onPointerDown={(event) => event.preventDefault()}
-                            onClick={() => onChange(-value)}
+                            onClick={() => commit(-(typedValueRef.current ?? value))}
                         >
                             ±
                         </button>
