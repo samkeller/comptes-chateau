@@ -47,7 +47,7 @@ export default function KanbanTaskCard({ task, setSelectedTask }: KanbanTaskCard
                     </TailwindTag>
                 </div>
                 {task.isDone && (
-                    <span aria-label="Terminée" className="text-green-400">
+                    <span aria-label="Terminée" className="text-success">
                         <i className="pi pi-check-circle" />
                     </span>
                 )}
@@ -66,8 +66,8 @@ export default function KanbanTaskCard({ task, setSelectedTask }: KanbanTaskCard
             <Card
                 title={header}
                 className={`w-full cursor-pointer rounded-xl border p-2 shadow-sm transition-all duration-200 hover:shadow-lg ${task.isDone
-                    ? "border-green-500/40 bg-slate-800/50 opacity-60 hover:border-green-400/60"
-                    : "border-surface bg-slate-800/90 hover:border-cyan-300/60"
+                    ? "border-success/40 bg-surface-50/50 opacity-60 hover:border-success/60"
+                    : "border-surface bg-surface-50/90 hover:border-primary/60"
                     }`}
                 pt={{
                     title: { className: "m-0" },

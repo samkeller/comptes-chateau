@@ -10,10 +10,9 @@ import { SelectItem } from "primereact/selectitem";
 interface PriorityFlagSelectProps {
     priority: KanbanTaskPriority,
     onChange: (priority: KanbanTaskPriority) => void
-    btnClassName?: string
 }
 
-export default function PriorityFlagSelect({ priority, onChange, btnClassName }: PriorityFlagSelectProps) {
+export default function PriorityFlagSelect({ priority, onChange }: PriorityFlagSelectProps) {
 
     const op = useRef<OverlayPanel>(null);
     const [showMenu, setShowMenu] = useState(false);
@@ -28,13 +27,13 @@ export default function PriorityFlagSelect({ priority, onChange, btnClassName }:
     return (
         <>
             <Button
-                icon={`pi pi-flag-fill`}
-                className={btnClassName}
-                style={{ color: getPriorityColor(priority) }}
-                text
-                rounded
+                icon="pi pi-flag-fill"
+                text rounded
+                aria-label={`Priorité : ${getPriorityLabel(priority)}`}
+                tooltip={`Priorité : ${getPriorityLabel(priority)}`}
                 size="small"
-                tooltip="Priorité"
+                className="w-6 h-6 p-4"
+                style={{ color: getPriorityColor(priority) }}
                 onClick={(e) => {
                     setShowMenu(!showMenu);
                     op.current?.toggle(e);

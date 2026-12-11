@@ -54,6 +54,7 @@ export default function AccountBookExportButtons({ accountId }: AccountBookExpor
                 label="Exporter CSV"
                 icon="pi pi-download"
                 outlined
+                severity="secondary"
                 onClick={exportLines}
                 loading={isLoading}
                 disabled={isLoading}

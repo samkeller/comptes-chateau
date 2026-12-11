@@ -1,4 +1,4 @@
-import { Button } from "primereact/button";
+import { AddButton, CancelButton, ConfirmButton, DeleteButton, EditButton } from "@/components/atoms/actions/ActionButtons";
 import AccountLinePosteDropdown from "@/components/atoms/accountLine/AccountLinePosteDropdown";
 import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
@@ -121,9 +121,8 @@ export default function BudgetItemsTable() {
     return (
         <>
             <div className="flex justify-end mb-3">
-                <Button
-                    label="Ajouter"
-                    icon="pi pi-plus"
+                <AddButton
+                    showLabel
                     onClick={startCreate}
                     disabled={saving || loading || editingId !== null}
                 />
@@ -185,8 +184,8 @@ export default function BudgetItemsTable() {
                                     </td>
                                     <td className="text-right p-2 border border-surface">
                                         <div className="flex justify-end gap-2">
-                                            <Button icon="pi pi-check" rounded text onClick={() => void saveDraft()} disabled={saving} />
-                                            <Button icon="pi pi-times" rounded text severity="secondary" onClick={cancelEdit} disabled={saving} />
+                                            <ConfirmButton onClick={() => void saveDraft()} disabled={saving} />
+                                            <CancelButton onClick={cancelEdit} disabled={saving} />
                                         </div>
                                     </td>
                                 </tr>
@@ -242,13 +241,13 @@ export default function BudgetItemsTable() {
                                     <td className="text-right p-2 border border-surface">
                                         {editingId === line.id ? (
                                             <div className="flex justify-end gap-2">
-                                                <Button icon="pi pi-check" rounded text onClick={() => void saveDraft()} disabled={saving} />
-                                                <Button icon="pi pi-times" rounded text severity="secondary" onClick={cancelEdit} disabled={saving} />
+                                                <ConfirmButton onClick={() => void saveDraft()} disabled={saving} />
+                                                <CancelButton onClick={cancelEdit} disabled={saving} />
                                             </div>
                                         ) : (
                                             <div className="flex justify-end gap-2">
-                                                <Button icon="pi pi-pencil" rounded text onClick={() => startEdit(line)} disabled={saving || editingId !== null} />
-                                                <Button icon="pi pi-trash" rounded text severity="danger" onClick={() => void deleteLine(line)} disabled={saving || editingId !== null} />
+                                                <EditButton onClick={() => startEdit(line)} disabled={saving || editingId !== null} />
+                                                <DeleteButton onClick={() => void deleteLine(line)} disabled={saving || editingId !== null} />
                                             </div>
                                         )}
                                     </td>

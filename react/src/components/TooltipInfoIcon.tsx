@@ -12,7 +12,7 @@ export default function TooltipInfoIcon({ tooltipText, type = "info" }: TooltipI
     const customId = "tooltip-info-icon-" + id.replace(/:/g, "-");
 
     const infoClassNames = "pi pi-info-circle text-surface-500";
-    const warningClassNames = "pi pi-exclamation-triangle text-orange-500";
+    const warningClassNames = "pi pi-exclamation-triangle text-warn";
 
     /**
      * Détermine si on est à gauche ou à droite de l'écran

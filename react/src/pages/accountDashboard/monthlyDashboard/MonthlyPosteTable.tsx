@@ -50,11 +50,11 @@ function getDeviationIcon(value: number, budget: number | null) {
             : `${((1 - ratio) * 100).toFixed(0)}% en-dessous du budget`;
 
     if (ratio > 1 + DEVIATION_THRESHOLD) {
-        return <i className="pi pi-arrow-up-right text-red-500" title={title} />;
+        return <i className="pi pi-arrow-up-right text-error" title={title} />;
     }
 
     if (ratio < 1 - DEVIATION_THRESHOLD) {
-        return <i className="pi pi-arrow-down-right text-green-500" title={title} />;
+        return <i className="pi pi-arrow-down-right text-success" title={title} />;
     }
 
     return null;

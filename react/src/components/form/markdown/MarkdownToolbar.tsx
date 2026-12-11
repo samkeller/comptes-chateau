@@ -75,6 +75,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
         type: "button",
         text: true,
         severity: isActive ? "contrast" : undefined,
+        "aria-pressed": isActive,
         className: btnClassnames,
     });
 
@@ -97,6 +98,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 {...btnProps(editor.isActive("bold"))}
                 label="B"
                 tooltip="Gras"
+                aria-label="Gras"
                 className={`font-bold ${btnClassnames}`}
                 onClick={() => editor.chain().focus().toggleBold().run()}
             />
@@ -104,6 +106,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 {...btnProps(editor.isActive("italic"))}
                 label="I"
                 tooltip="Italique"
+                aria-label="Italique"
                 className={`italic ${btnClassnames}`}
                 onClick={() => editor.chain().focus().toggleItalic().run()}
             />
@@ -111,6 +114,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 {...btnProps(editor.isActive("strike"))}
                 label="S"
                 tooltip="Barré"
+                aria-label="Barré"
                 className={`line-through ${btnClassnames}`}
                 onClick={() => editor.chain().focus().toggleStrike().run()}
             />
@@ -118,6 +122,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 {...btnProps(editor.isActive("bulletList"))}
                 icon="pi pi-list"
                 tooltip="Liste à puces"
+                aria-label="Liste à puces"
                 onClick={() => editor.chain().focus().toggleBulletList().run()}
             />
 
@@ -125,6 +130,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 {...btnProps(editor.isActive("orderedList"))}
                 label="1."
                 tooltip="Liste numérotée"
+                aria-label="Liste numérotée"
                 onClick={() => editor.chain().focus().toggleOrderedList().run()}
             />
 
@@ -132,6 +138,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 {...btnProps(editor.isActive("taskList"))}
                 icon="pi pi-check-square"
                 tooltip="Checklist"
+                aria-label="Checklist"
                 onClick={() => editor.chain().focus().toggleTaskList().run()}
             />
 
@@ -139,6 +146,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 {...btnProps(editor.isActive("codeBlock"))}
                 icon="pi pi-code"
                 tooltip="Bloc de code"
+                aria-label="Bloc de code"
                 onClick={() => editor.chain().focus().toggleCodeBlock().run()}
             />
 
@@ -146,6 +154,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 {...btnProps(editor.isActive("code"))}
                 icon="pi pi-code"
                 tooltip="Code inline"
+                aria-label="Code inline"
                 onClick={() => editor.chain().focus().toggleCode().run()}
             />
 
@@ -153,6 +162,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 {...btnProps(editor.isActive("blockquote"))}
                 label="❝"
                 tooltip="Citation"
+                aria-label="Citation"
                 onClick={() => editor.chain().focus().toggleBlockquote().run()}
             />
 
@@ -160,6 +170,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 {...btnProps(editor.isActive("horizontalRule"))}
                 label="—"
                 tooltip="Séparateur"
+                aria-label="Séparateur"
                 onClick={() => editor.chain().focus().setHorizontalRule().run()}
             />
 
@@ -174,6 +185,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 text
                 disabled={!editor.can().chain().focus().undo().run()}
                 tooltip="Annuler"
+                aria-label="Annuler"
                 className={btnClassnames}
                 onClick={() => editor.chain().focus().undo().run()}
             />
@@ -184,6 +196,7 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
                 text
                 disabled={!editor.can().chain().focus().redo().run()}
                 tooltip="Rétablir"
+                aria-label="Rétablir"
                 className={btnClassnames}
                 onClick={() => editor.chain().focus().redo().run()}
             />

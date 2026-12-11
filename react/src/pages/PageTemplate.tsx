@@ -85,11 +85,11 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
   }
 
   const brand = (
-    <button className="flex items-center gap-2 cursor-pointer" onClick={() => navigateTo("/")}>
+    <button className="flex min-w-0 items-center gap-2 cursor-pointer" onClick={() => navigateTo("/")}>
       {
         !isMobile && <img src={ChocoChou} className="h-12" alt="Chocosous" />
       }
-      <h1 className={"text-xl md:text-2xl m-0 font-semibold1 md:break-all" + (isMobile ? " text-center" : " whitespace-nowrap overflow-hidden text-ellipsis")}>
+      <h1 className="m-0 truncate text-xl md:text-2xl">
         {pageTitle}
       </h1>
     </button>
@@ -105,8 +105,8 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
         showChangelogDialog &&
         <ChangelogDialog hideDialog={() => setShowChangelogDialog(false)} />
       }
-      <header className="flex items-center justify-between px-2 md:px-12 py-2 md:py-6 border-b border-surface">
-        <div className="flex items-center gap-2">
+      <header className="flex items-center justify-between gap-2 px-2 md:px-12 py-2 md:py-6 border-b border-surface">
+        <div className="flex min-w-0 items-center gap-2">
           <div className="md:hidden">
             <Button
               icon="pi pi-bars"
@@ -127,7 +127,7 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
           </div>
           {brand}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 md:gap-2">
           <ConnectedUserCard />
           <NotificationBell buttonClassName="p-1" />
           <Menu

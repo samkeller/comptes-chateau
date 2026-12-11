@@ -16,9 +16,9 @@ export default function DashboardBalanceCard({ overview }: DashboardBalanceCardP
     const [timelineActiveIndex, setTimelineActiveIndex] = useState<number>(0);
 
     const getBalanceClass = (value: number): string => {
-        if (value < 0) return "text-red-500";
-        if (value <= 100) return "text-orange-500";
-        return "text-green-500";
+        if (value < 0) return "text-error";
+        if (value <= 100) return "text-warn";
+        return "text-success";
     };
 
 
@@ -49,25 +49,27 @@ export default function DashboardBalanceCard({ overview }: DashboardBalanceCardP
                 <div className="flex-1 flex flex-col gap-2">
                     <div className="flex items-center gap-2">
                         <Button
-                            text rounded
                             icon="pi pi-angle-left"
-                            tooltip="Précédent"
+                            text rounded
+                            aria-label="Échéance précédente"
+                            tooltip="Échéance précédente"
                             tooltipOptions={{ position: "left" }}
                             size="small"
-                            disabled={timelineActiveIndex === 0}
                             className="p-0 h-6 w-6"
+                            disabled={timelineActiveIndex === 0}
                             onClick={() => setTimelineActiveIndex(Math.max(0, timelineActiveIndex - 1))}
                         />
                         <span className="font-semibold text-lg grow">Prévisionnel - {currentForecastValue.labelSuffix}</span>
                         <TooltipInfoIcon tooltipText="Prend en compte toutes les opérations (validées ou non) dont les natures de dépenses sont liées au compte en banque. Prend également les dépenses récurrentes à venir." />
                         <Button
-                            text rounded
                             icon="pi pi-angle-right"
-                            tooltip="Suivant"
+                            text rounded
+                            aria-label="Échéance suivante"
+                            tooltip="Échéance suivante"
                             tooltipOptions={{ position: "right" }}
                             size="small"
-                            disabled={timelineActiveIndex === timeLineValues.length - 1}
                             className="p-0 h-6 w-6"
+                            disabled={timelineActiveIndex === timeLineValues.length - 1}
                             onClick={() => setTimelineActiveIndex(Math.min(timeLineValues.length - 1, timelineActiveIndex + 1))}
                         />
                     </div>

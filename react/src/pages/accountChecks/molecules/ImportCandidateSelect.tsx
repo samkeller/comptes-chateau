@@ -24,10 +24,10 @@ export default function ImportCandidateSelect({
     const importLineTemplate = (candidate: BanquePostaleImportMatchingCandidate) => {
         return (
             <div className="flex items-center justify-around gap-2 py-1">
-                <span className="w-8 shrink-0 text-xs text-gray-400">
+                <span className="w-8 shrink-0 text-xs text-muted-color">
                     l.{candidate.rowNumber}
                 </span>
-                <span className="w-24 shrink-0 text-sm text-gray-500">
+                <span className="w-24 shrink-0 text-sm text-muted-color">
                     {parseDateToDisplay(candidate.dateOperation)}
                 </span>
                 <div className="min-w-0 flex-1 truncate">

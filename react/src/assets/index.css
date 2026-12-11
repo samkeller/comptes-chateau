@@ -9,7 +9,12 @@
 @import "./styles/ThemeOverrides.css";
 @import "./styles/MobileNative.css";
 
+/*
+ * Pont entre les variables du thème PrimeReact (lara-dark-teal) et les utilities Tailwind.
+ * Seules les couleurs déclarées ici génèrent des classes : voir docs/front/DESIGN.md.
+ */
 @theme {
+  /* Neutres : échelle inversée en thème sombre (0 = le plus sombre, 900 = blanc) */
   --color-surface-0: var(--surface-0);
   --color-surface-50: var(--surface-50);
   --color-surface-100: var(--surface-100);
@@ -28,11 +33,18 @@
 
   --color-primary: var(--primary-color);
   --color-primary-contrast: var(--primary-color-text);
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
+  --color-primary-900: var(--primary-900);
 
-  --color-secondary: var(--surface-500);
-  --color-contrast: var(--surface-900);
-
-  /* From Primereact V10 - lara-dark-teal */
+  /* États (succès, avertissement, erreur, info) : valeurs du thème PrimeReact v10 lara-dark */
   --color-success: #4ade80;
   --color-success-contrast: #052e16;
 
@@ -45,7 +57,7 @@
   --color-error: #f87171;
   --color-error-contrast: #450a0a;
 
-  --color-card: #1f2937;
+  --color-card: var(--surface-card);
 }
 
 :root {

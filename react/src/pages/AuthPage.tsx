@@ -98,7 +98,7 @@ export default function AuthPage() {
                     </div>
                 </div>
                 <div className="flex flex-row justify-center mt-2">
-                    {error && <small className="text-red-500">{error}</small>}
+                    {error && <small className="text-error">{error}</small>}
                 </div>
             </Card>
             {

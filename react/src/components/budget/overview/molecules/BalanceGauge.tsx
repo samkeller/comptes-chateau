@@ -17,11 +17,11 @@ export default function BalanceGauge({ totalCredit, totalDebit, netTotal }: Bala
 
     return (
         <div className="flex flex-col gap-2">
-            <div className="flex justify-between gap-3 text-xs text-slate-400">
-                <span>Recettes : <strong className="text-slate-200">{toMonetaryAmount(totalCredit)}</strong></span>
-                <span>Dépenses : <strong className="text-slate-200">{toMonetaryAmount(totalDebit)}</strong></span>
+            <div className="flex justify-between gap-3 text-xs text-muted-color">
+                <span>Recettes : <strong className="text-surface-600">{toMonetaryAmount(totalCredit)}</strong></span>
+                <span>Dépenses : <strong className="text-surface-600">{toMonetaryAmount(totalDebit)}</strong></span>
             </div>
-            <div className="h-3 overflow-hidden rounded-full bg-slate-700/80" aria-label="Progression des dépenses">
+            <div className="h-3 overflow-hidden rounded-full bg-surface-100/80" aria-label="Progression des dépenses">
                 <div className={`h-full transition-all duration-500 ${barColor}`} style={{ width: `${width}%` }} />
             </div>
             <div className={`text-right text-sm font-semibold ${netTotal < 0

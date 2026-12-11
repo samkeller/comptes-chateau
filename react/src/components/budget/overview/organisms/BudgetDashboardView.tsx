@@ -27,13 +27,13 @@ export default function BudgetDashboardView({ datas }: BudgetDashboardViewProps)
     return (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Panneau gauche */}
-            <div className="flex flex-col gap-5 rounded-xl border border-slate-700/80 bg-slate-800/50 p-5 lg:col-span-4">
+            <div className="flex flex-col gap-5 rounded-xl border border-surface bg-surface-50/50 p-5 lg:col-span-4">
                 <BalanceGauge totalCredit={globalCredit} totalDebit={globalDebit} netTotal={globalCredit - globalDebit} />
                 <Divider />
                 <IncomeList lines={incomeLines} />
             </div>
             {/* Panneau droit */}
-            <div className="flex flex-col gap-5 rounded-xl border border-slate-700/80 bg-slate-800/50 p-5 lg:col-span-8">
+            <div className="flex flex-col gap-5 rounded-xl border border-surface bg-surface-50/50 p-5 lg:col-span-8">
                 <ExpenseTypologyBar recurringTotal={globalRecurring} budgetTotal={globalBudget} />
                 <Divider />
                 <ExpenseDistribution datas={expenseDatas} />

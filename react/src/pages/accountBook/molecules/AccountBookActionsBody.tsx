@@ -2,7 +2,9 @@ import { useGlobalToast } from "@/context/useGlobalToast"
 import { useAccountId } from "@/hooks/useAccountId"
 import AccountLine from "@/interfaces/AccountLine"
 import AccountLineService from "@/services/AccountLineService"
-import { Button, ButtonProps } from "primereact/button"
+import { DeleteButton, EditButton } from "@/components/atoms/actions/ActionButtons"
+import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation"
+import { Button } from "primereact/button"
 import { ConfirmDialog } from "primereact/confirmdialog"
 import { useState } from "react"
 import { generatePath, useNavigate } from "react-router-dom"
@@ -57,49 +59,37 @@ export default function AccountBookActionsBody({ data, onDelete, onDuplicate }: 
             });
     }
 
-    const sharedButtonProps: ButtonProps = {
-        rounded: true,
-        text: true,
-        style: { width: '2.5rem', height: '2.5rem' },
-    };
-
     return (
         <div className="flex gap-0.5">
             <ConfirmDialog
+                {...DELETE_CONFIRMATION}
                 visible={showConfirmDialog}
                 onHide={() => setShowConfirmDialog(false)}
                 message={
                     isTransfer
                         ? `Cette opération est un virement lié au compte « ${data.targetAccount?.label} ». La suppression supprimera aussi l'opération miroir dans ce compte. Confirmer ?`
-                        : 'Voulez-vous vraiment supprimer cette ligne ?'
+                        : 'Voulez-vous vraiment supprimer cette opération ?'
                 }
-                header={isTransfer ? 'Supprimer un virement lié' : 'Confirmation'}
-                icon='pi pi-info-circle'
-                defaultFocus='reject'
-                acceptClassName='p-button-danger'
+                header={isTransfer ? 'Supprimer un virement lié' : 'Supprimer l\'opération'}
                 accept={confirmLineDeletion}
             />
-            <Button
-                {...sharedButtonProps}
-                icon="pi pi-pencil"
-                tooltip="Modifier"
+            <EditButton
                 onClick={() => {
                     navigate(generatePath(routePaths.account.accountBookDialog, {
                         accountId: String(accountId),
                         accountLineId: String(data.id),
                     }))
                 }}
-            ></Button>
+            />
             <Button
-                {...sharedButtonProps}
+                className="h-10 w-10"
                 icon="pi pi-copy"
+                text rounded
+                aria-label="Dupliquer"
                 tooltip="Dupliquer"
                 onClick={() => duplicateLine()}
             />
-            <Button
-                {...sharedButtonProps}
-                icon="pi pi-trash" severity="danger"
-                tooltip="Supprimer"
+            <DeleteButton
                 onClick={() => setShowConfirmDialog(true)}
             />
         </div>

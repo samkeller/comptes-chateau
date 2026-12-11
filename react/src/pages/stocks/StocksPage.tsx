@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "primereact/button";
+import { AddButton } from "@/components/atoms/actions/ActionButtons";
 import { ConfirmDialog } from "primereact/confirmdialog";
 import type { StockDashboardOverviewDto, StockItemWithLotsDto } from "@chocosous/shared";
 import type StockLocation from "@/interfaces/stocks/StockLocation";
@@ -107,18 +108,14 @@ export default function StocksPage() {
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <h2 className="m-0 text-xl font-semibold">Stocks</h2>
                             <nav aria-label="Actions des stocks" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                                <Button
-                                    icon="pi pi-plus"
-                                    label="Ajouter"
-                                    className="col-span-2 sm:order-last"
-                                    onClick={() => openEntryDialog()}
-                                />
+                                {/* Cellule de grille : le bouton s'étire sur toute la largeur en mobile */}
+                                <div className="col-span-2 grid sm:order-last">
+                                    <AddButton showLabel onClick={() => openEntryDialog()} />
+                                </div>
                                 <Button
                                     icon="pi pi-history"
-                                    tooltip="Historique"
-                                    outlined
-                                    rounded text
-                                    severity="secondary"
+                                    label="Historique"
+                                    outlined severity="secondary"
                                     onClick={() => setLocationHistoryDialogVisible(true)}
                                 />
                                 <Button

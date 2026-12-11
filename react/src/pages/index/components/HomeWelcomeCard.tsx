@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Card } from "primereact/card";
 import UserAvatar from "../../../components/atoms/UserAvatar";
 import { User } from "../../../interfaces/core/User";
 
@@ -51,29 +50,22 @@ interface HomeWelcomeCardProps {
     user: User;
 }
 
+/** Bandeau d'identité de l'accueil : salutation et citation du jour, compact pour laisser la place aux chiffres. */
 export default function HomeWelcomeCard({ user }: HomeWelcomeCardProps) {
     const [randomQuote] = useState(() => inspiringQuotes[Math.floor(Math.random() * inspiringQuotes.length)]);
     return (
-        <Card className="overflow-hidden border-none">
-            <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="flex items-center gap-3">
-                    <div className="rounded-full ring-2 ring-primary-200 ring-offset-2 ring-offset-surface-0">
-                        <div className="h-8 w-8">
-                            <UserAvatar user={user} />
-                        </div>
-                    </div>
-                    <div>
-                        <small className="block text-surface-500">Content de te revoir</small>
-                        <h1 className="m-0 text-2xl font-semibold text-surface-900 md:text-3xl">{user.username}</h1>
-                    </div>
-                </div>
-                <div className="rounded-lg border border-surface-200 bg-surface-0/85 px-4 py-3 shadow-sm backdrop-blur-sm md:max-w-xl">
-                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-primary-600">Citation du jour</span>
-                    <p className="m-0 leading-relaxed text-surface-700 italic">
-                        "{randomQuote}"
-                    </p>
-                </div>
+        <section className="flex flex-col gap-3 rounded-md bg-card p-4 md:flex-row md:items-center md:gap-6">
+            <div className="flex shrink-0 items-center gap-3">
+                <UserAvatar user={user} size="normal" />
+                <p className="m-0">
+                    <span className="text-muted-color">Content de te revoir, </span>
+                    <strong className="font-semibold">{user.username}</strong>
+                </p>
             </div>
-        </Card>
+            <figure className="m-0 border-l-2 border-primary pl-3 md:ml-auto md:max-w-xl">
+                <figcaption className="text-xs font-semibold uppercase tracking-wide text-primary">Citation du jour</figcaption>
+                <blockquote className="m-0 text-sm italic leading-snug">« {randomQuote} »</blockquote>
+            </figure>
+        </section>
     );
 }

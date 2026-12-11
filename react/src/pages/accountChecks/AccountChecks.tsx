@@ -6,7 +6,7 @@ import { Column } from "primereact/column";
 import AccountLine from "../../interfaces/AccountLine";
 import AccountLineService from "../../services/AccountLineService";
 import { Calendar } from "primereact/calendar";
-import { Button } from "primereact/button";
+import { ConfirmButton } from "@/components/atoms/actions/ActionButtons";
 import { toMonetaryAmount } from "../../utils/NumberUtils";
 import { useGlobalToast } from "../../context/useGlobalToast";
 import BanquePostaleCsvImport from "./BanquePostaleCsvImport";
@@ -241,9 +241,9 @@ export default function AccountChecks() {
                                 disabled={loading || submitting}
                                 afterImportResults={handleCsvImport}
                             />
-                            <Button
+                            <ConfirmButton
+                                showLabel
                                 label={`Valider (${selectedLines.length})`}
-                                icon="pi pi-check"
                                 onClick={submitBatchCheck}
                                 loading={submitting}
                                 disabled={selectedLines.length === 0 || loading || submitting}

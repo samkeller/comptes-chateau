@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "primereact/button";
+import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
+import { AddButton, ConfirmButton, DeleteButton, EditButton } from "@/components/atoms/actions/ActionButtons";
 import { Card } from "primereact/card";
 import { Column } from "primereact/column";
 import { ColorPicker, ColorPickerChangeEvent } from "primereact/colorpicker";
@@ -189,11 +190,10 @@ export default function PosteSetupCard() {
     const requestDeletePoste = (poste: AccountLinePoste) => {
         if (selectedAccountId === null) return;
         const dialog = confirmDialog({
+            ...DELETE_CONFIRMATION,
             group: POSTE_CONFIRM_GROUP,
             header: "Supprimer le poste",
-            message: `Le poste "${poste.label}" sera supprime. ${poste.linkedAccountLines ?? 0} operation(s) liee(s) passeront a null. Continuer ?`,
-            icon: "pi pi-exclamation-triangle",
-            acceptClassName: "p-button-danger",
+            message: `Le poste "${poste.label}" sera supprimé. ${poste.linkedAccountLines ?? 0} opération(s) liée(s) n'auront plus de poste. Continuer ?`,
             accept: () => {
                 dialog.hide();
 
@@ -208,7 +208,7 @@ export default function PosteSetupCard() {
     };
 
     return (
-        <Card title="Postes de depense" className="h-full">
+        <Card title="Postes de dépense" className="h-full">
             <div className="mb-4">
                 <Dropdown
                     value={selectedAccountId}
@@ -267,7 +267,7 @@ export default function PosteSetupCard() {
                     }}
                 />
                 <Column
-                    header="Ops liees"
+                    header="Ops liées"
                     body={(row: PosteTableRow) => isNewPosteRow(row) ? "-" : (row.linkedAccountLines ?? 0)}
                 />
                 <Column
@@ -277,14 +277,14 @@ export default function PosteSetupCard() {
                             {
                                 row.uiEditing ?
                                     isNewPosteRow(row) ?
-                                        <Button icon="pi pi-plus" text className="p-button-sm" onClick={createPoste} /> :
-                                        <Button icon="pi pi-check" text className="p-button-sm" onClick={() => savePoste(row.id)} /> :
+                                        <AddButton onClick={createPoste} /> :
+                                        <ConfirmButton label="Enregistrer" onClick={() => savePoste(row.id)} /> :
                                     !isNewPosteRow(row) &&
-                                    <Button icon="pi pi-pencil" text className="p-button-sm" onClick={() => startEditPoste(row)} />
+                                    <EditButton onClick={() => startEditPoste(row)} />
                             }
                             {
                                 !isNewPosteRow(row) &&
-                                <Button icon="pi pi-trash" text className="p-button-danger p-button-sm" onClick={() => requestDeletePoste(row)} />
+                                <DeleteButton onClick={() => requestDeletePoste(row)} />
                             }
                         </div>
                     )}

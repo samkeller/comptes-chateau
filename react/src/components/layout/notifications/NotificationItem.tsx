@@ -4,8 +4,8 @@ import type { NotificationDto, NotificationSeverity } from "@chocosous/shared";
 import { formatDistanceToNow } from "@/utils/DatesUtils";
 
 const severityStyles: Record<NotificationSeverity, { icon: string; accent: string }> = {
-    high: { icon: "pi pi-exclamation-circle", accent: "border-l-red-500 text-red-500" },
-    medium: { icon: "pi pi-exclamation-triangle", accent: "border-l-orange-400 text-orange-400" },
+    high: { icon: "pi pi-exclamation-circle", accent: "border-l-error text-error" },
+    medium: { icon: "pi pi-exclamation-triangle", accent: "border-l-warn text-warn" },
     info: { icon: "pi pi-info-circle", accent: "border-l-primary-400 text-primary-500" },
 };
 

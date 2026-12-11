@@ -1,5 +1,7 @@
 import type { NoteDto } from "@chocosous/shared";
 import { Button } from "primereact/button";
+import { DeleteButton } from "@/components/atoms/actions/ActionButtons";
+import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import { InputText } from "primereact/inputtext";
@@ -79,10 +81,9 @@ export default function NoteEditorDialog({
 
     function confirmDelete(): void {
         confirmDialog({
+            ...DELETE_CONFIRMATION,
             message: "Voulez-vous vraiment supprimer cette note ?",
-            header: "Confirmation de suppression",
-            defaultFocus: "accept",
-            acceptClassName: "p-button-danger",
+            header: "Supprimer la note",
             accept: () => void deleteNote(),
         });
     }
@@ -96,19 +97,16 @@ export default function NoteEditorDialog({
             {savedNote && (
                 <div className="flex gap-2">
                     <Button
+                        text rounded
+                        aria-label={savedNote.isArchived ? "Désarchiver" : "Archiver"}
                         tooltip={savedNote.isArchived ? "Désarchiver" : "Archiver"}
-                        className="py-0 h-8 w-8"
+                        className="h-10 w-10"
                         icon={savedNote.isArchived ? "pi pi-inbox" : "pi pi-box"}
                         severity="secondary"
-                        rounded text
                         onClick={() => void archiveNote()}
                     />
-                    <Button
-                        tooltip="Supprimer"
-                        className="py-0 h-8 w-8"
-                        icon="pi pi-trash"
-                        severity="danger"
-                        rounded text
+                    <DeleteButton
+                        label="Supprimer la note"
                         onClick={confirmDelete}
                     />
                 </div>

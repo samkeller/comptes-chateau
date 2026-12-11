@@ -62,13 +62,14 @@ export default function KanbanFilters({ allUsers, allTags, filters, changeFilter
                         selectedItemTemplate={(option) => option && <UserAvatar user={option} />}
                     />
                     <Button
-                        {...(!isMobile && { label: "Afficher les terminées" })}
+                        label={isMobile ? "Terminées" : "Afficher les terminées"}
                         icon={filters.showDone ? "pi pi-check-circle" : "pi pi-circle"}
                         outlined={!filters.showDone}
                         size="small"
                         className="shrink-0"
+                        aria-label="Afficher les terminées"
+                        aria-pressed={filters.showDone}
                         onClick={() => changeFilters({ ...filters, showDone: !filters.showDone })}
-                        {...(isMobile && { tooltip: "Afficher les terminées", tooltipOptions: { position: "bottom" } })}
                     />
                 </div>
             )}

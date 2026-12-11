@@ -3,7 +3,7 @@ import AccountLine from "../../interfaces/AccountLine"
 import { DataTable, DataTablePageEvent } from "primereact/datatable"
 import { Column, ColumnFilterElementTemplateOptions } from "primereact/column"
 import { Card } from "primereact/card"
-import { Button } from "primereact/button"
+import { AddButton } from "@/components/atoms/actions/ActionButtons"
 import { InputText } from "primereact/inputtext"
 import { Calendar } from "primereact/calendar"
 import AccountLineNatureDropdown from "../../components/atoms/accountLine/AccountLineNatureDropdown";
@@ -85,7 +85,7 @@ export default function AccountBook() {
             <div className="flex justify-end mb-6">
                 <div className="flex flex-wrap justify-end gap-2">
                     <AccountBookExportButtons accountId={accountId} />
-                    <Button label="Ajouter une dépense" icon="pi pi-plus" onClick={() => navigate(generatePath(routePaths.account.accountBookDialog, {
+                    <AddButton showLabel label="Ajouter une dépense" onClick={() => navigate(generatePath(routePaths.account.accountBookDialog, {
                         accountId: String(accountId),
                         accountLineId: "new",
                     }))} />
@@ -187,7 +187,7 @@ export default function AccountBook() {
                                         data.source === "system" && <>
                                             <Tooltip target=".custom-icon-is-system" />
                                             <i
-                                                className="pi pi-small pi-cog text-xs text-gray-500 mr-1 custom-icon-is-system"
+                                                className="pi pi-small pi-cog text-xs text-muted-color mr-1 custom-icon-is-system"
                                                 data-pr-tooltip="Générée automatiquement par le système"
                                             />
                                         </>
@@ -197,7 +197,7 @@ export default function AccountBook() {
                                         data.transferGroupId && <>
                                             <Tooltip target=".custom-icon-is-transfer" />
                                             <i
-                                                className="pi pi-small pi-arrows-h text-xs text-blue-400 mr-1 custom-icon-is-transfer"
+                                                className="pi pi-small pi-arrows-h text-xs text-info mr-1 custom-icon-is-transfer"
                                                 data-pr-tooltip={data.targetAccount ? `Lié à ${data.targetAccount.label}` : "Virement"}
                                             />
                                         </>
@@ -263,7 +263,7 @@ export default function AccountBook() {
                     />
                     <Column
                         field="isChecked"
-                        header="Verif"
+                        header="Vérif."
                         dataType="boolean"
                         sortable
                         filter

@@ -1,6 +1,6 @@
 import { Card } from "primereact/card"
 import KanbanTask from "../../interfaces/kanban/KanbanTask"
-import { Button } from "primereact/button"
+import { AddButton } from "@/components/atoms/actions/ActionButtons"
 import { useMemo, useState } from "react"
 import KanbanColumn from "../../interfaces/kanban/KanbanColumn"
 import KanbanTaskCard from "./KanbanTaskCard"
@@ -54,7 +54,7 @@ export default function KanbanColumnDisplay({ column, tasks, setSelectedTask, ac
     return (
         <div
             ref={setNodeRef}
-            className={"h-full border rounded-xl overflow-hidden " + (isOver ? "border-cyan-300/60 shadow-lg" : " border-surface shadow-sm") + (className ? " " + className : "")}
+            className={"h-full border rounded-xl overflow-hidden " + (isOver ? "border-primary/60 shadow-lg" : " border-surface shadow-sm") + (className ? " " + className : "")}
         >
             <Card
                 title={column.label}
@@ -89,20 +89,14 @@ export default function KanbanColumnDisplay({ column, tasks, setSelectedTask, ac
                         value={newTask.title}
                         onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
                     />
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-2">
                         <PriorityFlagSelect
-                            btnClassName="w-6 h-6 p-4"
                             priority={newTask.priority ?? "normal"}
-                            onChange={(priority) => {
-                                setNewTask({ ...newTask, priority: priority })
-                            }
-                            }
+                            onChange={(priority) => setNewTask({ ...newTask, priority })}
                         />
-                        <Button
-                            className="w-6 h-6 p-4"
-                            text
-                            icon="pi pi-plus"
-                            rounded
+                        <AddButton
+                            label="Ajouter la tâche"
+                            dense
                             onClick={handleAddTask}
                         />
                     </div>

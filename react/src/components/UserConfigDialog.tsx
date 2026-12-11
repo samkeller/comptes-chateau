@@ -57,6 +57,8 @@ export default function UserConfigDialog({ hideDialog }: UserConfigDialogProps) 
                                     <Button
                                         key={"avatar-config-dialog-" + fileName}
                                         outlined={fileName !== connectedUser.avatar}
+                                        aria-label={`Choisir l'avatar ${displayName}`}
+                                        aria-pressed={fileName === connectedUser.avatar}
                                         className="w-12 h-12 p-0 flex justify-center items-center"
                                         onClick={() => changeUserAvatar(fileName)}
                                     >
@@ -83,7 +85,7 @@ export default function UserConfigDialog({ hideDialog }: UserConfigDialogProps) 
 
                         <Button
                             link
-                            label="Si la selection proposée ne vous convient pas. Merci de le signaler via la page kanban."
+                            label="Si la sélection proposée ne vous convient pas. Merci de le signaler via la page kanban."
                             onClick={() => navigate("/kanban")}
                             className="text-xs"
                         />

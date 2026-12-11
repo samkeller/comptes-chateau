@@ -2,6 +2,7 @@ import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import KanbanColumn from "../../../interfaces/kanban/KanbanColumn"
 import { useState } from "react";
 import { Button } from "primereact/button";
+import { CancelButton, ConfirmButton, DeleteButton } from "@/components/atoms/actions/ActionButtons";
 import KanbanService from "../../../services/kanban/KanbanService";
 import KanbanTask from "../../../interfaces/kanban/KanbanTask";
 import { showGlobalToast } from "../../../services/GlobalToast";
@@ -111,29 +112,24 @@ export default function KanbanTaskDialog({
             <div className="flex items-center gap-1 self-end sm:self-auto">
                 {!isCreation && !task.isDone && (
                     <Button
-                        rounded
-                        text
                         icon="pi pi-check"
                         severity="success"
-                        className="py-0 h-8 w-8"
+                        text rounded
+                        className="h-10 w-10"
+                        aria-label="Marquer comme terminée"
                         tooltip="Marquer comme terminée"
                         onClick={markTaskAsDone}
                     />
                 )}
                 {!isCreation && task.isDone && (
-                    <span className="flex items-center gap-1 text-green-400 text-sm px-1">
+                    <span className="flex items-center gap-1 text-success text-sm px-1">
                         <i className="pi pi-check-circle" />
                         Terminée
                     </span>
                 )}
                 {!isCreation && (
-                    <Button
-                        rounded
-                        text
-                        icon="pi pi-trash"
-                        severity="danger"
-                        className="py-0 h-8 w-8"
-                        tooltip="Supprimer"
+                    <DeleteButton
+                        label="Supprimer la tâche"
                         onClick={deleteTask}
                     />
                 )}
@@ -143,8 +139,8 @@ export default function KanbanTaskDialog({
 
     const footer = (
         <div className="flex justify-end gap-2">
-            <Button label="Annuler" icon="pi pi-times" className="p-button-text" onClick={() => closeDialog(false)} />
-            <Button label={isCreation ? "Ajouter" : "Modifier"} icon="pi pi-check" onClick={handleSubmit} />
+            <CancelButton showLabel onClick={() => closeDialog(false)} />
+            <ConfirmButton showLabel label={isCreation ? "Ajouter" : "Enregistrer"} onClick={handleSubmit} />
         </div>
     );
 

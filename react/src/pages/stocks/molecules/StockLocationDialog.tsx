@@ -1,6 +1,6 @@
 import { useState } from "react";
 import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
-import { Button } from "primereact/button";
+import { CancelButton, ConfirmButton } from "@/components/atoms/actions/ActionButtons";
 import { FloatLabel } from "primereact/floatlabel";
 import { InputText } from "primereact/inputtext";
 import StockLocation from "@/interfaces/stocks/StockLocation";
@@ -46,8 +46,8 @@ export default function StockLocationDialog({
             size="sm"
             footer={(
                 <div>
-                    <Button label="Annuler" text onClick={onHide} />
-                    <Button label={location ? "Enregistrer" : "Créer"} onClick={() => void handleSubmit()} loading={saving} disabled={!isFormValid} />
+                    <CancelButton showLabel onClick={onHide} />
+                    <ConfirmButton showLabel label={location ? "Enregistrer" : "Ajouter"} onClick={() => void handleSubmit()} loading={saving} disabled={!isFormValid} />
                 </div>
             )}
         >

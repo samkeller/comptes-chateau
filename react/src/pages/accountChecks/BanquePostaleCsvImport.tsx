@@ -26,7 +26,7 @@ export default function BanquePostaleCsvImport({ accountId, afterImportResults, 
             try {
                 const fileCandidate = event.files?.[0];
                 if (!fileCandidate) {
-                    throw new Error("Aucun fichier CSV selectionne.");
+                    throw new Error("Aucun fichier CSV sélectionné.");
                 }
                 const csvBuffer = await fileCandidate.arrayBuffer();
                 parsedCsv = parseBanquePostaleCsv(csvBuffer);
@@ -49,7 +49,7 @@ export default function BanquePostaleCsvImport({ accountId, afterImportResults, 
     };
 
     if (loading) {
-        return <Button label="Import en cours" icon="pi pi-spin pi-spinner" disabled outlined />;
+        return <Button label="Import en cours" icon="pi pi-spin pi-spinner" disabled outlined severity="secondary" />;
     }
 
     return <FileUpload

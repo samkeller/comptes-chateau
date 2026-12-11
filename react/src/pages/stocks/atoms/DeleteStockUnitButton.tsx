@@ -1,4 +1,5 @@
-import { Button } from "primereact/button";
+import { DeleteButton } from "@/components/atoms/actions/ActionButtons";
+import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
 import { confirmDialog } from "primereact/confirmdialog";
 import { showGlobalToast } from "@/services/GlobalToast";
 import StockUnitsService from "@/services/stocks/StockUnitsService";
@@ -18,10 +19,7 @@ export default function DeleteStockUnitButton({ itemLabel, unitId, afterDeleteUn
         confirmDialog({
             header: "Supprimer un exemplaire",
             message: `Supprimer un exemplaire de « ${itemLabel} » saisi par erreur ? Pour un produit consommé, utilise plutôt « Prendre ».`,
-            icon: "pi pi-exclamation-triangle",
-            acceptLabel: "Supprimer",
-            rejectLabel: "Annuler",
-            acceptClassName: "p-button-danger",
+            ...DELETE_CONFIRMATION,
             accept: () => {
                 stockUnitsService.delete(unitId)
                     .then(() => {
@@ -34,14 +32,9 @@ export default function DeleteStockUnitButton({ itemLabel, unitId, afterDeleteUn
     }
 
     return (
-        <Button
-            icon="pi pi-trash"
-            severity="danger"
+        <DeleteButton
+            label={`Supprimer un exemplaire (erreur de saisie) : ${itemLabel}`}
             onClick={requestDeleteUnit}
-            rounded text
-            aria-label={`Supprimer un exemplaire (erreur de saisie) : ${itemLabel}`}
-            tooltip="Supprimer un exemplaire (erreur de saisie)"
-            tooltipOptions={{ position: "top" }}
         />
     );
 }

@@ -1,5 +1,6 @@
 import type { NoteDto } from "@chocosous/shared";
 import { Button } from "primereact/button";
+import { AddButton } from "@/components/atoms/actions/ActionButtons";
 import { Card } from "primereact/card";
 import InputSearch from "@/components/atoms/primereact/InputSearch";
 import { ProgressSpinner } from "primereact/progressspinner";
@@ -119,21 +120,17 @@ export default function NotesPage() {
                         className="w-full flex-1"
                     />
                     <Button
-                        {...(!isMobile && { label: "Afficher les notes archivées" })}
+                        label={isMobile ? "Archivées" : "Afficher les notes archivées"}
+                        aria-label="Afficher les notes archivées"
+                        aria-pressed={showArchived}
                         icon={showArchived ? "pi pi-check-circle" : "pi pi-circle"}
                         outlined={!showArchived}
-                        size="small"
                         className="shrink-0"
                         onClick={changeArchiveView}
-                        {...(isMobile && { tooltip: "Afficher les notes archivées", tooltipOptions: { position: "bottom" } })}
                     />
-                    <Button
-                        label="Nouvelle note"
-                        icon="pi pi-plus"
-                        size="small"
-                        className="shrink-0"
-                        onClick={() => setEditor({ note: null })}
-                    />
+                    <div className="grid shrink-0">
+                        <AddButton showLabel label="Nouvelle note" onClick={() => setEditor({ note: null })} />
+                    </div>
                 </div>
 
                 {loading ? (
@@ -179,9 +176,9 @@ export default function NotesPage() {
                                         {view === "active" && (
                                             <Button
                                                 icon={note.isPinned ? "pi pi-bookmark-fill" : "pi pi-bookmark"}
-                                                rounded
-                                                text
+                                                text rounded
                                                 aria-label={note.isPinned ? "Désépingler" : "Épingler"}
+                                                tooltip={note.isPinned ? "Désépingler" : "Épingler"}
                                                 size="small"
                                                 className="p-0 h-6 w-6"
                                                 onClick={(event) => {
