@@ -767,13 +767,16 @@ export default class AccountLineService {
      *   une NOUVELLE paire miroir est créée avec un nouveau `transferGroupId`
      *   (jamais de partage de groupe entre virements distincts).
      *
+     * - L'utilisateur gagne l'XP de duplication (moins qu'une création).
+     *
      * @param accountId - Compte propriétaire de la ligne à dupliquer.
      * @param lineId - Identifiant de la ligne à dupliquer.
+     * @param userId - Utilisateur à l'origine de la duplication (attribution XP).
      * @returns La nouvelle ligne (source) créée.
      * @throws 404 ACCOUNT_NOT_FOUND si le compte n'existe pas.
      * @throws 404 OPERATION_NOT_FOUND si la ligne n'existe pas dans ce compte.
      */
-    async duplicateLine(accountId: number, lineId: number) {
+    async duplicateLine(accountId: number, lineId: number, userId: number): Promise<AccountLine> {
         return AppDataSource.transaction(async (manager) => {
             const account = await this.resolveAccountById(accountId, "Operation.duplicate/account", manager);
             const accountLineService = new AccountLineService(manager);
@@ -838,6 +841,8 @@ export default class AccountLineService {
                 const mirrorPayload = this.buildMirrorLine(newLine, account, existingLine.targetAccount, savedLine.transferGroupId);
                 await accountLineService.saveAccountLine(mirrorPayload);
             }
+
+            await accountLineService.userXpService.addXPForUser(userId, "ACCOUNT_LINE_OPERATION_DUPLICATED");
 
             return savedLine;
         });
