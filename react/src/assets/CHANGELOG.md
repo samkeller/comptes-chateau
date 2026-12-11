@@ -126,3 +126,19 @@
 
 ### Added
 - Ajout d'une description sur les stock items
+
+## [1.2.9 - 11/12/2026]
+
+### Added
+- Saisie d'une opération repensée : montant en premier, bouton ± pour passer d'une dépense à une recette, rappel « Dépense / Recette de X € » sous le champ
+- Accueil : les comptes avec des opérations à vérifier sont affichés en tête, avec un bouton « Réessayer » si les soldes ne se chargent pas
+- Dashboard : sélecteur de mois dans la carte Dépenses, appliqué aussi aux dépenses par poste
+
+### Changes
+- Interface harmonisée : boutons d'action, confirmations de suppression et couleurs communs à toutes les pages
+- Header mobile plus compact, menu latéral identique sur mobile et desktop, page courante mise en évidence
+
+### Fixes
+- Dupliquer une opération ouvre bien la copie et rapporte de l'xp
+- Montant d'une dépense récurrente qui recouvrait le libellé « Actif » sur mobile
+- Accents manquants dans plusieurs libellés
