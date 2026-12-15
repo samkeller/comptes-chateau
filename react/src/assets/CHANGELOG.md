@@ -142,3 +142,9 @@
 - Dupliquer une opération ouvre bien la copie et rapporte de l'xp
 - Montant d'une dépense récurrente qui recouvrait le libellé « Actif » sur mobile
 - Accents manquants dans plusieurs libellés
+
+
+## [1.2.10 - 15/12/2026]
+
+### Fixes
+- Supprimer une tâche, un commentaire ou une ligne de budget demande maintenant une confirmation

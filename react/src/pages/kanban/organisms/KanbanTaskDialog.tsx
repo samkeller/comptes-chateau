@@ -1,7 +1,9 @@
 import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
+import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
 import KanbanColumn from "../../../interfaces/kanban/KanbanColumn"
 import { useState } from "react";
 import { Button } from "primereact/button";
+import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { CancelButton, ConfirmButton, DeleteButton } from "@/components/atoms/actions/ActionButtons";
 import KanbanService from "../../../services/kanban/KanbanService";
 import KanbanTask from "../../../interfaces/kanban/KanbanTask";
@@ -88,6 +90,15 @@ export default function KanbanTaskDialog({
             })
     }
 
+    function confirmDeleteTask(): void {
+        confirmDialog({
+            ...DELETE_CONFIRMATION,
+            header: "Supprimer la tâche",
+            message: `Supprimer la tâche « ${task.title} » et ses commentaires ?`,
+            accept: deleteTask,
+        });
+    }
+
     function markTaskAsDone() {
         service
             .markTaskAsDone(task.id)
@@ -130,7 +141,7 @@ export default function KanbanTaskDialog({
                 {!isCreation && (
                     <DeleteButton
                         label="Supprimer la tâche"
-                        onClick={deleteTask}
+                        onClick={confirmDeleteTask}
                     />
                 )}
             </div>
@@ -156,6 +167,9 @@ export default function KanbanTaskDialog({
             header={header}
             footer={footer}
         >
+            {/* Partagé avec KanbanCommentSection : un seul ConfirmDialog sans groupe par écran. */}
+            <ConfirmDialog />
+
             {/* Tabs mobile */}
             {isMobile && (
                 <TabMenu
