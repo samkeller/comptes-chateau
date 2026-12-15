@@ -55,7 +55,7 @@ describe("useResponsiveDataTable", () => {
         expect(html).toMatch(/<td[^>]*class="[^"]*grid! w-full!/);
         expect(html).toContain("grid-cols-[minmax(7.25rem,40%)_minmax(0,1fr)]!");
         expect(html).toContain("grid-cols-[minmax(0,1fr)]!");
-        expect(html).toMatch(/<span[^>]*class="[^"]*p-column-title block!"/);
+        expect(html).toMatch(/<span[^>]*class="[^"]*p-column-title text-left! block!"/);
         expect(html).toMatch(/<span[^>]*class="[^"]*p-column-title[^"]*hidden!"/);
         expect(html).toMatch(/<td colSpan="2"[^>]*class="[^"]*grid! w-full!/);
         expect(html).toContain("p-rowgroup-header-name col-span-full block w-full");

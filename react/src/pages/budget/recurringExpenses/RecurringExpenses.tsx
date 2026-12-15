@@ -5,6 +5,7 @@ import { Button } from "primereact/button";
 import { AddButton, EditButton } from "@/components/atoms/actions/ActionButtons";
 import { BooleanIcon } from "@/components/datatableBodys/BooleanIcon";
 import { DataTable } from "primereact/datatable";
+import { useResponsiveDataTable } from "@/components/atoms/primereact/datatable/useResponsiveDataTable";
 import { Column } from "primereact/column";
 import { ColoredLabel } from "../../../components/datatableBodys/ColoredLabel";
 import { Message } from "primereact/message";
@@ -17,6 +18,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { useAccountId } from "@/hooks/useAccountId";
 
 export default function RecurringExpenses() {
+    const responsiveTableProps = useResponsiveDataTable<RecurringExpense[]>();
     const accountId = useAccountId();
     const navigate = useNavigate();
     const [recurringExpenses, setRecurringExpenses] = useState<RecurringExpense[]>([])
@@ -96,6 +98,7 @@ export default function RecurringExpenses() {
                 <DataTable<Array<RecurringExpense>>
                     value={recurringExpenses}
                     size="small"
+                    {...responsiveTableProps}
                 >
                     <Column
                         field="label"
@@ -106,10 +109,10 @@ export default function RecurringExpenses() {
                         field="nature.label"
                         header="Types"
                         body={(v: RecurringExpense) => {
-                            return <>
+                            return <div>
                                 {v.nature ? <ColoredLabel data={v.nature} /> : null}
                                 {v.poste ? <ColoredLabel data={v.poste} /> : null}
-                            </>
+                            </div>
                         }}
                     />
                     <Column

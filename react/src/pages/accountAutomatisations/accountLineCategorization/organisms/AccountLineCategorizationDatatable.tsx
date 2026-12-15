@@ -8,6 +8,7 @@ import { Card } from "primereact/card";
 import { Column } from "primereact/column";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { DataTable } from "primereact/datatable";
+import { useResponsiveDataTable } from "@/components/atoms/primereact/datatable/useResponsiveDataTable";
 import { InputText } from "primereact/inputtext";
 import { useMemo, useState } from "react";
 
@@ -43,6 +44,7 @@ export default function AccountLineCategorizationDatatable({
     onDelete,
     onUpdate,
 }: AccountLineCategorizationDatatableProps) {
+    const responsiveTableProps = useResponsiveDataTable<CategorizationTableRow[]>();
     const [editingId, setEditingId] = useState<number | null>(null);
     const [isSaving, setIsSaving] = useState(false);
     const [draft, setDraft] = useState<EditDraft | null>(null);
@@ -147,6 +149,7 @@ export default function AccountLineCategorizationDatatable({
                 rows={20}
                 rowsPerPageOptions={[10, 20, 50]}
                 size="small"
+                {...responsiveTableProps}
             >
                 <Column
                     field="label"

@@ -58,3 +58,4 @@ Un bouton icône seule n'affiche son infobulle que sur un appareil à souris : s
 ## Tableaux
 
 Les `DataTable` doivent passer en cartes empilées sur mobile via [useResponsiveDataTable](../../react/src/components/atoms/primereact/datatable/useResponsiveDataTable.ts).
+Le hook masque l'en-tête sur mobile, donc le tri, les filtres en ligne et la case « tout sélectionner » : prévoir un équivalent avant de l'appliquer à un tableau qui en dépend (`AccountBook`, `AccountChecks`). `MonthlyPosteTable` reste une grille défilante : on y compare les mois entre eux.

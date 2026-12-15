@@ -152,6 +152,7 @@
 ### Changes
 - Éditeur de texte : les boutons « code » et « bloc de code » n'ont plus la même icône
 - Les notifications ne sont plus rechargées à chaque changement de page
+- Sur mobile, les tableaux de configuration, budget, dépenses récurrentes, automatisations, historique des stocks et gains d'xp s'affichent en cartes
 
 ### Fixes
 - Supprimer une tâche, un commentaire ou une ligne de budget demande maintenant une confirmation
