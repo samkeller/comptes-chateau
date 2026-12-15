@@ -31,7 +31,9 @@ Dans un `style` ou un `pt` PrimeReact : `var(--color-error)`, `var(--surface-car
 
 **À ne pas utiliser** : palettes Tailwind brutes (`slate-*`, `gray-*`, `red-*`…), variables de palette PrimeReact pour un état (`var(--red-400)`), couleurs en dur dans les CSS.
 
-**Exceptions décoratives** : médailles et « level up » XP, drapeaux de priorité Kanban, couleurs des postes et natures (saisies par l'utilisateur), graphiques Chart.js (le canvas ne lit pas les classes).
+**Exceptions décoratives** : médailles et « level up » XP, drapeaux de priorité Kanban, couleurs des postes et natures (saisies par l'utilisateur), couleurs des postes dans les graphiques.
+
+**Graphiques Chart.js** : le canvas ne lit pas les classes. Lire la variable du thème avec `getThemeColor("--surface-card")` ([colorUtils](../../react/src/utils/colorUtils.ts)).
 
 ## Boutons
 

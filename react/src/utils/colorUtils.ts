@@ -24,3 +24,12 @@ export function getNiceColorFromString(str: string): string {
 
     return color.toHexString();
 }
+
+/**
+ * Valeur d'une variable CSS du thème, pour les rendus canvas (Chart.js) qui ne lisent pas les classes.
+ * @example getThemeColor("--surface-card") // "#1f2937"
+ */
+export function getThemeColor(variable: `--${string}`): string {
+    return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+}
+

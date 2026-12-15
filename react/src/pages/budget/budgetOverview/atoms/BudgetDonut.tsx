@@ -1,6 +1,7 @@
 import { GroupedBudgetData } from "../BudgetOverviewCalculations";
 import { ChartData, ChartOptions, Plugin } from "chart.js";
 import { useMemo } from "react";
+import { getThemeColor } from "@/utils/colorUtils";
 import { toMonetaryAmount } from "@/utils/NumberUtils";
 import { Chart } from "primereact/chart";
 
@@ -16,17 +17,10 @@ interface BudgetDonutProps {
 
     /**
      * Appelé lorsque l'utilisateur clique sur un poste budgétaire.
-     * @param posteId 
-     * @returns 
      */
     onClickPoste?: (posteId: number | null) => void;
 }
 
-/**
- * TODO - Re-render du composant au survol d'un poste budgétaire.
- * @param param0 
- * @returns 
- */
 export default function BudgetDonut({ datas, onHoverPoste, onClickPoste }: BudgetDonutProps) {
     const total = datas.reduce((sum, data) => sum + data.debitTotal, 0);
 
@@ -35,7 +29,7 @@ export default function BudgetDonut({ datas, onHoverPoste, onClickPoste }: Budge
         datasets: [{
             data: datas.map((data) => data.debitTotal),
             backgroundColor: datas.map((data) => data.posteColor ?? "#38bdf8"),
-            borderColor: "#1e293b",
+            borderColor: getThemeColor("--surface-card"),
             borderWidth: 3,
         }],
     }), [datas]);
@@ -53,10 +47,10 @@ export default function BudgetDonut({ datas, onHoverPoste, onClickPoste }: Budge
             ctx.save();
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillStyle = "#94a3b8";
+            ctx.fillStyle = getThemeColor("--text-color-secondary");
             ctx.font = "12px sans-serif";
             ctx.fillText("Total", centerX, centerY - 12);
-            ctx.fillStyle = "#f1f5f9";
+            ctx.fillStyle = getThemeColor("--text-color");
             ctx.font = "600 16px sans-serif";
             ctx.fillText(toMonetaryAmount(total), centerX, centerY + 12);
             ctx.restore();
