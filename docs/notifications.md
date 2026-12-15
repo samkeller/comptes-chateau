@@ -11,6 +11,8 @@ Back : `node/src/modules/notifications/`. Contrat : `NotificationDto` dans `@cho
 
 Purge : le cron nocturne supprime les événements et les « ignorées » de plus de 30 jours (`NotificationService.purgeExpired`).
 
+Cloche : elle réutilise le dernier résultat pendant une minute d'une page à l'autre (`notificationCache.ts`) et recharge toujours à l'ouverture du panneau.
+
 Destinataires : pas de gestion fine pour l'instant, tout le monde voit tout, sauf les notifications explicitement ciblées (`recipientUserIds`) ; l'auteur d'une action (`actorUserId`) n'en est jamais notifié.
 
 ## Ajouter une notification

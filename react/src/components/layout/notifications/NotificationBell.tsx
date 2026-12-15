@@ -6,6 +6,8 @@ import { useNavigate } from "react-router-dom";
 import type { NotificationDto, NotificationTarget } from "@chocosous/shared";
 import NotificationService from "@/services/NotificationService";
 import LocalStorageUtils from "@/utils/LocalStorageUtils";
+import { useConnectedUser } from "@/context/useConnectedUser";
+import { areCachedNotificationsFresh, cacheDismissal, cacheNotifications, getCachedNotifications } from "./notificationCache";
 import NotificationItem from "./NotificationItem";
 import { notificationTargetPath } from "./notificationTargetPath";
 import { TabPanel, TabPanelHeaderTemplateOptions, TabView } from "primereact/tabview";
@@ -27,16 +29,21 @@ interface NotificationBellProps {
 export default function NotificationBell({ buttonClassName }: NotificationBellProps) {
     const navigate = useNavigate();
     const panelRef = useRef<OverlayPanel>(null);
-    const [notifications, setNotifications] = useState<NotificationDto[]>([]);
-    const [loading, setLoading] = useState<boolean>(true);
+    const { connectedUser } = useConnectedUser();
+    const userId = connectedUser?.id ?? 0;
+    const [notifications, setNotifications] = useState<NotificationDto[]>(() => getCachedNotifications(userId) ?? []);
+    const [loading, setLoading] = useState<boolean>(() => getCachedNotifications(userId) === null);
 
     const load = useCallback(() => new NotificationService().getAll()
-        .then(setNotifications)
-        .finally(() => setLoading(false)), []);
+        .then((loaded) => {
+            cacheNotifications(userId, loaded);
+            setNotifications(loaded);
+        })
+        .finally(() => setLoading(false)), [userId]);
 
     useEffect(() => {
-        void load();
-    }, [load]);
+        if (!areCachedNotificationsFresh(userId)) void load();
+    }, [load, userId]);
 
     const active = notifications.filter((notification) => !notification.dismissed);
     const dismissed = notifications.filter((notification) => notification.dismissed);
@@ -44,9 +51,12 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
     /** Rejette si l'appel échoue : la notification reste alors active. */
     const dismiss = (key: string): Promise<void> => {
         return Promise.all([new NotificationService().dismiss(key), wait(DISMISS_ANIMATION_MS)])
-            .then(() => setNotifications((current) => current.map((notification) => (
-                notification.key === key ? { ...notification, dismissed: true } : notification
-            ))))
+            .then(() => {
+                cacheDismissal(userId, key);
+                setNotifications((current) => current.map((notification) => (
+                    notification.key === key ? { ...notification, dismissed: true } : notification
+                )));
+            });
     };
 
     const open = (target: NotificationTarget) => {
@@ -95,17 +105,15 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
                     aria-label={`Notifications (${active.length})`}
                     tooltip="Notifications"
                     tooltipOptions={{ position: "bottom" }}
-                    onClick={(event) => {
-                        panelRef.current?.toggle(event);
-                        void load();
-                    }}
+                    onClick={(event) => panelRef.current?.toggle(event)}
                 />
                 {active.length > 0 && (
-                    <Badge value={active.length} className="absolute top-0 right-0 text-xs min-w-4 w-4 h-4"  severity="danger" />
+                    <Badge value={active.length} className="absolute top-0 right-0 text-xs min-w-4 w-4 h-4" severity="danger" />
                 )}
             </div>
             <OverlayPanel
                 ref={panelRef}
+                onShow={() => void load()}
                 className="w-[24rem] max-w-[calc(100vw-1rem)]"
             >
                 {loading && notifications.length === 0 ? (
