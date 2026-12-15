@@ -146,6 +146,9 @@
 
 ## [1.2.10 - 15/12/2026]
 
+### Changes
+- Éditeur de texte : les boutons « code » et « bloc de code » n'ont plus la même icône
+
 ### Fixes
 - Supprimer une tâche, un commentaire ou une ligne de budget demande maintenant une confirmation
 - L'xp d'une opération n'est plus gagnée si son enregistrement échoue
