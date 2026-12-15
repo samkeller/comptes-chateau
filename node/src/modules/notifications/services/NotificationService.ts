@@ -5,6 +5,7 @@ import { AppDataSource } from "../../../db/dataSource";
 import customLog from "../../../jobs/customLog";
 import { Notification } from "../entities/Notification";
 import { NotificationDismissal } from "../entities/NotificationDismissal";
+import { NotificationView } from "../entities/NotificationView";
 import { toNotificationDraft } from "../mappers/NotificationMapper";
 import { notificationProviders } from "../providers";
 import type { NotificationContent, NotificationContext, NotificationDraft, NotificationProvider } from "../NotificationProvider";
@@ -31,6 +32,7 @@ function byMostImportant(a: NotificationDto, b: NotificationDto): number {
 export default class NotificationService {
     private readonly notificationRepo: Repository<Notification>;
     private readonly dismissalRepo: Repository<NotificationDismissal>;
+    private readonly viewRepo: Repository<NotificationView>;
 
     constructor(
         private readonly manager: EntityManager = AppDataSource.manager,
@@ -38,6 +40,7 @@ export default class NotificationService {
     ) {
         this.notificationRepo = manager.getRepository(Notification);
         this.dismissalRepo = manager.getRepository(NotificationDismissal);
+        this.viewRepo = manager.getRepository(NotificationView);
     }
 
     /** Publie une notification événementielle (persistée). */
@@ -61,28 +64,47 @@ export default class NotificationService {
             .execute();
     }
 
+    /** Marque des notifications comme vues par cet utilisateur (idempotent). */
+    async markSeen(userId: number, keys: string[]): Promise<void> {
+        await this.viewRepo.createQueryBuilder()
+            .insert()
+            .values([...new Set(keys)].map((key) => ({ userId, key })))
+            .orIgnore()
+            .execute();
+    }
+
     /**
-     * Supprime les événements qui ne sont plus affichés et les « ignorées » devenues sans objet.
-     * Même durée pour les deux : une notification est toujours ignorée après sa création, son masquage
+     * Supprime les événements qui ne sont plus affichés, et les « ignorées » et « vues » devenues sans objet.
+     * Même durée pour tous : une notification est toujours marquée après sa création, son marquage
      * lui survit donc ; celui d'un état ne sert que le jour même (sa clé change chaque jour).
      */
-    async purgeExpired(now: Date = new Date()): Promise<{ notifications: number; dismissals: number }> {
+    async purgeExpired(now: Date = new Date()): Promise<{ notifications: number; dismissals: number; views: number }> {
         const expired = { createdAt: LessThan(subDays(now, EVENT_RETENTION_DAYS)) };
         const notifications = await this.notificationRepo.delete(expired);
         const dismissals = await this.dismissalRepo.delete(expired);
-        return { notifications: notifications.affected ?? 0, dismissals: dismissals.affected ?? 0 };
+        const views = await this.viewRepo.delete(expired);
+        return {
+            notifications: notifications.affected ?? 0,
+            dismissals: dismissals.affected ?? 0,
+            views: views.affected ?? 0,
+        };
     }
 
     /** Notifications de l'utilisateur : événements reçus + états calculés par les providers. */
     async getForUser(userId: number, now: Date = new Date()): Promise<NotificationDto[]> {
-        const [events, states, dismissedKeys] = await Promise.all([
+        const [events, states, dismissedKeys, seenKeys] = await Promise.all([
             this.getEvents(userId, now),
             this.collectFromProviders({ now, manager: this.manager }),
-            this.getDismissedKeys(userId),
+            this.getKeys(this.dismissalRepo, userId),
+            this.getKeys(this.viewRepo, userId),
         ]);
 
         return [...events, ...states]
-            .map((notification) => ({ ...notification, dismissed: dismissedKeys.has(notification.key) }))
+            .map((notification) => ({
+                ...notification,
+                dismissed: dismissedKeys.has(notification.key),
+                seen: seenKeys.has(notification.key),
+            }))
             .sort(byMostImportant);
     }
 
@@ -98,9 +120,9 @@ export default class NotificationService {
         });
     }
 
-    private async getDismissedKeys(userId: number): Promise<Set<string>> {
-        const dismissals = await this.dismissalRepo.find({ where: { userId }, select: { key: true } });
-        return new Set(dismissals.map((dismissal) => dismissal.key));
+    private async getKeys(repo: Repository<NotificationDismissal | NotificationView>, userId: number): Promise<Set<string>> {
+        const markers = await repo.find({ where: { userId }, select: { key: true } });
+        return new Set(markers.map((marker) => marker.key));
     }
 
     private async getEvents(userId: number, now: Date): Promise<NotificationDraft[]> {

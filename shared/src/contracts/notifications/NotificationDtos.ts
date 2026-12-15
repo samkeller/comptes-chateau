@@ -13,8 +13,8 @@ export type NotificationTarget =
 
 export interface NotificationDto {
     /**
-     * Identifiant stable, utilisé pour ignorer la notification.
-     * Les notifications d'état incluent la date du jour : les ignorer les masque jusqu'au lendemain.
+     * Identifiant stable, utilisé pour marquer la notification comme vue ou ignorée.
+     * Les notifications d'état incluent la date du jour : ce marquage vaut donc jusqu'au lendemain.
      */
     key: string;
     /** Type libre (ex. `ACCOUNT_NEGATIVE`), défini par le provider back qui l'émet. */
@@ -27,9 +27,16 @@ export interface NotificationDto {
     target: NotificationTarget | null;
     /** Ignorée par l'utilisateur : toujours renvoyée, pour l'historique. */
     dismissed: boolean;
+    /** Déjà affichée à l'utilisateur dans le panneau : elle reste active mais ne compte plus dans le badge. */
+    seen: boolean;
 }
 
 export const DismissNotificationSchema = z.object({
     key: z.string().trim().min(1).max(255),
 });
 export type DismissNotificationRequest = z.infer<typeof DismissNotificationSchema>;
+
+export const MarkNotificationsSeenSchema = z.object({
+    keys: z.array(DismissNotificationSchema.shape.key).min(1).max(500),
+});
+export type MarkNotificationsSeenRequest = z.infer<typeof MarkNotificationsSeenSchema>;

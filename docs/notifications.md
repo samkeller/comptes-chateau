@@ -9,7 +9,17 @@ Back : `node/src/modules/notifications/`. Contrat : `NotificationDto` dans `@cho
 | **Événement** | « Une tâche vous a été assignée » | table `notification` (contenu figé) | l'utilisateur l'ignore, ou après 30 jours |
 | **État** | « Le compte X est dans le rouge » | rien : calculée à chaque lecture par un *provider* | la situation est résolue, ou l'utilisateur l'ignore (jusqu'au lendemain) |
 
-Purge : le cron nocturne supprime les événements et les « ignorées » de plus de 30 jours (`NotificationService.purgeExpired`).
+## Vue ou ignorée
+
+| | Vue (`seen`) | Ignorée (`dismissed`) |
+|---|---|---|
+| Quand | à l'ouverture du panneau | clic sur « Ignorer » |
+| Effet | sort du badge, reste dans la liste | passe dans l'onglet des ignorées |
+| Stockage | `notification_view` | `notification_dismissal` |
+
+Les deux sont propres à chaque utilisateur. Un état (compte à découvert…) change de clé chaque jour : il redevient « non vu » le lendemain s'il dure encore.
+
+Purge : le cron nocturne supprime les événements, les « ignorées » et les « vues » de plus de 30 jours (`NotificationService.purgeExpired`).
 
 Cloche : elle réutilise le dernier résultat pendant une minute d'une page à l'autre (`notificationCache.ts`) et recharge toujours à l'ouverture du panneau.
 

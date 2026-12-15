@@ -51,7 +51,7 @@ async function runJob() {
 
         // En dernier : un échec de ce ménage ne doit pas empêcher la sauvegarde
         const purged = await new NotificationService(AppDataSource.manager).purgeExpired(currentDate);
-        customLog("INFO", `Purged ${purged.notifications} notification(s) and ${purged.dismissals} dismissal(s)`);
+        customLog("INFO", `Purged ${purged.notifications} notification(s), ${purged.dismissals} dismissal(s) and ${purged.views} view(s)`);
 
         customLog("INFO", "Finished cron job");
     } catch (error) {

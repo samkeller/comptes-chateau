@@ -8,6 +8,7 @@ import { BACKUP_DB_JOB_NAME } from "../../../jobs/backupDb";
 import type { NotificationDraft, NotificationProvider } from "../NotificationProvider";
 import { Notification } from "../entities/Notification";
 import { NotificationDismissal } from "../entities/NotificationDismissal";
+import { NotificationView } from "../entities/NotificationView";
 import NotificationService from "./NotificationService";
 
 const NOW = new Date();
@@ -99,7 +100,7 @@ describe("NotificationService", () => {
         expect(await service.getForUser(TEST_USER_ID, NOW)).toEqual([expect.objectContaining({ key: "OK" })]);
     });
 
-    it("purges events and dismissals older than 30 days and keeps the recent ones", async () => {
+    it("purges events, dismissals and views older than 30 days and keeps the recent ones", async () => {
         const service = new NotificationService(testDataSource.manager, []);
         const notificationRepo = testDataSource.getRepository(Notification);
         const dismissalRepo = testDataSource.getRepository(NotificationDismissal);
@@ -112,10 +113,30 @@ describe("NotificationService", () => {
             { userId: TEST_USER_ID, key: "STATE:récente", createdAt: subDays(NOW, 29) },
         ]);
 
+        const viewRepo = testDataSource.getRepository(NotificationView);
+        await viewRepo.save([
+            { userId: TEST_USER_ID, key: "STATE:ancienne", createdAt: subDays(NOW, 31) },
+            { userId: TEST_USER_ID, key: "STATE:récente", createdAt: subDays(NOW, 29) },
+        ]);
+
         await service.purgeExpired(NOW);
 
         expect((await notificationRepo.find()).map(({ title }) => title)).toEqual(["Récente"]);
         expect((await dismissalRepo.find()).map(({ key }) => key)).toEqual(["STATE:récente"]);
+        expect((await viewRepo.find()).map(({ key }) => key)).toEqual(["STATE:récente"]);
+    });
+
+    it("flags a notification as seen for that user only, without dismissing it, and tolerates repeats", async () => {
+        const otherUserId = await createOtherUser();
+        const service = new NotificationService(testDataSource.manager, []);
+        await service.publish(event);
+        const [{ key }] = await service.getForUser(TEST_USER_ID, NOW);
+
+        await service.markSeen(TEST_USER_ID, [key, key]);
+        await service.markSeen(TEST_USER_ID, [key]);
+
+        expect(await service.getForUser(TEST_USER_ID, NOW)).toEqual([expect.objectContaining({ key, seen: true, dismissed: false })]);
+        expect(await service.getForUser(otherUserId, NOW)).toEqual([expect.objectContaining({ key, seen: false })]);
     });
 
     describe("with the registered providers", () => {

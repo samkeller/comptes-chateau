@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NotificationDto } from "@chocosous/shared";
-import { areCachedNotificationsFresh, cacheDismissal, cacheNotifications, getCachedNotifications } from "./notificationCache";
+import { areCachedNotificationsFresh, cacheNotifications, getCachedNotifications, updateCachedNotifications } from "./notificationCache";
 
 const notification: NotificationDto = {
     key: "STATE:1", type: "STATE", severity: "info", title: "État", message: "",
-    occurredAt: "2026-12-15T00:00:00.000Z", target: null, dismissed: false,
+    occurredAt: "2026-12-15T00:00:00.000Z", target: null, dismissed: false, seen: false,
 };
 
 describe("notificationCache", () => {
@@ -31,9 +31,9 @@ describe("notificationCache", () => {
         expect(areCachedNotificationsFresh(2)).toBe(false);
     });
 
-    it("remembers a dismissal without extending the freshness", () => {
+    it("remembers a user action without extending the freshness", () => {
         vi.advanceTimersByTime(59_000);
-        cacheDismissal(1, notification.key);
+        updateCachedNotifications(1, (current) => current.map((item) => ({ ...item, dismissed: true })));
         vi.advanceTimersByTime(1_000);
 
         expect(getCachedNotifications(1)).toEqual([{ ...notification, dismissed: true }]);

@@ -24,13 +24,8 @@ export function cacheNotifications(userId: number, notifications: NotificationDt
     entry = { userId, notifications, loadedAt: Date.now() };
 }
 
-/** Répercute une notification ignorée sans prolonger la fraîcheur des données. */
-export function cacheDismissal(userId: number, key: string): void {
+/** Répercute une action de l'utilisateur (vue, ignorée) sans prolonger la fraîcheur des données. */
+export function updateCachedNotifications(userId: number, update: (notifications: NotificationDto[]) => NotificationDto[]): void {
     if (entry?.userId !== userId) return;
-    entry = {
-        ...entry,
-        notifications: entry.notifications.map((notification) => (
-            notification.key === key ? { ...notification, dismissed: true } : notification
-        )),
-    };
+    entry = { ...entry, notifications: update(entry.notifications) };
 }
