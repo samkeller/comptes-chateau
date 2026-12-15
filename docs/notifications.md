@@ -9,6 +9,8 @@ Back : `node/src/modules/notifications/`. Contrat : `NotificationDto` dans `@cho
 | **Événement** | « Une tâche vous a été assignée » | table `notification` (contenu figé) | l'utilisateur l'ignore, ou après 30 jours |
 | **État** | « Le compte X est dans le rouge » | rien : calculée à chaque lecture par un *provider* | la situation est résolue, ou l'utilisateur l'ignore (jusqu'au lendemain) |
 
+Purge : le cron nocturne supprime les événements et les « ignorées » de plus de 30 jours (`NotificationService.purgeExpired`).
+
 Destinataires : pas de gestion fine pour l'instant, tout le monde voit tout, sauf les notifications explicitement ciblées (`recipientUserIds`) ; l'auteur d'une action (`actorUserId`) n'en est jamais notifié.
 
 ## Ajouter une notification

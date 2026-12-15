@@ -4,6 +4,7 @@ import customLog from './customLog';
 import { processRecurringExpenses } from './processRecurringExpenses';
 import { syncOpenFoodFacts } from './syncOpenFoodFacts';
 import JobExecutionLogService from '../modules/core/services/JobExecutionLogService';
+import NotificationService from '../modules/notifications/services/NotificationService';
 import cron from "node-cron";
 
 const NIGHTLY_CRON_JOB_NAME = 'nightly-cron';
@@ -47,6 +48,10 @@ async function runJob() {
 
         // Backup the database
         await backupDb(currentDate);
+
+        // En dernier : un échec de ce ménage ne doit pas empêcher la sauvegarde
+        const purged = await new NotificationService(AppDataSource.manager).purgeExpired(currentDate);
+        customLog("INFO", `Purged ${purged.notifications} notification(s) and ${purged.dismissals} dismissal(s)`);
 
         customLog("INFO", "Finished cron job");
     } catch (error) {

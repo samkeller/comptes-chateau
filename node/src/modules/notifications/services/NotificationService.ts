@@ -1,6 +1,6 @@
 import type { NotificationDto, NotificationSeverity } from "@chocosous/shared";
 import { subDays } from "date-fns";
-import { Brackets, type EntityManager, type Repository } from "typeorm";
+import { Brackets, LessThan, type EntityManager, type Repository } from "typeorm";
 import { AppDataSource } from "../../../db/dataSource";
 import customLog from "../../../jobs/customLog";
 import { Notification } from "../entities/Notification";
@@ -16,7 +16,7 @@ export interface PublishNotificationInput extends NotificationContent {
     actorUserId?: number | null;
 }
 
-/** Au-delà, une notification événementielle n'est plus affichée. */
+/** Au-delà, une notification événementielle n'est plus affichée, puis est purgée. */
 const EVENT_RETENTION_DAYS = 30;
 
 const SEVERITY_RANK: Record<NotificationSeverity, number> = { high: 0, medium: 1, info: 2 };
@@ -59,6 +59,18 @@ export default class NotificationService {
             .values({ userId, key })
             .orIgnore()
             .execute();
+    }
+
+    /**
+     * Supprime les événements qui ne sont plus affichés et les « ignorées » devenues sans objet.
+     * Même durée pour les deux : une notification est toujours ignorée après sa création, son masquage
+     * lui survit donc ; celui d'un état ne sert que le jour même (sa clé change chaque jour).
+     */
+    async purgeExpired(now: Date = new Date()): Promise<{ notifications: number; dismissals: number }> {
+        const expired = { createdAt: LessThan(subDays(now, EVENT_RETENTION_DAYS)) };
+        const notifications = await this.notificationRepo.delete(expired);
+        const dismissals = await this.dismissalRepo.delete(expired);
+        return { notifications: notifications.affected ?? 0, dismissals: dismissals.affected ?? 0 };
     }
 
     /** Notifications de l'utilisateur : événements reçus + états calculés par les providers. */
