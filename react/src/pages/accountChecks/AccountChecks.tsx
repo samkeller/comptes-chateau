@@ -5,11 +5,13 @@ import { DataTable, DataTableSelectionMultipleChangeEvent } from "primereact/dat
 import { Column } from "primereact/column";
 import AccountLine from "../../interfaces/AccountLine";
 import AccountLineService from "../../services/AccountLineService";
+import { Button } from "primereact/button";
 import { Calendar } from "primereact/calendar";
 import { ConfirmButton } from "@/components/atoms/actions/ActionButtons";
 import { toMonetaryAmount } from "../../utils/NumberUtils";
 import { useGlobalToast } from "../../context/useGlobalToast";
 import BanquePostaleCsvImport from "./BanquePostaleCsvImport";
+import MissingOperationsDialog from "./MissingOperationsDialog";
 import { useAccountId } from "../../hooks/useAccountId";
 import BanquePostaleImportResult, {
     BanquePostaleImportMatchingCandidate,
@@ -52,6 +54,10 @@ export default function AccountChecks() {
             })
     }, [importResultMap]);
 
+    /** Opérations du dernier relevé importé, absentes de l'application. */
+    const [missingOperations, setMissingOperations] = useState<BanquePostaleImportMatchingCandidate[]>([]);
+    const [showMissingOperations, setShowMissingOperations] = useState<boolean>(false);
+
     const [loading, setLoading] = useState<boolean>(false);
     const [submitting, setSubmitting] = useState<boolean>(false);
     const showGlobalToast = useGlobalToast();
@@ -86,8 +92,15 @@ export default function AccountChecks() {
         // Chargement initial des lignes non pointées (état piloté par l'API).
         // eslint-disable-next-line react-hooks/set-state-in-effect
         loadUncheckedLines();
+        // Le relevé importé ne concerne que le compte affiché.
+        setMissingOperations([]);
     }, [loadUncheckedLines]);
 
+    const removeMissingOperation = (created: BanquePostaleImportMatchingCandidate): void => {
+        const remaining = missingOperations.filter((operation) => operation.id !== created.id);
+        setMissingOperations(remaining);
+        if (remaining.length === 0) setShowMissingOperations(false);
+    };
 
     const handleCsvImport = (prefillResult: BanquePostaleImportResult) => {
         const nextImportResultMap: Record<number, AccountChecksImportMapResult> = {};
@@ -106,6 +119,7 @@ export default function AccountChecks() {
         }
 
         setImportResultMap(nextImportResultMap);
+        setMissingOperations(prefillResult.missing);
 
         setAccountLines((previousLines) => previousLines.map((line) => {
             const matchedResult = nextImportResultMap[line.id];
@@ -123,7 +137,7 @@ export default function AccountChecks() {
         showGlobalToast({
             severity: "success",
             summary: "Relevé importé",
-            detail: `${prefillResult.linesCreated} ligne(s) de relevé enregistrée(s), ${prefillResult.matched.length} date(s) proposée(s).`
+            detail: `${prefillResult.linesCreated} ligne(s) de relevé enregistrée(s), ${prefillResult.matched.length} date(s) proposée(s), ${prefillResult.missing.length} opération(s) absente(s) de l'application.`
         });
     };
 
@@ -241,6 +255,15 @@ export default function AccountChecks() {
                                 disabled={loading || submitting}
                                 afterImportResults={handleCsvImport}
                             />
+                            {missingOperations.length > 0 && (
+                                <Button
+                                    label={`Absentes de l'application (${missingOperations.length})`}
+                                    icon="pi pi-exclamation-circle"
+                                    outlined
+                                    severity="warning"
+                                    onClick={() => setShowMissingOperations(true)}
+                                />
+                            )}
                             <ConfirmButton
                                 showLabel
                                 label={`Valider (${selectedLines.length})`}
@@ -355,6 +378,14 @@ export default function AccountChecks() {
                     </FillRemainingHeight>
                 </div>
             </Card>
-        </PageTemplate >
+            {showMissingOperations && (
+                <MissingOperationsDialog
+                    accountId={accountId}
+                    operations={missingOperations}
+                    onCreated={removeMissingOperation}
+                    onHide={() => setShowMissingOperations(false)}
+                />
+            )}
+        </PageTemplate>
     );
 }

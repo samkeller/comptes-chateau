@@ -42,6 +42,8 @@ export const BanquePostaleImportResultSchema = z.object({
     linesSkipped: z.number().nonnegative(),
     matched: z.array(BanquePostaleMatchedResultSchema),
     ambiguous: z.array(BanquePostaleAmbiguousResultSchema),
+    /** Opérations du relevé sans équivalent dans l'application, à créer. */
+    missing: z.array(BanquePostaleOperationImportDtoSchema),
 });
 
 export type BanquePostaleImportResultPayload = z.infer<typeof BanquePostaleImportResultSchema>;

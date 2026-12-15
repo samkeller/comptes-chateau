@@ -31,8 +31,9 @@ class AccountLineService extends BaseService {
      * Save (create or update) an account line for a specific account.
      * @param accountId - The account ID
      * @param accountLine - The account line data to save
+     * @param banquePostaleExternalId - Opération du relevé bancaire à rattacher à la ligne
      */
-    saveAccountLine(accountId: number, accountLine: Partial<AccountLine>): Promise<AccountLine> {
+    saveAccountLine(accountId: number, accountLine: Partial<AccountLine>, banquePostaleExternalId?: string): Promise<AccountLine> {
         const { account: _account, targetAccount, ...rest } = accountLine;
         const dataToSend = {
             ...rest,
@@ -41,6 +42,7 @@ class AccountLineService extends BaseService {
             targetAccount: targetAccount !== undefined
                 ? (targetAccount ? { id: targetAccount.id } : null)
                 : undefined,
+            banquePostaleExternalId,
         }
 
         if (rest.id) {

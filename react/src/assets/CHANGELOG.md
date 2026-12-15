@@ -146,9 +146,13 @@
 
 ## [1.2.10 - 15/12/2026]
 
+### Added
+- Import d'un relevé : les opérations jamais saisies dans l'application sont listées et peuvent être ajoutées directement, déjà vérifiées
+
 ### Changes
 - Éditeur de texte : les boutons « code » et « bloc de code » n'ont plus la même icône
 
 ### Fixes
 - Supprimer une tâche, un commentaire ou une ligne de budget demande maintenant une confirmation
 - L'xp d'une opération n'est plus gagnée si son enregistrement échoue
+- Le poste et la nature se préremplissent aussi pour les opérations dont le libellé contient un accent

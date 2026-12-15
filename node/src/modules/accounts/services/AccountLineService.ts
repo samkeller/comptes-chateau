@@ -8,6 +8,7 @@ import TableQueryMapper from "../../../utils/tableQuery/TableQueryMapper";
 import operationTableQueryConfig from "./queryMappers/operationTableQueryConfig";
 import TableQueryParser from "../../../utils/tableQuery/TableQueryParser";
 import { normalizeApiDateInput } from "../../../utils/ApiDateUtils";
+import { formatApiDate } from "../../../utils/DateUtils";
 import { OperationBatchCheckInput, OperationBatchCheckOutput, OperationBatchCheckSchema, SaveOperationPayload } from "@chocosous/shared";
 import { badRequest, notFound } from "../../../utils/AppError";
 import { DeleteResult, Like } from "typeorm";
@@ -307,6 +308,9 @@ export default class AccountLineService {
      * - Conversion opération simple → virement : crée le miroir.
      * - Conversion virement → opération simple (`targetAccount: null`) : supprime le miroir.
      *
+     * Avec `banquePostaleExternalId`, la ligne est rattachée à cette opération du relevé bancaire
+     * (refusé si elle est déjà rattachée : pas de double création).
+     *
      * @param line - Charge utile validée (SaveOperationSchema).
      * @param accountId - Compte propriétaire de la ligne éditée.
      * @param userId - Utilisateur à l'origine de l'action (attribution XP).
@@ -319,6 +323,14 @@ export default class AccountLineService {
             const repo = manager.getRepository(AccountLine);
             const accountLineService = new AccountLineService(manager);
             const banquePostaleService = new BanquePostaleService(manager);
+
+            const linkToBankStatement = async (savedLine: AccountLine): Promise<void> => {
+                const { banquePostaleExternalId } = line;
+                if (banquePostaleExternalId) {
+                    await banquePostaleService.linkAccountLines([{ id: savedLine.id, banquePostaleExternalId }], accountId);
+                }
+                await banquePostaleService.tryAndValidateAccountLines(userId, [savedLine]);
+            };
 
             const existingLine = typeof line.id === "number" && line.id > 0
                 ? await repo.findOne({
@@ -377,7 +389,7 @@ export default class AccountLineService {
                 });
 
                 await accountLineService.applySaveXp(userId, existingLine, savedPrimaryLine);
-                await banquePostaleService.tryAndValidateAccountLines(userId, [savedPrimaryLine]);
+                await linkToBankStatement(savedPrimaryLine);
 
                 return savedPrimaryLine;
             }
@@ -423,7 +435,7 @@ export default class AccountLineService {
             });
 
             await accountLineService.applySaveXp(userId, existingLine, savedPrimaryLine);
-            await banquePostaleService.tryAndValidateAccountLines(userId, [savedPrimaryLine]);
+            await linkToBankStatement(savedPrimaryLine);
 
             return savedPrimaryLine;
         });
@@ -546,6 +558,21 @@ export default class AccountLineService {
             .andWhere("al.isChecked = :isChecked", { isChecked: false })
             .orderBy("al.dateOperation", "DESC")
             .addOrderBy("al.id", "DESC")
+            .getMany();
+    }
+
+    /**
+     * Retourne les opérations vérifiées d'un compte dont la date d'opération ou de valeur est dans l'intervalle (inclus).
+     */
+    async getCheckedLinesBetween(accountId: number, from: Date, to: Date): Promise<AccountLine[]> {
+        return this.accountLineRepo
+            .createQueryBuilder("al")
+            .where("al.account_id = :accountId", { accountId })
+            .andWhere("al.isChecked = :isChecked", { isChecked: true })
+            .andWhere("((al.dateOperation >= :from AND al.dateOperation <= :to) OR (al.dateValeur >= :from AND al.dateValeur <= :to))", {
+                from: formatApiDate(from),
+                to: formatApiDate(to),
+            })
             .getMany();
     }
 
