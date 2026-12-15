@@ -12,8 +12,8 @@ Ce fichier est maintenu par l'agent ; le développeur valide et déplace.
 - [ ] Nettoyer les notes de test de la base de dev (ex. notes 19 et 34 contenant des items dupliqués / &nbsp; issus des anciens essais)
 - [ ] [LOW] Notifications : pousser les nouvelles notifications en temps réel via le flux SSE existant (`/events/stream`) plutôt qu'au chargement de l'accueil
 - [ ] [LOW] Aligner l'espacement des autres formulaires à `FloatLabel` sur la règle de docs/front/DESIGN.md (section Dialogues) : `KanbanTaskDialogForm` (`gap-8 mt-8`), `StockProductFields` et `StockLotEditor` (`gap-4` + `pt-2`). Vérifier aussi le débordement des `InputNumber` en ligne flex (ajouter `min-w-0` au `FloatLabel` et `inputClassName="w-full"`)
-- [ ] [MEDIUM] Utiliser runInTransaction (node/src/utils/transaction.ts) aussi dans StockUnitService, StockEntryService et KanbanBoardService : même motif que NatureService / AccountLineService — effort faible
 - [ ] [LOW] MissingOperationsDialog : proposer un compte lié, pour créer directement un virement interne absent de l'application (aujourd'hui : créer l'opération puis la modifier)
+- [ ] [MEDIUM] AccountBook et AccountChecks : affichage en cartes sur mobile. useResponsiveDataTable masque l'en-tête, donc le tri, les filtres et « tout sélectionner » : choisir d'abord où les replacer — suite du todo « useResponsiveDataTable dans toutes les datatables »
  
 ### In Progress
 
@@ -21,6 +21,7 @@ Ce fichier est maintenu par l'agent ; le développeur valide et déplace.
  
 ### Review
 
+- [ ] [MEDIUM] Utiliser runInTransaction (node/src/utils/transaction.ts) aussi dans StockUnitService, StockEntryService et KanbanBoardService : même motif que NatureService / AccountLineService — effort faible → fait. Ajoute afterCommit (utils/transaction.ts) : l'XP n'est plus annoncée à l'écran si la transaction est annulée
 - [ ] [MEDIUM] Import CSV Banque Postale (react/src/pages/accountChecks/BanquePostaleCsvImport.tsx) : pour une opération bancaire sans ligne correspondante dans l'app, proposer de créer la ligne directement depuis l'import, avec un libellé saisi via l'autocomplete existant (react/src/pages/accountBook/atoms/OperationLabelAutocomplete.tsx, qui préremplit aussi nature et poste). Motivation : le rapprochement de déc. 2026 a montré des opérations bancaires jamais saisies (Magasin U du 02/12, Nissena, Bane Lao), invisibles tant qu'on ne compare pas les soldes à la main → fait : bouton « Absentes de l'application (n) » après l'import. La ligne créée est vérifiée et rattachée au relevé ; les opérations déjà pointées à la main (même montant, ± 2 jours) sont écartées
 - [ ] [LOW] Graphiques Chart.js (ex. `BudgetDonut.tsx`) : couleurs en hexadécimal en dur (`#1e293b`, `#94a3b8`, `#f1f5f9`). Les lire depuis les variables du thème (`getComputedStyle(document.documentElement).getPropertyValue("--surface-card")`) pour rester alignées avec `docs/front/DESIGN.md` → fait pour BudgetDonut via getThemeColor (colorUtils). Le TODO « re-render au survol » du fichier est retiré : vérifié en navigateur, le canvas n'est pas recréé au survol
 - [ ] Distinguer visuellement les boutons « code inline » et « bloc de code » dans MarkdownToolbar.tsx (même icône) → fait : « {} » pour le bloc, « </> » pour le code inline

@@ -1,6 +1,7 @@
 import type { EntityManager } from "typeorm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fixtures, TEST_ACCOUNT_ID, TEST_USER_ID, testDataSource } from "../../../tests/testDbSetup";
+import { xpEventBus } from "../../core/events/XpEventBus";
 import UserXpService from "../../core/services/UserXpService";
 import BanquePostaleService from "../../externals/service/BanquePostaleService";
 import { AccountLine } from "../entities/AccountLine";
@@ -84,5 +85,15 @@ describe("XP earned with an operation", () => {
         for (const xpService of addXp.mock.contexts) {
             expect(xpService["manager"].queryRunner).toBeDefined();
         }
+    });
+
+    it("is not announced when the operation is cancelled", async () => {
+        const emit = vi.spyOn(xpEventBus, "emit");
+
+        await expect(new AccountLineService().save(
+            { ...OPERATION, banquePostaleExternalId: "inconnu" }, TEST_ACCOUNT_ID, TEST_USER_ID
+        )).rejects.toMatchObject({ code: "BANQUE_POSTALE_OPERATION_NOT_FOUND" });
+
+        expect(emit).not.toHaveBeenCalled();
     });
 });
