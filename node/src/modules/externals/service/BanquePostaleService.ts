@@ -17,6 +17,8 @@ import { BanquePostaleOperationImport } from "../entities/BanquePostaleImport";
 import { toBanquePostaleOperationDto } from "../mappers/BanquePostaleOperationImportMapper";
 import { badRequest, internalServerError, notFound } from "../../../utils/AppError";
 import { runInTransaction } from "../../../utils/transaction";
+import { formatApiDate } from "../../../utils/DateUtils";
+import { findUnmatched } from "../utils/findUnmatched";
 
 /** Écart toléré entre la date d'une opération saisie et celle du relevé bancaire. */
 const MATCHING_WINDOW_DAYS = 2;
@@ -219,75 +221,67 @@ export default class BanquePostaleService {
         const linkedLineIds = new Set(linkedImports.map((linkedImport) => linkedImport.accountLineId));
         const unlinkedLines = checkedLines.filter((line) => !linkedLineIds.has(line.id));
 
-        return operations.filter((operation) => {
+        return findUnmatched(operations, unlinkedLines, (operation, line) => {
             const operationDate = parseISO(operation.dateOperation);
             // Les colonnes `date` sont lues comme des chaînes, malgré leur type `Date`.
             const isClose = (lineDate: Date | null): boolean => {
                 const date = normalizeApiDateInput(lineDate);
                 return date !== null && Math.abs(differenceInCalendarDays(date, operationDate)) <= MATCHING_WINDOW_DAYS;
             };
-
-            const index = unlinkedLines.findIndex((line) => line.credit - line.debit === operation.amount
-                && (isClose(line.dateValeur) || isClose(line.dateOperation)));
-            if (index === -1) return true;
-            unlinkedLines.splice(index, 1);
-            return false;
+            return line.credit - line.debit === operation.amount && (isClose(line.dateValeur) || isClose(line.dateOperation));
         });
     }
 
-    private async tryLinkValidatedAccountLine(line: AccountLine): Promise<BanquePostaleOperationImport | undefined> {
+    /**
+     * Rattache l'opération du relevé à la ligne si elle est encore libre, en une seule requête :
+     * entre deux utilisateurs simultanés, un seul obtient `true`.
+     */
+    private async claimImport(importId: number, accountLineId: number): Promise<boolean> {
+        const result = await this.banquePostaleImportRepository.update({ id: importId, accountLineId: IsNull() }, { accountLineId });
+        return result.affected === 1;
+    }
+
+    private async tryLinkValidatedAccountLine(line: AccountLine): Promise<boolean> {
         if (!line.isChecked || !line.dateValeur) {
-            return;
+            return false;
         }
 
         const alreadyLinked = await this.banquePostaleImportRepository.findOne({
             where: { accountLineId: line.id }
         });
         if (alreadyLinked) {
-            return;
+            return false;
         }
 
         const normalizedDateValeur = normalizeApiDateInput(line.dateValeur);
         if (!normalizedDateValeur) {
-            return;
+            return false;
         }
 
-        const normalizedDateValeurString = `${normalizedDateValeur.getFullYear()}-${String(normalizedDateValeur.getMonth() + 1).padStart(2, "0")}-${String(normalizedDateValeur.getDate()).padStart(2, "0")}`;
         const lineAccountId = line.accountId ?? line.account?.id;
         if (!lineAccountId) {
-            return;
+            return false;
         }
 
         const candidates = await this.banquePostaleImportRepository.find({
             where: {
                 accountId: lineAccountId,
                 amount: Number(line.credit) - Number(line.debit),
-                dateOperation: normalizedDateValeurString,
+                dateOperation: formatApiDate(normalizedDateValeur),
                 accountLineId: IsNull()
             }
         });
 
-        if (candidates.length !== 1) {
-            return;
-        }
-
-        return await this.banquePostaleImportRepository.save({
-            ...candidates[0],
-            accountLineId: line.id
-        });
+        return candidates.length === 1 && this.claimImport(candidates[0].id, line.id);
     }
 
-    async tryAndValidateAccountLines(userId: number, line: AccountLine[]): Promise<void> {
-        const created: BanquePostaleOperationImport[] = [];
-        for (const singleLine of line) {
-            const createdLine = await this.tryLinkValidatedAccountLine(singleLine);
-            if (createdLine) {
-                created.push(createdLine);
-            }
+    async tryAndValidateAccountLines(userId: number, lines: AccountLine[]): Promise<void> {
+        let linkedCount = 0;
+        for (const line of lines) {
+            if (await this.tryLinkValidatedAccountLine(line)) linkedCount++;
         }
-        if (created.length > 0) {
-            await this.userXpService.addXPForUser(userId, "BANQUE_POSTALE_OPERATION_LINKED", created.length);
-            await this.banquePostaleImportRepository.save(created);
+        if (linkedCount > 0) {
+            await this.userXpService.addXPForUser(userId, "BANQUE_POSTALE_OPERATION_LINKED", linkedCount);
         }
     }
 
@@ -296,15 +290,13 @@ export default class BanquePostaleService {
      * Chaque identifiant doit appartenir au compte, être encore disponible et ne
      * peut apparaître qu'une fois dans le lot.
      */
-    async linkAccountLines(lines: Pick<OperationBatchCheckOutput[number], "id" | "banquePostaleExternalId">[], accountId: number): Promise<BanquePostaleOperationImport[]> {
+    async linkAccountLines(lines: Pick<OperationBatchCheckOutput[number], "id" | "banquePostaleExternalId">[], accountId: number): Promise<void> {
         const externalIds = lines.map((line) => line.banquePostaleExternalId);
         if (new Set(externalIds).size !== externalIds.length) {
             throw badRequest("BANQUE_POSTALE_OPERATION_ALREADY_SELECTED", "A Banque Postale operation cannot be linked to multiple account lines.");
         }
 
-        const toSave: BanquePostaleOperationImport[] = [];
         for (const line of lines) {
-
             if (!line.banquePostaleExternalId)
                 throw internalServerError("BANQUE_POSTALE_EXTERNAL_ID_MISSING", "Banque Postale external ID is missing.");
 
@@ -314,13 +306,10 @@ export default class BanquePostaleService {
                 accountId
             })
 
-            if (!dbLine) throw notFound("BANQUE_POSTALE_OPERATION_NOT_FOUND", "Banque Postale operation not found.");
-
-            dbLine.accountLineId = line.id;
-            toSave.push(dbLine);
-
+            if (!dbLine || !await this.claimImport(dbLine.id, line.id)) {
+                throw notFound("BANQUE_POSTALE_OPERATION_NOT_FOUND", "Opération du relevé introuvable ou déjà rattachée.");
+            }
         }
-        return await this.banquePostaleImportRepository.save(toSave);
     }
 
     private findByCompositeExternalId(extId: string): Promise<BanquePostaleOperationImport | null> {

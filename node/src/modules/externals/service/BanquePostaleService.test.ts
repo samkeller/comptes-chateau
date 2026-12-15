@@ -522,6 +522,21 @@ describe("BanquePostaleService.import", () => {
             expect(result.missing.map((operation) => operation.label)).toEqual(["CARREFOUR BIS"]);
         });
 
+        it("should reassign checked lines rather than report an operation already entered", async () => {
+            for (const date of ["2026-09-09", "2026-09-06"]) {
+                await fixtures.accountLines.create({
+                    accountId: TEST_ACCOUNT_ID, debit: 25.5, isChecked: true,
+                    dateOperation: parseISO(date), dateValeur: parseISO(date),
+                });
+            }
+
+            const result = await banquePostaleService.import(createPayload({
+                operations: [cardPayment, { ...cardPayment, dateOperation: "2026-09-10", rowNumber: 2 }],
+            }));
+
+            expect(result.missing).toEqual([]);
+        });
+
         it("should link the created line to its operation, even among identical ones, and refuse to create it twice", async () => {
             const payload = createPayload({ operations: [cardPayment, { ...cardPayment, rowNumber: 2 }] });
             const { missing } = await banquePostaleService.import(payload);
