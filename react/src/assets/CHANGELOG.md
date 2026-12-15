@@ -148,3 +148,4 @@
 
 ### Fixes
 - Supprimer une tâche, un commentaire ou une ligne de budget demande maintenant une confirmation
+- L'xp d'une opération n'est plus gagnée si son enregistrement échoue

@@ -15,20 +15,21 @@ import UserXpService from "../../core/services/UserXpService";
 import { BanquePostaleOperationImport } from "../entities/BanquePostaleImport";
 import { toBanquePostaleOperationDto } from "../mappers/BanquePostaleOperationImportMapper";
 import { badRequest, internalServerError, notFound } from "../../../utils/AppError";
+import { runInTransaction } from "../../../utils/transaction";
 
 export default class BanquePostaleService {
     private banquePostaleImportRepository: Repository<BanquePostaleOperationImport>;
     private accountLineService: AccountLineService;
     private userXpService: UserXpService;
 
-    constructor(em: EntityManager = AppDataSource.manager) {
-        this.banquePostaleImportRepository = em.getRepository(BanquePostaleOperationImport);
-        this.accountLineService = new AccountLineService(em);
-        this.userXpService = new UserXpService(em);
+    constructor(private readonly manager: EntityManager = AppDataSource.manager) {
+        this.banquePostaleImportRepository = manager.getRepository(BanquePostaleOperationImport);
+        this.accountLineService = new AccountLineService(manager);
+        this.userXpService = new UserXpService(manager);
     }
 
     async import(data: BanquePostaleImportPayload): Promise<BanquePostaleImportResultPayload> {
-        return await AppDataSource.transaction(async (entityManager) => {
+        return runInTransaction(this.manager, async (entityManager) => {
             const transactionService = new BanquePostaleService(entityManager);
             const { accountId, accountNumber, type, balance, exportDate } = data;
             const newBanquePostaleOperations: Omit<BanquePostaleOperationImport, "id" | "createdAt" | "account">[] = [];
