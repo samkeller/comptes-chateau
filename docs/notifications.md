@@ -21,7 +21,7 @@ Les deux sont propres à chaque utilisateur. Un état (compte à découvert…) 
 
 Purge : le cron nocturne supprime les événements, les « ignorées » et les « vues » de plus de 30 jours (`NotificationService.purgeExpired`).
 
-Cloche : elle réutilise le dernier résultat pendant une minute d'une page à l'autre (`notificationCache.ts`) et recharge toujours à l'ouverture du panneau.
+Cloche : elle réutilise le dernier résultat pendant une minute d'une page à l'autre (`notificationStore.ts`) et recharge toujours à l'ouverture du panneau.
 
 Destinataires : pas de gestion fine pour l'instant, tout le monde voit tout, sauf les notifications explicitement ciblées (`recipientUserIds`) ; l'auteur d'une action (`actorUserId`) n'en est jamais notifié.
 

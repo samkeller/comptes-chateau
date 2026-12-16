@@ -1,6 +1,11 @@
 import axios from "axios";
 import BaseService from "./BaseService";
-import type { DismissNotificationRequest, MarkNotificationsSeenRequest, NotificationDto } from "@chocosous/shared";
+import {
+    MAX_SEEN_KEYS_PER_REQUEST,
+    type DismissNotificationRequest,
+    type MarkNotificationsSeenRequest,
+    type NotificationDto,
+} from "@chocosous/shared";
 
 export default class NotificationService extends BaseService {
     /** Notifications de l'utilisateur connecté, les plus importantes d'abord. */
@@ -13,8 +18,10 @@ export default class NotificationService extends BaseService {
         return axios.post(`${this.apiUrl}/notifications/dismiss`, body).then(() => undefined);
     }
 
-    markSeen(keys: string[]): Promise<void> {
-        const body: MarkNotificationsSeenRequest = { keys };
-        return axios.post(`${this.apiUrl}/notifications/seen`, body).then(() => undefined);
+    async markSeen(keys: string[]): Promise<void> {
+        for (let start = 0; start < keys.length; start += MAX_SEEN_KEYS_PER_REQUEST) {
+            const body: MarkNotificationsSeenRequest = { keys: keys.slice(start, start + MAX_SEEN_KEYS_PER_REQUEST) };
+            await axios.post(`${this.apiUrl}/notifications/seen`, body);
+        }
     }
 }

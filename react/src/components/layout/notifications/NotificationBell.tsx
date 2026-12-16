@@ -4,10 +4,9 @@ import { OverlayPanel } from "primereact/overlaypanel";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { useNavigate } from "react-router-dom";
 import type { NotificationDto, NotificationTarget } from "@chocosous/shared";
-import NotificationService from "@/services/NotificationService";
 import LocalStorageUtils from "@/utils/LocalStorageUtils";
 import { useConnectedUser } from "@/context/useConnectedUser";
-import { areCachedNotificationsFresh, cacheNotifications, getCachedNotifications, updateCachedNotifications } from "./notificationCache";
+import { areNotificationsFresh, dismissNotification, loadNotifications, markNotificationsSeen, useNotifications } from "./notificationStore";
 import NotificationItem from "./NotificationItem";
 import { notificationTargetPath } from "./notificationTargetPath";
 import { TabPanel, TabPanelHeaderTemplateOptions, TabView } from "primereact/tabview";
@@ -35,41 +34,44 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
     const panelRef = useRef<OverlayPanel>(null);
     const { connectedUser } = useConnectedUser();
     const userId = connectedUser?.id ?? 0;
-    const [notifications, setNotifications] = useState<NotificationDto[]>(() => getCachedNotifications(userId) ?? []);
-    const [loading, setLoading] = useState<boolean>(() => getCachedNotifications(userId) === null);
+    const notifications = useNotifications(userId);
+    const [loading, setLoading] = useState<boolean>(() => !areNotificationsFresh(userId));
 
     /** Découvertes pendant cette ouverture du panneau : mises en évidence jusqu'à sa fermeture. */
     const [newKeys, setNewKeys] = useState<ReadonlySet<string>>(new Set());
+    /** Ouverture en cours, `null` si le panneau est fermé ou démonté. */
+    const openingRef = useRef<symbol | null>(null);
 
-    const load = useCallback((): Promise<NotificationDto[]> => new NotificationService().getAll()
-        .then((loaded) => {
-            cacheNotifications(userId, loaded);
-            setNotifications(loaded);
-            return loaded;
-        })
-        .finally(() => setLoading(false)), [userId]);
+    const load = useCallback(
+        (): Promise<NotificationDto[]> => loadNotifications(userId).finally(() => setLoading(false)),
+        [userId]
+    );
 
-    const updateNotifications = (update: (current: NotificationDto[]) => NotificationDto[]): void => {
-        updateCachedNotifications(userId, update);
-        setNotifications(update);
-    };
-
-    /** Le panneau affiche toutes les notifications actives : elles sont vues dès son ouverture. */
+    /** Le panneau affiche toutes les notifications actives : elles sont vues dès qu'elles y apparaissent. */
     const openPanel = async (): Promise<void> => {
+        const opening = Symbol("ouverture du panneau");
+        openingRef.current = opening;
+
         const unseenKeys = (await load()).filter(isUnseen).map((notification) => notification.key);
-        if (unseenKeys.length === 0) return;
+        // Refermé pendant le chargement : rien n'a été vu.
+        if (openingRef.current !== opening || unseenKeys.length === 0) return;
 
         setNewKeys(new Set(unseenKeys));
-        await new NotificationService().markSeen(unseenKeys);
-        const seenKeys = new Set(unseenKeys);
-        updateNotifications((current) => current.map((notification) => (
-            seenKeys.has(notification.key) ? { ...notification, seen: true } : notification
-        )));
+        await markNotificationsSeen(userId, unseenKeys);
+    };
+
+    const onPanelHide = (): void => {
+        openingRef.current = null;
+        setNewKeys(new Set());
     };
 
     useEffect(() => {
-        if (!areCachedNotificationsFresh(userId)) void load();
+        if (!areNotificationsFresh(userId)) void load();
     }, [load, userId]);
+
+    useEffect(() => () => {
+        openingRef.current = null;
+    }, []);
 
     const active = notifications.filter((notification) => !notification.dismissed);
     const dismissed = notifications.filter((notification) => notification.dismissed);
@@ -77,10 +79,7 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
 
     /** Rejette si l'appel échoue : la notification reste alors active. */
     const dismiss = (key: string): Promise<void> => {
-        return Promise.all([new NotificationService().dismiss(key), wait(DISMISS_ANIMATION_MS)])
-            .then(() => updateNotifications((current) => current.map((notification) => (
-                notification.key === key ? { ...notification, dismissed: true } : notification
-            ))));
+        return dismissNotification(userId, key, wait(DISMISS_ANIMATION_MS));
     };
 
     const open = (target: NotificationTarget) => {
@@ -140,7 +139,7 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
                 ref={panelRef}
                 // Erreur affichée par l'intercepteur ; le badge reste alors inchangé.
                 onShow={() => void openPanel().catch(() => undefined)}
-                onHide={() => setNewKeys(new Set())}
+                onHide={onPanelHide}
                 className="w-[24rem] max-w-[calc(100vw-1rem)]"
             >
                 {loading && notifications.length === 0 ? (

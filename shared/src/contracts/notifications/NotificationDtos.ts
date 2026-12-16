@@ -36,7 +36,10 @@ export const DismissNotificationSchema = z.object({
 });
 export type DismissNotificationRequest = z.infer<typeof DismissNotificationSchema>;
 
+/** Au-delà, le client envoie plusieurs requêtes. */
+export const MAX_SEEN_KEYS_PER_REQUEST = 500;
+
 export const MarkNotificationsSeenSchema = z.object({
-    keys: z.array(DismissNotificationSchema.shape.key).min(1).max(500),
+    keys: z.array(DismissNotificationSchema.shape.key).min(1).max(MAX_SEEN_KEYS_PER_REQUEST),
 });
 export type MarkNotificationsSeenRequest = z.infer<typeof MarkNotificationsSeenSchema>;
