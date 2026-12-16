@@ -27,7 +27,7 @@ describe("BudgetPosteRow", () => {
         const html = renderRow(47.26);
 
         expect(html).toContain("text-error");
-        expect(html).toContain("Dépassement du budget de plus de 5 %");
+        expect(html).toContain('title="Dépassement du budget"');
         expect(html).toContain("105.0%");
     });
 
