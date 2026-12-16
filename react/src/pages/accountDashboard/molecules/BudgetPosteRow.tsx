@@ -37,7 +37,7 @@ export default function BudgetPosteRow({ row }: BudgetPosteRowProps) {
                     {
                         isOverBudget && <i
                             className="pi pi-exclamation-triangle ml-1"
-                            title="Dépassement du budget de plus de 5 %"
+                            title="Dépassement du budget"
                         />
                     }
                 </span>
