@@ -159,3 +159,4 @@
 - Supprimer une tâche, un commentaire ou une ligne de budget demande maintenant une confirmation
 - L'xp d'une opération n'est plus gagnée si son enregistrement échoue
 - Le poste et la nature se préremplissent aussi pour les opérations dont le libellé contient un accent
+- Un libellé repris d'un autre compte ne reprend plus le poste de cet autre compte

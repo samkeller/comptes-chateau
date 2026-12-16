@@ -537,6 +537,35 @@ describe("BanquePostaleService.import", () => {
             expect(result.missing).toEqual([]);
         });
 
+        it("should not let one checked line hide operations from separate imports", async () => {
+            await fixtures.accountLines.create({
+                accountId: TEST_ACCOUNT_ID, debit: 25.5, isChecked: true,
+                dateOperation: parseISO("2026-09-09"), dateValeur: parseISO("2026-09-09"),
+            });
+            const first = createPayload({ operations: [cardPayment] });
+            const second = createPayload({ operations: [{ ...cardPayment, dateOperation: "2026-09-10" }] });
+
+            expect((await banquePostaleService.import(first)).missing).toEqual([]);
+            expect((await banquePostaleService.import(second)).missing.map(({ dateOperation }) => dateOperation)).toEqual(["2026-09-10"]);
+            // Le résultat ne dépend pas de l'ordre ni du nombre d'imports.
+            expect((await banquePostaleService.import(first)).missing).toEqual([]);
+        });
+
+        it("should report the candidate left aside once the ambiguous choice is validated", async () => {
+            const line = await createUncheckedAccountLine();
+            const payload = createPayload({
+                operations: [cardPayment, { ...cardPayment, label: "CARREFOUR BIS", rowNumber: 2 }],
+            });
+            const { ambiguous } = await banquePostaleService.import(payload);
+
+            await new AccountLineService(testDataSource.manager).checkBatch([{
+                id: line.id, isChecked: true, dateValeur: "2026-09-08",
+                banquePostaleExternalId: ambiguous[0].candidates[0].compositeExternalId,
+            }], TEST_ACCOUNT_ID, TEST_USER_ID);
+
+            expect((await banquePostaleService.import(payload)).missing.map(({ id }) => id)).toEqual([ambiguous[0].candidates[1].id]);
+        });
+
         it("should link the created line to its operation, even among identical ones, and refuse to create it twice", async () => {
             const payload = createPayload({ operations: [cardPayment, { ...cardPayment, rowNumber: 2 }] });
             const { missing } = await banquePostaleService.import(payload);

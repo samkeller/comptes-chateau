@@ -7,7 +7,7 @@ import type {
     OperationBatchCheckOutput
 } from "@chocosous/shared";
 import { addDays, differenceInCalendarDays, parseISO, subDays } from "date-fns";
-import { EntityManager, In, IsNull, Repository } from "typeorm";
+import { Between, EntityManager, In, IsNull, Repository } from "typeorm";
 import { AppDataSource } from "../../../db/dataSource";
 import { normalizeApiDateInput } from "../../../utils/ApiDateUtils";
 import { AccountLine } from "../../accounts/entities/AccountLine";
@@ -106,7 +106,8 @@ export default class BanquePostaleService {
             ]);
             const missing = await transactionService.excludeAlreadyChecked(
                 accountId,
-                mergedOperations.filter((operation) => !proposedIds.has(operation.id))
+                mergedOperations.filter((operation) => !proposedIds.has(operation.id)),
+                proposedIds
             );
 
             return {
@@ -200,36 +201,71 @@ export default class BanquePostaleService {
 
     /**
      * Écarte les opérations du relevé déjà saisies ET vérifiées à la main dans l'application, mais jamais
-     * rattachées à un import : les proposer à la création ferait des doublons. Chaque ligne vérifiée
-     * n'écarte qu'une seule opération.
+     * rattachées à un import : les proposer à la création ferait des doublons.
+     *
+     * Chaque ligne vérifiée n'écarte qu'une seule opération, y compris d'un import à l'autre : les opérations
+     * voisines des relevés précédents participent à l'appariement, sinon une même ligne en écarterait plusieurs.
      */
     private async excludeAlreadyChecked(
         accountId: number,
-        operations: BanquePostaleOperationImportDto[]
+        operations: BanquePostaleOperationImportDto[],
+        proposedIds: ReadonlySet<number>
     ): Promise<BanquePostaleOperationImportDto[]> {
         if (operations.length === 0) return [];
 
         const dates = operations.map((operation) => operation.dateOperation).sort();
-        const checkedLines = await this.accountLineService.getCheckedLinesBetween(
-            accountId,
-            subDays(parseISO(dates[0]), MATCHING_WINDOW_DAYS),
-            addDays(parseISO(dates[dates.length - 1]), MATCHING_WINDOW_DAYS)
-        );
-        const linkedImports = checkedLines.length > 0
-            ? await this.banquePostaleImportRepository.findBy({ accountLineId: In(checkedLines.map((line) => line.id)) })
-            : [];
-        const linkedLineIds = new Set(linkedImports.map((linkedImport) => linkedImport.accountLineId));
-        const unlinkedLines = checkedLines.filter((line) => !linkedLineIds.has(line.id));
+        // Deux opérations ne peuvent se disputer une ligne que si elles sont à moins de deux fenêtres d'écart.
+        const from = subDays(parseISO(dates[0]), 2 * MATCHING_WINDOW_DAYS);
+        const to = addDays(parseISO(dates[dates.length - 1]), 2 * MATCHING_WINDOW_DAYS);
 
-        return findUnmatched(operations, unlinkedLines, (operation, line) => {
-            const operationDate = parseISO(operation.dateOperation);
-            // Les colonnes `date` sont lues comme des chaînes, malgré leur type `Date`.
-            const isClose = (lineDate: Date | null): boolean => {
-                const date = normalizeApiDateInput(lineDate);
-                return date !== null && Math.abs(differenceInCalendarDays(date, operationDate)) <= MATCHING_WINDOW_DAYS;
-            };
-            return line.credit - line.debit === operation.amount && (isClose(line.dateValeur) || isClose(line.dateOperation));
+        const unlinkedLines = await this.getUnlinkedCheckedLines(
+            accountId,
+            subDays(from, MATCHING_WINDOW_DAYS),
+            addDays(to, MATCHING_WINDOW_DAYS)
+        );
+        const unlinkedImports = await this.banquePostaleImportRepository.findBy({
+            accountId,
+            accountLineId: IsNull(),
+            dateOperation: Between(formatApiDate(from), formatApiDate(to)),
         });
+
+        const distanceTo = (operation: BanquePostaleOperationImportDto, line: AccountLine): number => {
+            if (line.credit - line.debit !== operation.amount) return Infinity;
+            // Les colonnes `date` sont lues comme des chaînes, malgré leur type `Date`.
+            return Math.min(...[line.dateValeur, line.dateOperation]
+                .map((lineDate) => normalizeApiDateInput(lineDate))
+                .filter((date) => date !== null)
+                .map((date) => Math.abs(differenceInCalendarDays(date, parseISO(operation.dateOperation)))));
+        };
+
+        // S'il manque des lignes, les opérations les plus proches d'une ligne la gardent, puis les plus anciennes.
+        const contenders = unlinkedImports
+            .filter((operation) => !proposedIds.has(operation.id))
+            .map(toBanquePostaleOperationDto)
+            .map((operation) => ({
+                operation,
+                distance: Math.min(...unlinkedLines.map((line) => distanceTo(operation, line))),
+            }))
+            .sort((a, b) => (a.distance === b.distance ? 0 : a.distance - b.distance)
+                || a.operation.dateOperation.localeCompare(b.operation.dateOperation)
+                || a.operation.id - b.operation.id)
+            .map(({ operation }) => operation);
+
+        const unmatchedIds = new Set(
+            findUnmatched(contenders, unlinkedLines, (operation, line) => distanceTo(operation, line) <= MATCHING_WINDOW_DAYS)
+                .map((operation) => operation.id)
+        );
+        return operations.filter((operation) => unmatchedIds.has(operation.id));
+    }
+
+    /** Lignes vérifiées de l'intervalle qui ne sont rattachées à aucune opération de relevé. */
+    private async getUnlinkedCheckedLines(accountId: number, from: Date, to: Date): Promise<AccountLine[]> {
+        const checkedLines = await this.accountLineService.getCheckedLinesBetween(accountId, from, to);
+        if (checkedLines.length === 0) return [];
+
+        const linkedImports = await this.banquePostaleImportRepository.findBy({ accountLineId: In(checkedLines.map((line) => line.id)) });
+        const linkedLineIds = new Set(linkedImports.map((linkedImport) => linkedImport.accountLineId));
+        return checkedLines.filter((line) => !linkedLineIds.has(line.id));
     }
 
     /**

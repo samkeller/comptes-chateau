@@ -1,10 +1,12 @@
 import AccountLineRule from "@/interfaces/AccountLineRule";
+import { toAccountSuggestions } from "@/utils/accountLineRuleUtils";
 import AccountLineCategorizationService from "@/services/AccountLineCategorizationService";
 import { AutoComplete, AutoCompleteChangeEvent, AutoCompleteCompleteEvent } from "primereact/autocomplete";
 import { FloatLabel } from "primereact/floatlabel";
 import { useState } from "react";
 
 interface OperationLabelAutocompleteProps {
+    accountId: number;
     operationLabel: string;
     changeLabel: (event: string) => void;
     selectOperation: (operation: AccountLineRule) => void;
@@ -13,6 +15,7 @@ interface OperationLabelAutocompleteProps {
 const accountLineCategorizationService = new AccountLineCategorizationService();
 
 export default function OperationLabelAutocomplete({
+    accountId,
     operationLabel,
     changeLabel,
     selectOperation,
@@ -24,7 +27,7 @@ export default function OperationLabelAutocomplete({
         const query = event.query.trim().toLowerCase();
         const results = await accountLineCategorizationService.search(query);
 
-        setSuggestedOperations(results);
+        setSuggestedOperations(toAccountSuggestions(results, accountId));
     }
 
     /** Met à jour le label de l'opération et les informations de poste et nature associées à l'opération suggérée. */

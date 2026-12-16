@@ -123,6 +123,7 @@ function CreateMissingOperationDialog({ accountId, operation, onCreated, onHide 
             </div>
             <div className="flex flex-col gap-8 pt-8">
                 <OperationLabelAutocomplete
+                    accountId={accountId}
                     operationLabel={label}
                     changeLabel={setLabel}
                     selectOperation={(suggestion) => {
