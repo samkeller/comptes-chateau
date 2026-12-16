@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Column } from "primereact/column";
 import { DataTable } from "primereact/datatable";
+import { useResponsiveDataTable } from "@/components/atoms/primereact/datatable/useResponsiveDataTable";
 import AppDialog from "@/components/atoms/primereact/dialog/AppDialog";
 import StockDashboardService from "@/services/stocks/StockDashboardService";
 import { formatDistanceToNow, parseDateToDisplay } from "@/utils/DatesUtils";
@@ -10,14 +11,15 @@ import StockMovement from "@/interfaces/stocks/StockMovement";
 const dashboardService = new StockDashboardService();
 const HISTORY_LIMIT = 50;
 
-interface StockMovementsCardProps {
+interface StockMovementsDialogProps {
     /** Change à chaque modification du stock pour recharger l'historique. */
     refreshKey: number;
     onClose: () => void;
 }
 
 /** Historique des derniers mouvements (entrées, consommations, suppressions). */
-export default function StockMovementsDialog({ refreshKey, onClose }: StockMovementsCardProps) {
+export default function StockMovementsDialog({ refreshKey, onClose }: StockMovementsDialogProps) {
+    const responsiveTableProps = useResponsiveDataTable<StockMovement[]>();
     const [movements, setMovements] = useState<StockMovement[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -42,7 +44,7 @@ export default function StockMovementsDialog({ refreshKey, onClose }: StockMovem
                 loading={loading}
                 size="small"
                 paginator rows={10}
-                breakpoint="768px"
+                {...responsiveTableProps}
                 emptyMessage="Aucun mouvement de stock."
             >
                 <Column

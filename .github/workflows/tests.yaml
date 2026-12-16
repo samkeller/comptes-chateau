@@ -5,11 +5,41 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  pull-requests: read
+
 env:
   NODE_VERSION: 24
   NPM_VERSION: 11.11.0
 
 jobs:
+  changelog:
+    name: Changelog
+    runs-on: ubuntu-latest
+    # Échappatoire pour une PR sans effet visible : label « sans-changelog », puis relancer le job
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check that the changelog is updated
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git diff --quiet "$BASE_SHA...HEAD" -- react/src/assets/CHANGELOG.md; then
+            exit 0
+          fi
+          # Labels lus en direct : ceux de l'événement sont figés, même quand le job est relancé
+          if gh pr view "$PR_NUMBER" --json labels --jq '.labels[].name' | grep -qx "sans-changelog"; then
+            exit 0
+          fi
+          echo "::error::Compléter react/src/assets/CHANGELOG.md, ou poser le label « sans-changelog » puis relancer ce job."
+          exit 1
+
   build:
     name: Build
     runs-on: ubuntu-latest

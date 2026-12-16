@@ -6,6 +6,7 @@ import { Checkbox, CheckboxChangeEvent } from "primereact/checkbox";
 import { Column } from "primereact/column";
 import { ColorPicker, ColorPickerChangeEvent } from "primereact/colorpicker";
 import { DataTable } from "primereact/datatable";
+import { useResponsiveDataTable } from "@/components/atoms/primereact/datatable/useResponsiveDataTable";
 import { InputText } from "primereact/inputtext";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { BooleanIcon } from "../../../components/datatableBodys/BooleanIcon";
@@ -33,6 +34,7 @@ type NatureTableRow = AccountLineNature & {
 }
 
 export default function NatureSetupCard() {
+    const responsiveTableProps = useResponsiveDataTable<NatureTableRow[]>();
     const [natures, setNatures] = useState<AccountLineNature[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
 
@@ -207,6 +209,7 @@ export default function NatureSetupCard() {
                 size="small"
                 dataKey="id"
                 cellMemo
+                {...responsiveTableProps}
             >
                 <Column
                     header="Label"

@@ -2,6 +2,7 @@ import type { CreateStockMovementDto, SaveStockEntryDto, StockItemWithLotsDto } 
 import type { EntityManager } from "typeorm";
 import { AppDataSource } from "../../../db/dataSource";
 import { badRequest } from "../../../utils/AppError";
+import { runInTransaction } from "../../../utils/transaction";
 import UserXpService from "../../core/services/UserXpService";
 import type { StockUnit } from "../entities/StockUnit";
 import StockItemService from "./StockItemService";
@@ -36,7 +37,7 @@ export default class StockEntryService {
      * Un seul crédit d'XP par saisie, proportionnel au nombre d'exemplaires ajoutés.
      */
     async save(dto: SaveStockEntryDto, connectedUserId: number): Promise<SaveStockEntryResult> {
-        return this.em.transaction(async (manager) => {
+        return runInTransaction(this.em, async (manager) => {
             const itemService = new StockItemService(manager);
             const unitService = new StockUnitService(manager);
             const locationService = new StockLocationService(manager);

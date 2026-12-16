@@ -7,3 +7,7 @@ Laisse chaque fichier que tu touches plus propre que tu ne l'as trouvé : nommag
 ## Hors périmètre
 
 Ce qui dépasse un nettoyage local (refacto transverse, bug sans rapport, dette identifiée) va dans [TODO_agent.md](TODO_agent.md), pas dans la tâche en cours.
+
+## Changelog
+
+Chaque PR complète [CHANGELOG.md](react/src/assets/CHANGELOG.md), affiché dans l'application : une ligne par changement visible, en français, écrite pour l'utilisateur. La CI le vérifie ; le label `sans-changelog` dispense une PR sans effet visible.

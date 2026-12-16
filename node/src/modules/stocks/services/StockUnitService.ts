@@ -1,5 +1,6 @@
 import { AppDataSource } from "../../../db/dataSource";
 import { notFound } from "../../../utils/AppError";
+import { runInTransaction } from "../../../utils/transaction";
 import { In, type EntityManager, type Repository } from "typeorm";
 import type { CreateStockMovementDto, StockDashboardOverviewDto } from "@chocosous/shared";
 import { StockUnit } from "../entities/StockUnit";
@@ -39,10 +40,10 @@ export default class StockUnitService {
     private readonly userXpService: UserXpService;
     private readonly stockMovementService: StockMovementService;
 
-    constructor(em: EntityManager = AppDataSource.manager) {
-        this.stockUnitRepo = em.getRepository(StockUnit);
-        this.userXpService = new UserXpService(em);
-        this.stockMovementService = new StockMovementService(em);
+    constructor(private readonly manager: EntityManager = AppDataSource.manager) {
+        this.stockUnitRepo = manager.getRepository(StockUnit);
+        this.userXpService = new UserXpService(manager);
+        this.stockMovementService = new StockMovementService(manager);
     }
 
     /**
@@ -93,7 +94,7 @@ export default class StockUnitService {
      * Retire un exemplaire saisi par erreur : journalise un `DELETE` (pas une consommation) puis le supprime.
      */
     async delete(unitId: number): Promise<void> {
-        await AppDataSource.transaction(async (entityManager) => {
+        await runInTransaction(this.manager, async (entityManager) => {
             const transactionService = new StockUnitService(entityManager);
             const unit = await transactionService.findOneWithRelationsOrThrow(unitId);
 
@@ -109,7 +110,7 @@ export default class StockUnitService {
      * Le produit reste au catalogue même s'il n'a plus d'exemplaire.
      */
     async takeUnit(unitId: number, connectedUserId: number): Promise<void> {
-        await AppDataSource.transaction(async (entityManager) => {
+        await runInTransaction(this.manager, async (entityManager) => {
             const transactionService = new StockUnitService(entityManager);
             const unit = await transactionService.findOneWithRelationsOrThrow(unitId);
 

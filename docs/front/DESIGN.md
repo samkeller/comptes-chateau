@@ -31,7 +31,9 @@ Dans un `style` ou un `pt` PrimeReact : `var(--color-error)`, `var(--surface-car
 
 **À ne pas utiliser** : palettes Tailwind brutes (`slate-*`, `gray-*`, `red-*`…), variables de palette PrimeReact pour un état (`var(--red-400)`), couleurs en dur dans les CSS.
 
-**Exceptions décoratives** : médailles et « level up » XP, drapeaux de priorité Kanban, couleurs des postes et natures (saisies par l'utilisateur), graphiques Chart.js (le canvas ne lit pas les classes).
+**Exceptions décoratives** : médailles et « level up » XP, drapeaux de priorité Kanban, couleurs des postes et natures (saisies par l'utilisateur), couleurs des postes dans les graphiques.
+
+**Graphiques Chart.js** : le canvas ne lit pas les classes. Lire la variable du thème avec `getThemeColor("--surface-card")` ([colorUtils](../../react/src/utils/colorUtils.ts)).
 
 ## Boutons
 
@@ -56,3 +58,4 @@ Un bouton icône seule n'affiche son infobulle que sur un appareil à souris : s
 ## Tableaux
 
 Les `DataTable` doivent passer en cartes empilées sur mobile via [useResponsiveDataTable](../../react/src/components/atoms/primereact/datatable/useResponsiveDataTable.ts).
+Le hook masque l'en-tête sur mobile, donc le tri, les filtres en ligne et la case « tout sélectionner » : prévoir un équivalent avant de l'appliquer à un tableau qui en dépend (`AccountBook`, `AccountChecks`). `MonthlyPosteTable` reste une grille défilante : on y compare les mois entre eux.

@@ -142,3 +142,21 @@
 - Dupliquer une opération ouvre bien la copie et rapporte de l'xp
 - Montant d'une dépense récurrente qui recouvrait le libellé « Actif » sur mobile
 - Accents manquants dans plusieurs libellés
+
+
+## [1.2.10 - 15/12/2026]
+
+### Added
+- Import d'un relevé : les opérations jamais saisies dans l'application sont listées et peuvent être ajoutées directement, déjà vérifiées
+
+### Changes
+- Éditeur de texte : les boutons « code » et « bloc de code » n'ont plus la même icône
+- Les notifications ne sont plus rechargées à chaque changement de page
+- Sur mobile, les tableaux de configuration, budget, dépenses récurrentes, automatisations, historique des stocks et gains d'xp s'affichent en cartes
+- Le compteur de la cloche n'affiche que les notifications pas encore vues ; ouvrir le panneau les marque comme vues, sans les ignorer
+
+### Fixes
+- Supprimer une tâche, un commentaire ou une ligne de budget demande maintenant une confirmation
+- L'xp d'une opération n'est plus gagnée si son enregistrement échoue
+- Le poste et la nature se préremplissent aussi pour les opérations dont le libellé contient un accent
+- Un libellé repris d'un autre compte ne reprend plus le poste de cet autre compte

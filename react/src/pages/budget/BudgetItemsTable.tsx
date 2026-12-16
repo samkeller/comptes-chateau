@@ -1,5 +1,7 @@
 import { AddButton, CancelButton, ConfirmButton, DeleteButton, EditButton } from "@/components/atoms/actions/ActionButtons";
+import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
 import AccountLinePosteDropdown from "@/components/atoms/accountLine/AccountLinePosteDropdown";
+import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
 import { InputSwitch } from "primereact/inputswitch";
@@ -48,7 +50,6 @@ export default function BudgetItemsTable() {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         void loadBudgetLines();
     }, [loadBudgetLines]);
-
 
     const refreshBudgetLines = (): Promise<void> => {
         return new BudgetService().getAccountBudgetItems(accountId).then(setLines);
@@ -118,8 +119,18 @@ export default function BudgetItemsTable() {
         }
     };
 
+    const confirmDeleteLine = (line: BudgetItemDto): void => {
+        confirmDialog({
+            ...DELETE_CONFIRMATION,
+            header: "Supprimer la ligne de budget",
+            message: `Supprimer la ligne de budget « ${line.label} » ?`,
+            accept: () => void deleteLine(line),
+        });
+    };
+
     return (
         <>
+            <ConfirmDialog />
             <div className="flex justify-end mb-3">
                 <AddButton
                     showLabel
@@ -247,7 +258,7 @@ export default function BudgetItemsTable() {
                                         ) : (
                                             <div className="flex justify-end gap-2">
                                                 <EditButton onClick={() => startEdit(line)} disabled={saving || editingId !== null} />
-                                                <DeleteButton onClick={() => void deleteLine(line)} disabled={saving || editingId !== null} />
+                                                <DeleteButton onClick={() => confirmDeleteLine(line)} disabled={saving || editingId !== null} />
                                             </div>
                                         )}
                                     </td>

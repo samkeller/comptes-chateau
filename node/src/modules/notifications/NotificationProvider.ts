@@ -3,7 +3,7 @@ import type { EntityManager } from "typeorm";
 import { formatApiDate } from "../../utils/DateUtils";
 
 /** Notification produite par un provider ou un événement, avant prise en compte des notifications ignorées. */
-export type NotificationDraft = Omit<NotificationDto, "dismissed">;
+export type NotificationDraft = Omit<NotificationDto, "dismissed" | "seen">;
 
 export interface NotificationContext {
     now: Date;

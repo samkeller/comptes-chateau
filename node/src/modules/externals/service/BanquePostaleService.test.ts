@@ -2,7 +2,8 @@ import { parseISO } from "date-fns";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Repository } from "typeorm";
 import type { BanquePostaleImportPayload } from "@chocosous/shared";
-import { TEST_ACCOUNT_ID, fixtures, testDataSource } from "../../../tests/testDbSetup";
+import { TEST_ACCOUNT_ID, TEST_USER_ID, fixtures, testDataSource } from "../../../tests/testDbSetup";
+import AccountLineService from "../../accounts/services/AccountLineService";
 import BanquePostaleService from "./BanquePostaleService";
 import { BanquePostaleOperationImport } from "../entities/BanquePostaleImport";
 
@@ -480,6 +481,108 @@ describe("BanquePostaleService.import", () => {
             type: "COURANT",
             balance: 1523.45,
             exportDate: "2026-09-08",
+        });
+    });
+
+    describe("missing operations", () => {
+        const cardPayment = { dateOperation: "2026-09-08", label: "CARREFOUR", amount: -25.5, rowNumber: 1 };
+
+        it("should return the operations without any equivalent account line", async () => {
+            await createUncheckedAccountLine();
+
+            const result = await banquePostaleService.import(createPayload({
+                operations: [cardPayment, { ...cardPayment, label: "MAGASIN U", amount: -12.3, rowNumber: 2 }],
+            }));
+
+            expect(result.matched).toHaveLength(1);
+            expect(result.missing.map((operation) => operation.label)).toEqual(["MAGASIN U"]);
+        });
+
+        it("should not report ambiguous candidates as missing", async () => {
+            await createUncheckedAccountLine();
+
+            const result = await banquePostaleService.import(createPayload({
+                operations: [cardPayment, { ...cardPayment, label: "CARREFOUR BIS", rowNumber: 2 }],
+            }));
+
+            expect(result.ambiguous).toHaveLength(1);
+            expect(result.missing).toEqual([]);
+        });
+
+        it("should ignore one operation per line already checked by hand, by operation or value date", async () => {
+            await fixtures.accountLines.create({
+                accountId: TEST_ACCOUNT_ID, debit: 25.5, isChecked: true,
+                dateOperation: parseISO("2026-09-01"), dateValeur: parseISO("2026-09-08"),
+            });
+
+            const result = await banquePostaleService.import(createPayload({
+                operations: [cardPayment, { ...cardPayment, label: "CARREFOUR BIS", rowNumber: 2 }],
+            }));
+
+            expect(result.missing.map((operation) => operation.label)).toEqual(["CARREFOUR BIS"]);
+        });
+
+        it("should reassign checked lines rather than report an operation already entered", async () => {
+            for (const date of ["2026-09-09", "2026-09-06"]) {
+                await fixtures.accountLines.create({
+                    accountId: TEST_ACCOUNT_ID, debit: 25.5, isChecked: true,
+                    dateOperation: parseISO(date), dateValeur: parseISO(date),
+                });
+            }
+
+            const result = await banquePostaleService.import(createPayload({
+                operations: [cardPayment, { ...cardPayment, dateOperation: "2026-09-10", rowNumber: 2 }],
+            }));
+
+            expect(result.missing).toEqual([]);
+        });
+
+        it("should not let one checked line hide operations from separate imports", async () => {
+            await fixtures.accountLines.create({
+                accountId: TEST_ACCOUNT_ID, debit: 25.5, isChecked: true,
+                dateOperation: parseISO("2026-09-09"), dateValeur: parseISO("2026-09-09"),
+            });
+            const first = createPayload({ operations: [cardPayment] });
+            const second = createPayload({ operations: [{ ...cardPayment, dateOperation: "2026-09-10" }] });
+
+            expect((await banquePostaleService.import(first)).missing).toEqual([]);
+            expect((await banquePostaleService.import(second)).missing.map(({ dateOperation }) => dateOperation)).toEqual(["2026-09-10"]);
+            // Le résultat ne dépend pas de l'ordre ni du nombre d'imports.
+            expect((await banquePostaleService.import(first)).missing).toEqual([]);
+        });
+
+        it("should report the candidate left aside once the ambiguous choice is validated", async () => {
+            const line = await createUncheckedAccountLine();
+            const payload = createPayload({
+                operations: [cardPayment, { ...cardPayment, label: "CARREFOUR BIS", rowNumber: 2 }],
+            });
+            const { ambiguous } = await banquePostaleService.import(payload);
+
+            await new AccountLineService(testDataSource.manager).checkBatch([{
+                id: line.id, isChecked: true, dateValeur: "2026-09-08",
+                banquePostaleExternalId: ambiguous[0].candidates[0].compositeExternalId,
+            }], TEST_ACCOUNT_ID, TEST_USER_ID);
+
+            expect((await banquePostaleService.import(payload)).missing.map(({ id }) => id)).toEqual([ambiguous[0].candidates[1].id]);
+        });
+
+        it("should link the created line to its operation, even among identical ones, and refuse to create it twice", async () => {
+            const payload = createPayload({ operations: [cardPayment, { ...cardPayment, rowNumber: 2 }] });
+            const { missing } = await banquePostaleService.import(payload);
+            expect(missing).toHaveLength(2);
+            const operation = {
+                label: "Courses", dateOperation: "2026-09-08", dateValeur: "2026-09-08", isChecked: true, debit: 25.5, credit: 0,
+                banquePostaleExternalId: missing[1].compositeExternalId,
+            };
+            const accountLineService = new AccountLineService(testDataSource.manager);
+
+            const line = await accountLineService.save(operation, TEST_ACCOUNT_ID, TEST_USER_ID);
+
+            const linked = await banquePostaleImportRepo.findOneByOrFail({ id: missing[1].id });
+            expect(linked.accountLineId).toBe(line.id);
+            expect((await banquePostaleService.import(payload)).missing.map(({ id }) => id)).toEqual([missing[0].id]);
+            await expect(accountLineService.save(operation, TEST_ACCOUNT_ID, TEST_USER_ID))
+                .rejects.toMatchObject({ code: "BANQUE_POSTALE_OPERATION_NOT_FOUND" });
         });
     });
 });

@@ -11,6 +11,8 @@ const severityStyles: Record<NotificationSeverity, { icon: string; accent: strin
 
 interface NotificationItemProps {
     notification: NotificationDto;
+    /** Pas encore vue avant cette ouverture du panneau. */
+    isNew?: boolean;
     onOpen?: () => void;
     /** Ignore la notification ; une promesse rejetée annule l'animation de sortie. */
     onDismiss?: () => Promise<void>;
@@ -20,7 +22,7 @@ interface NotificationItemProps {
  * Ligne de notification : toute la ligne est cliquable quand la notification a une cible.
  * Une notification ignorée est atténuée et n'a plus de bouton « Ignorer ».
  */
-export default function NotificationItem({ notification, onOpen, onDismiss }: NotificationItemProps) {
+export default function NotificationItem({ notification, isNew = false, onOpen, onDismiss }: NotificationItemProps) {
     const style = severityStyles[notification.severity];
     const isClickable = Boolean(onOpen);
     const [isDismissing, setIsDismissing] = useState(false);
@@ -82,8 +84,13 @@ export default function NotificationItem({ notification, onOpen, onDismiss }: No
 
 
                 <div className="min-w-0 flex-1">
-                    <div className="flex min-w-0 items-baseline justify-between gap-3">
-                        <h4 className="min-w-0 truncate text-surface-900">
+                    <div className="flex min-w-0 items-center gap-2">
+                        {isNew && (
+                            <span className="h-2 w-2 shrink-0 rounded-full bg-primary">
+                                <span className="sr-only">Nouvelle :</span>
+                            </span>
+                        )}
+                        <h4 className={`min-w-0 truncate text-surface-900 ${isNew ? "font-bold" : "font-normal"}`}>
                             {notification.title}
                         </h4>
                     </div>

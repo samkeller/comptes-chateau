@@ -1,54 +1,48 @@
 import AccountLineRule from "@/interfaces/AccountLineRule";
+import { toAccountSuggestions } from "@/utils/accountLineRuleUtils";
 import AccountLineCategorizationService from "@/services/AccountLineCategorizationService";
 import { AutoComplete, AutoCompleteChangeEvent, AutoCompleteCompleteEvent } from "primereact/autocomplete";
 import { FloatLabel } from "primereact/floatlabel";
 import { useState } from "react";
 
 interface OperationLabelAutocompleteProps {
+    accountId: number;
     operationLabel: string;
     changeLabel: (event: string) => void;
     selectOperation: (operation: AccountLineRule) => void;
 }
 
 const accountLineCategorizationService = new AccountLineCategorizationService();
-   
 
 export default function OperationLabelAutocomplete({
+    accountId,
     operationLabel,
     changeLabel,
     selectOperation,
 }: OperationLabelAutocompleteProps) {
     const [suggestedOperations, setSuggestedOperations] = useState<AccountLineRule[]>([]);
-    
-    /**
-     *  Cherches les suggestions d'opérations correspondant au pattern fourni (LIKE).
-     * @param event 
-     */
+
+    /** Cherche les suggestions d'opérations correspondant au pattern fourni (LIKE). */
     async function searchOperationsSuggestions(event: AutoCompleteCompleteEvent): Promise<void> {
         const query = event.query.trim().toLowerCase();
         const results = await accountLineCategorizationService.search(query);
 
-        setSuggestedOperations(results);
+        setSuggestedOperations(toAccountSuggestions(results, accountId));
     }
 
-    /**
-     * Met à jour le label de l'opération et les informations de poste et nature associées à l'opération suggérée.
-     * @param event 
-     */
+    /** Met à jour le label de l'opération et les informations de poste et nature associées à l'opération suggérée. */
     function changeOperationLabelAutocomplete(event: AutoCompleteChangeEvent<string>): void {
         changeLabel(event.value ?? "");
 
-        const matchingPattern = event.value?.toLowerCase();
-        console.log("Operation label changed to:", event.value, suggestedOperations.map(op => op.pattern));
-        console.log("Suggested operations:", suggestedOperations);
-        // Récupères les informations de poste et nature associées à l'opération suggérée
-        const suggestedOperation = suggestedOperations.find((op) => op.pattern.toLowerCase() === matchingPattern);
-        console.log("Suggested operation:", suggestedOperation);
+        // Comparer au libellé affiché : le `pattern` est normalisé sans accents (« Épicerie » → « epicerie »).
+        const typedLabel = event.value?.toLowerCase();
+        const suggestedOperation = suggestedOperations.find((op) => op.label.toLowerCase() === typedLabel);
 
         if (suggestedOperation) {
             selectOperation(suggestedOperation);
         }
     }
+
     return (
         <FloatLabel className="flex-1">
             <AutoComplete

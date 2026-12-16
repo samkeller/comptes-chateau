@@ -7,10 +7,9 @@ import { xpEventBus } from "../events/XpEventBus";
 import { USER_XP_ACTIONS, UserXpActionDto, UserXpLogDto, type UserXpActionsPointsKeys, type XpUpdatedEvent } from "@chocosous/shared";
 import { UserNotFoundError } from "./errors/UserNotFoundError";
 import { UserXpLog } from "../entities/UserXpLog";
-import { runInTransaction } from "../../../utils/transaction";
+import { afterCommit, runInTransaction } from "../../../utils/transaction";
 import { toUserXpLogDto } from "../mappers/UserXpLogMapper";
 
-type XpEventPublisher = (event: XpUpdatedEvent) => void;
 
 export default class UserXpService {
     private userRepo: Repository<User>;
@@ -18,7 +17,6 @@ export default class UserXpService {
 
     constructor(
         private readonly manager = AppDataSource.manager,
-        private readonly publishXpEvent: XpEventPublisher = (event) => xpEventBus.emit(event),
     ) {
         this.userRepo = manager.getRepository(User);
         this.userXpLogRepo = manager.getRepository(UserXpLog);
@@ -68,7 +66,8 @@ export default class UserXpService {
             newTotalXp: updatedUser.totalXp,
         };
 
-        this.publishXpEvent(gainedEvent);
+        // Un gain annulé avec la transaction englobante ne doit pas être affiché.
+        afterCommit(this.manager, () => xpEventBus.emit(gainedEvent));
 
         return updatedUser;
     }
