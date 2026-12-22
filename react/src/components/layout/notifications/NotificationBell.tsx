@@ -4,8 +4,9 @@ import { OverlayPanel } from "primereact/overlaypanel";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { useNavigate } from "react-router-dom";
 import type { NotificationDto, NotificationTarget } from "@chocosous/shared";
-import NotificationService from "@/services/NotificationService";
 import LocalStorageUtils from "@/utils/LocalStorageUtils";
+import { useConnectedUser } from "@/context/useConnectedUser";
+import { areNotificationsFresh, dismissNotification, loadNotifications, markNotificationsSeen, useNotifications } from "./notificationStore";
 import NotificationItem from "./NotificationItem";
 import { notificationTargetPath } from "./notificationTargetPath";
 import { TabPanel, TabPanelHeaderTemplateOptions, TabView } from "primereact/tabview";
@@ -19,34 +20,66 @@ function wait(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function isUnseen(notification: NotificationDto): boolean {
+    return !notification.seen && !notification.dismissed;
+}
+
 interface NotificationBellProps {
     buttonClassName?: string;
 }
 
-/** Cloche de l'en-tête : badge du nombre de notifications actives, panneau avec actives puis ignorées. */
+/** Cloche de l'en-tête : badge du nombre de notifications pas encore vues, panneau avec actives puis ignorées. */
 export default function NotificationBell({ buttonClassName }: NotificationBellProps) {
     const navigate = useNavigate();
     const panelRef = useRef<OverlayPanel>(null);
-    const [notifications, setNotifications] = useState<NotificationDto[]>([]);
-    const [loading, setLoading] = useState<boolean>(true);
+    const { connectedUser } = useConnectedUser();
+    const userId = connectedUser?.id ?? 0;
+    const notifications = useNotifications(userId);
+    const [loading, setLoading] = useState<boolean>(() => !areNotificationsFresh(userId));
 
-    const load = useCallback(() => new NotificationService().getAll()
-        .then(setNotifications)
-        .finally(() => setLoading(false)), []);
+    /** Découvertes pendant cette ouverture du panneau : mises en évidence jusqu'à sa fermeture. */
+    const [newKeys, setNewKeys] = useState<ReadonlySet<string>>(new Set());
+    /** Ouverture en cours, `null` si le panneau est fermé ou démonté. */
+    const openingRef = useRef<symbol | null>(null);
+
+    const load = useCallback(
+        (): Promise<NotificationDto[]> => loadNotifications(userId).finally(() => setLoading(false)),
+        [userId]
+    );
+
+    /** Le panneau affiche toutes les notifications actives : elles sont vues dès qu'elles y apparaissent. */
+    const openPanel = async (): Promise<void> => {
+        const opening = Symbol("ouverture du panneau");
+        openingRef.current = opening;
+
+        const unseenKeys = (await load()).filter(isUnseen).map((notification) => notification.key);
+        // Refermé pendant le chargement : rien n'a été vu.
+        if (openingRef.current !== opening || unseenKeys.length === 0) return;
+
+        setNewKeys(new Set(unseenKeys));
+        await markNotificationsSeen(userId, unseenKeys);
+    };
+
+    const onPanelHide = (): void => {
+        openingRef.current = null;
+        setNewKeys(new Set());
+    };
 
     useEffect(() => {
-        void load();
-    }, [load]);
+        if (!areNotificationsFresh(userId)) void load();
+    }, [load, userId]);
+
+    useEffect(() => () => {
+        openingRef.current = null;
+    }, []);
 
     const active = notifications.filter((notification) => !notification.dismissed);
     const dismissed = notifications.filter((notification) => notification.dismissed);
+    const unseenCount = notifications.filter(isUnseen).length;
 
     /** Rejette si l'appel échoue : la notification reste alors active. */
     const dismiss = (key: string): Promise<void> => {
-        return Promise.all([new NotificationService().dismiss(key), wait(DISMISS_ANIMATION_MS)])
-            .then(() => setNotifications((current) => current.map((notification) => (
-                notification.key === key ? { ...notification, dismissed: true } : notification
-            ))))
+        return dismissNotification(userId, key, wait(DISMISS_ANIMATION_MS));
     };
 
     const open = (target: NotificationTarget) => {
@@ -61,6 +94,7 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
         <NotificationItem
             key={notification.key}
             notification={notification}
+            isNew={newKeys.has(notification.key)}
             onOpen={notification.target ? () => open(notification.target!) : undefined}
             onDismiss={() => dismiss(notification.key)}
         />
@@ -92,20 +126,20 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
                     className={buttonClassName}
                     text
                     rounded
-                    aria-label={`Notifications (${active.length})`}
+                    aria-label={unseenCount > 0 ? `Notifications (${unseenCount} non vue${unseenCount > 1 ? "s" : ""})` : "Notifications"}
                     tooltip="Notifications"
                     tooltipOptions={{ position: "bottom" }}
-                    onClick={(event) => {
-                        panelRef.current?.toggle(event);
-                        void load();
-                    }}
+                    onClick={(event) => panelRef.current?.toggle(event)}
                 />
-                {active.length > 0 && (
-                    <Badge value={active.length} className="absolute top-0 right-0 text-xs min-w-4 w-4 h-4"  severity="danger" />
+                {unseenCount > 0 && (
+                    <Badge value={unseenCount} className="absolute top-0 right-0 text-xs min-w-4 w-4 h-4" severity="danger" />
                 )}
             </div>
             <OverlayPanel
                 ref={panelRef}
+                // Erreur affichée par l'intercepteur ; le badge reste alors inchangé.
+                onShow={() => void openPanel().catch(() => undefined)}
+                onHide={onPanelHide}
                 className="w-[24rem] max-w-[calc(100vw-1rem)]"
             >
                 {loading && notifications.length === 0 ? (
@@ -120,16 +154,16 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
                         }}
                     >
                         <TabPanel
-                            header="All"
+                            header="Actives"
                             headerTemplate={(options) =>
-                                panelHeaderTemplate(options, "All", active.length)
+                                panelHeaderTemplate(options, "Actives", active.length)
                             }
                         >
                             <ScrollPanel style={{ width: "100%", height: "400px" }}>
                                 {active.length === 0 ? (
                                     <div className="flex flex-col items-center gap-2 py-6">
                                         <i className="pi pi-check-circle text-3xl text-success" />
-                                        <span className="text-surface-500">All done !</span>
+                                        <span className="text-surface-500">Rien à signaler !</span>
                                     </div>
                                 ) : (
                                     <ul className="m-0 flex list-none flex-col gap-1 p-0">
@@ -140,9 +174,9 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
                         </TabPanel>
 
                         <TabPanel
-                            header="Dismissed"
+                            header="Ignorées"
                             headerTemplate={(options) =>
-                                panelHeaderTemplate(options, "Dismissed")
+                                panelHeaderTemplate(options, "Ignorées")
                             }
                         >
                             <ScrollPanel style={{ width: "100%", height: "400px" }}>

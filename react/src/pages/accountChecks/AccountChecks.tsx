@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { BanquePostaleCsvData } from "@chocosous/shared";
 import { PageTemplate } from "../PageTemplate";
 import { Card } from "primereact/card";
 import { DataTable, DataTableSelectionMultipleChangeEvent } from "primereact/datatable";
 import { Column } from "primereact/column";
 import AccountLine from "../../interfaces/AccountLine";
 import AccountLineService from "../../services/AccountLineService";
+import BanquePostaleService from "@/services/BanquePostaleService";
+import { Button } from "primereact/button";
 import { Calendar } from "primereact/calendar";
 import { ConfirmButton } from "@/components/atoms/actions/ActionButtons";
 import { toMonetaryAmount } from "../../utils/NumberUtils";
 import { useGlobalToast } from "../../context/useGlobalToast";
 import BanquePostaleCsvImport from "./BanquePostaleCsvImport";
+import MissingOperationsDialog from "./MissingOperationsDialog";
 import { useAccountId } from "../../hooks/useAccountId";
 import BanquePostaleImportResult, {
     BanquePostaleImportMatchingCandidate,
@@ -52,6 +56,12 @@ export default function AccountChecks() {
             })
     }, [importResultMap]);
 
+    /** Opérations du dernier relevé importé, absentes de l'application. */
+    const [missingOperations, setMissingOperations] = useState<BanquePostaleImportMatchingCandidate[]>([]);
+    /** Dernier relevé importé pour le compte affiché. */
+    const statementRef = useRef<BanquePostaleCsvData | null>(null);
+    const [showMissingOperations, setShowMissingOperations] = useState<boolean>(false);
+
     const [loading, setLoading] = useState<boolean>(false);
     const [submitting, setSubmitting] = useState<boolean>(false);
     const showGlobalToast = useGlobalToast();
@@ -86,10 +96,32 @@ export default function AccountChecks() {
         // Chargement initial des lignes non pointées (état piloté par l'API).
         // eslint-disable-next-line react-hooks/set-state-in-effect
         loadUncheckedLines();
+        // Le relevé importé ne concerne que le compte affiché.
+        setMissingOperations([]);
+        statementRef.current = null;
     }, [loadUncheckedLines]);
 
+    /**
+     * Une fois les choix validés, les opérations du relevé non retenues deviennent absentes de l'application.
+     * Réimporter le même relevé ne crée rien : le serveur recalcule seulement les rapprochements.
+     */
+    const refreshMissingOperations = async (): Promise<void> => {
+        const statement = statementRef.current;
+        if (!statement) return;
 
-    const handleCsvImport = (prefillResult: BanquePostaleImportResult) => {
+        const { missing } = await new BanquePostaleService().import(accountId, statement);
+        // Un autre compte ou un autre relevé a pu être affiché entre-temps.
+        if (statementRef.current === statement) setMissingOperations(missing);
+    };
+
+    const removeMissingOperation = (created: BanquePostaleImportMatchingCandidate): void => {
+        const remaining = missingOperations.filter((operation) => operation.id !== created.id);
+        setMissingOperations(remaining);
+        if (remaining.length === 0) setShowMissingOperations(false);
+    };
+
+    const handleCsvImport = (prefillResult: BanquePostaleImportResult, statement: BanquePostaleCsvData) => {
+        statementRef.current = statement;
         const nextImportResultMap: Record<number, AccountChecksImportMapResult> = {};
 
         for (const matchedResult of prefillResult.matched) {
@@ -106,6 +138,7 @@ export default function AccountChecks() {
         }
 
         setImportResultMap(nextImportResultMap);
+        setMissingOperations(prefillResult.missing);
 
         setAccountLines((previousLines) => previousLines.map((line) => {
             const matchedResult = nextImportResultMap[line.id];
@@ -123,7 +156,7 @@ export default function AccountChecks() {
         showGlobalToast({
             severity: "success",
             summary: "Relevé importé",
-            detail: `${prefillResult.linesCreated} ligne(s) de relevé enregistrée(s), ${prefillResult.matched.length} date(s) proposée(s).`
+            detail: `${prefillResult.linesCreated} ligne(s) de relevé enregistrée(s), ${prefillResult.matched.length} date(s) proposée(s), ${prefillResult.missing.length} opération(s) absente(s) de l'application.`
         });
     };
 
@@ -191,7 +224,7 @@ export default function AccountChecks() {
                 line.id === lineId
                     ? new AccountLine({
                         ...line,
-                        isChecked: true, // On a choisi une date -> On check   
+                        isChecked: true, // On a choisi une date -> On check
                         dateValeur: date
                     })
                     : line
@@ -222,7 +255,7 @@ export default function AccountChecks() {
                     detail: `${selectedLines.length} opération(s) validée(s).`
                 });
 
-                return await loadUncheckedLines();
+                await Promise.all([loadUncheckedLines(), refreshMissingOperations()]);
             })
             .finally(() => {
                 setSubmitting(false);
@@ -241,6 +274,15 @@ export default function AccountChecks() {
                                 disabled={loading || submitting}
                                 afterImportResults={handleCsvImport}
                             />
+                            {missingOperations.length > 0 && (
+                                <Button
+                                    label={`Absentes de l'application (${missingOperations.length})`}
+                                    icon="pi pi-exclamation-circle"
+                                    outlined
+                                    severity="warning"
+                                    onClick={() => setShowMissingOperations(true)}
+                                />
+                            )}
                             <ConfirmButton
                                 showLabel
                                 label={`Valider (${selectedLines.length})`}
@@ -355,6 +397,14 @@ export default function AccountChecks() {
                     </FillRemainingHeight>
                 </div>
             </Card>
-        </PageTemplate >
+            {showMissingOperations && (
+                <MissingOperationsDialog
+                    accountId={accountId}
+                    operations={missingOperations}
+                    onCreated={removeMissingOperation}
+                    onHide={() => setShowMissingOperations(false)}
+                />
+            )}
+        </PageTemplate>
     );
 }

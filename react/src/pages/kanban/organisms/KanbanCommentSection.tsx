@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "primereact/button";
+import { confirmDialog } from "primereact/confirmdialog";
 import { DeleteButton } from "@/components/atoms/actions/ActionButtons";
+import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
 import { MarkdownRenderer } from "@/components/atoms/MarkdownRenderer";
 import KanbanService from "../../../services/kanban/KanbanService";
 import MarkdownEditor from "../../../components/form/markdown/MarkdownEditor";
@@ -69,6 +71,16 @@ export default function KanbanCommentSection({ taskId, onCommentCountChange }: K
             })
     }
 
+    /** Affichée par le `ConfirmDialog` de KanbanTaskDialog. */
+    function confirmDelete(commentId: number): void {
+        confirmDialog({
+            ...DELETE_CONFIRMATION,
+            header: "Supprimer le commentaire",
+            message: "Voulez-vous vraiment supprimer ce commentaire ?",
+            accept: () => handleDelete(commentId),
+        });
+    }
+
     return (
         <FillRemainingHeight>
             <ScrollPanel className="w-full h-full">
@@ -111,7 +123,7 @@ export default function KanbanCommentSection({ taskId, onCommentCountChange }: K
                                                     <div className="ml-auto">
                                                         <DeleteButton
                                                             label="Supprimer le commentaire"
-                                                            onClick={() => handleDelete(comment.id)}
+                                                            onClick={() => confirmDelete(comment.id)}
                                                         />
                                                     </div>
                                                 )}

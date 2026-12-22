@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { FileUpload, FileUploadHandlerEvent } from "primereact/fileupload";
 import { Button } from "primereact/button";
+import type { BanquePostaleCsvData } from "@chocosous/shared";
 import { parseBanquePostaleCsv } from "../../utils/banquePostaleCsvParser";
 import BanquePostaleService from "@/services/BanquePostaleService";
 import BanquePostaleImportResult from "@/interfaces/Externals/BanquePostaleImportResult";
@@ -9,7 +10,7 @@ import { useGlobalToast } from "@/context/useGlobalToast";
 interface BanquePostaleCsvImportProps {
     accountId: number;
     disabled?: boolean;
-    afterImportResults?: (results: BanquePostaleImportResult) => void;
+    afterImportResults?: (results: BanquePostaleImportResult, statement: BanquePostaleCsvData) => void;
 }
 
 const banquePostaleService = new BanquePostaleService();
@@ -41,7 +42,7 @@ export default function BanquePostaleCsvImport({ accountId, afterImportResults, 
             }
             const results = await banquePostaleService.import(accountId, parsedCsv);
 
-            afterImportResults?.(results);
+            afterImportResults?.(results, parsedCsv);
         } finally {
             fileUploadRef.current?.clear();
             setLoading(false);

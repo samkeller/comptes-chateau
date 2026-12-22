@@ -2,6 +2,7 @@ import { Card } from "primereact/card";
 import { Tag } from "primereact/tag";
 import { Chip } from "primereact/chip";
 import { DataTable } from "primereact/datatable";
+import { useResponsiveDataTable } from "@/components/atoms/primereact/datatable/useResponsiveDataTable";
 import { Column } from "primereact/column";
 import type { UserXpLog } from "@/interfaces/core/UserXpLog";
 import { formatDistanceToNow } from "@/utils/DatesUtils";
@@ -14,6 +15,7 @@ interface XpLogsListProps {
 }
 
 export default function XpLogsList({ logs }: XpLogsListProps) {
+    const responsiveTableProps = useResponsiveDataTable<UserXpLog[]>();
     const sortedLogs = [...logs].sort((a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
@@ -31,6 +33,7 @@ export default function XpLogsList({ logs }: XpLogsListProps) {
                         size="small"
                         scrollable
                         scrollHeight="flex"
+                        {...responsiveTableProps}
                         emptyMessage="Aucun gain d'XP enregistré"
                     >
                         <Column

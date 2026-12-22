@@ -1,5 +1,10 @@
 import { Router, type Request, type Response } from "express";
-import { DismissNotificationSchema, type DismissNotificationRequest } from "@chocosous/shared";
+import {
+    DismissNotificationSchema,
+    MarkNotificationsSeenSchema,
+    type DismissNotificationRequest,
+    type MarkNotificationsSeenRequest,
+} from "@chocosous/shared";
 import requireUserId from "../../accounts/utils/requireUserId";
 import { validateBody } from "../../core/middlewares/validate";
 import NotificationService from "../services/NotificationService";
@@ -15,6 +20,13 @@ NotificationRoutes.post("/dismiss", validateBody(DismissNotificationSchema), asy
     const userId = requireUserId(req);
     const { key } = req.body as DismissNotificationRequest;
     await new NotificationService().dismiss(userId, key);
+    res.sendStatus(204);
+});
+
+NotificationRoutes.post("/seen", validateBody(MarkNotificationsSeenSchema), async (req: Request, res: Response) => {
+    const userId = requireUserId(req);
+    const { keys } = req.body as MarkNotificationsSeenRequest;
+    await new NotificationService().markSeen(userId, keys);
     res.sendStatus(204);
 });
 

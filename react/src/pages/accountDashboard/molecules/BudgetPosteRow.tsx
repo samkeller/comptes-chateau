@@ -3,7 +3,6 @@ import type { BudgetByPoste } from "@chocosous/shared";
 import { toMonetaryAmount } from "@/utils/NumberUtils";
 import { ProgressBar } from "primereact/progressbar";
 
-
 interface BudgetPosteRowProps {
     row: BudgetByPoste;
 }
@@ -20,9 +19,9 @@ export default function BudgetPosteRow({ row }: BudgetPosteRowProps) {
         (actualAmount / budgetAmount) * 100 :
         (actualAmount > 0 ? 100 : 0);
 
-    const isOverBudget = actualAmount > budgetAmount && budgetAmount > 0;
-
     const hasBudget = budgetAmount > 0;
+    const isOverBudget = hasBudget
+        && Math.round(actualAmount * 100) * 100 > Math.round(budgetAmount * 100) * 105;
 
     const overBudgetClass = isOverBudget ? "text-error" : "";
     return (

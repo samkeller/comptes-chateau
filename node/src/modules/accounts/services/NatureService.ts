@@ -4,6 +4,7 @@ import { AccountLineNature } from "../entities/AccountLineNature";
 import { AccountLineNatureDto, SaveNaturePayload } from "@chocosous/shared";
 import { conflict, notFound } from "../../../utils/AppError";
 import { isUniqueViolation } from "../../../utils/dbErrors";
+import { runInTransaction } from "../../../utils/transaction";
 import AccountLineService from "./AccountLineService";
 
 export default class NatureService {
@@ -80,7 +81,7 @@ export default class NatureService {
     }
 
     async delete(id: number): Promise<void> {
-        await this.manager.transaction(async (manager) => {
+        await runInTransaction(this.manager, async (manager) => {
             const natureRepo = manager.getRepository(AccountLineNature);
             const accountLineService = new AccountLineService(manager);
 

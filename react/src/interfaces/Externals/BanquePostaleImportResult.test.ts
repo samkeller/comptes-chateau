@@ -28,12 +28,14 @@ describe("BanquePostaleImportResult", () => {
                 type: "ambiguous",
                 accountLineId: 41,
                 candidates: [{ ...candidate, id: 13 }]
-            }]
+            }],
+            missing: [{ ...candidate, id: 14 }]
         });
 
         expect(result.matched[0].candidate.dateOperation?.getFullYear()).toBe(2026);
         expect(result.matched[0].candidate.dateOperation?.getMonth()).toBe(8);
         expect(result.matched[0].candidate.dateOperation?.getDate()).toBe(8);
         expect(result.ambiguous[0].candidates[0].dateOperation?.getDate()).toBe(8);
+        expect(result.missing[0].dateOperation.getDate()).toBe(8);
     });
 });

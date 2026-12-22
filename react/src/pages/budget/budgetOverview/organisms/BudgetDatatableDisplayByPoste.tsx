@@ -1,5 +1,6 @@
 import { ColoredLabel } from "@/components/datatableBodys/ColoredLabel"
 import { DataTable } from "primereact/datatable";
+import { useResponsiveDataTable } from "@/components/atoms/primereact/datatable/useResponsiveDataTable";
 import { Column } from "primereact/column";
 import type { UnifiedBudgetLine } from "@chocosous/shared";
 import { getBudgetLineWeight, type GroupedBudgetData } from "../BudgetOverviewCalculations"
@@ -11,6 +12,7 @@ interface BudgetDatatableDisplayByPosteProps {
 }
 
 export default function BudgetDatatableDisplayByPoste({ data }: BudgetDatatableDisplayByPosteProps) {
+    const responsiveTableProps = useResponsiveDataTable<UnifiedBudgetLine[]>();
 
     return (
         <section
@@ -52,12 +54,12 @@ export default function BudgetDatatableDisplayByPoste({ data }: BudgetDatatableD
                 <div className="shrink-0 font-semibold text-surface-800">{toMonetaryAmount(data.netTotal)}</div>
             </div>
 
-            <DataTable value={data.lines} size="small" stripedRows>
+            <DataTable value={data.lines} size="small" stripedRows {...responsiveTableProps}>
                 <Column
                     style={{ width: "10%" }}
                     field="source"
                     header="Type"
-                    body={(rowData: UnifiedBudgetLine) => <SourceBadge source={rowData.source} /> } />
+                    body={(rowData: UnifiedBudgetLine) => <SourceBadge source={rowData.source} />} />
                 <Column
                     style={{ width: "30%" }}
                     field="label"
