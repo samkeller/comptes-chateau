@@ -11,20 +11,19 @@ Project Description
 - [ ] De plus, on pourrait de cette manière ajouter les actions clavier (touche entrée pour valider, echap pour annuler) de manière uniforme dans toute l'application.  
 - [ ] Ajouter cache frontend (kanban, stocks, accountLines) - données qui changent peu ou batch quotidien. (node-cache obsolète ???)  
 - [ ] Cache des notifications : la cloche (montée dans `PageTemplate`) appelle GET /notifications à chaque changement de page et à chaque ouverture, et chaque appel recalcule `DashboardService.getOverview` pour tous les comptes (+ stocks, jobs). Mettre en cache côté serveur (courte durée) ou sortir la cloche du template de page / ne rafraîchir qu'à l'ouverture du panneau. Peu gênant tant qu'il y a peu d'utilisateurs.  
-- [ ] [LOW] Purger `notification_dismissal` : les notifications d'état ont une nouvelle clé chaque jour, leurs dismissals ne sont jamais supprimés et `getDismissedKeys` les charge tous à chaque appel. Supprimer ceux plus vieux que `EVENT_RETENTION_DAYS` (cron nocturne) ou filtrer sur `createdAt`.  
 - [ ] [MEDIUM] Utiliser `useResponsiveDataTable` dans toutes les datatabes pour le responsive -> Va permettre de supprimer pas mal de code mort
 - [ ] [LOW] - Corriger BudgetItemTable.tsx pour qu'elle respecte les normes de l'application  
 - [ ] [LOW] Ajout Ctrl+Click sur liens pour qu'ils s'ouvrent dans un nouvel onglet (recherche react router)
 - [ ] [LOW] Repasser les icones liées à un input (utiliser primereact Iconfield>InputIcon en parallèle de l'Input)
 - [ ] [LOW] /shared - simplifier les exports pour permettre de n'importe que le type voulu et non pas tout depuis '@chocosous/shared' (nécessaire ?) 
-- [ ] [HIGH] Assurer qu'on remplit à chaque PR react/src/assets/CHANGELOG.md
+- [ ] [MEDIUM] Ajouter graphique d'ensoillement pour visualiser le temps qui avance et que le soleil progresse
+- [ ] [LOW] Ajouter des évènements/un calendrier simple
 
 ### In Progress
 
 - [ ] Gestion d'erreurs centralisés (AppError back -> catchés par Interceptors.ts -> Supprimer tous les catchs() front inutiles - le back envoie les messages d'erreurs)  
 - [ ] Mettre à plat la création d'opérations / accountLines (back) & assurer que la modification unitaire avec isChecked & dateValeur ajoute bien de l'xp.  
 - [ ] Ajouter dans les formulaires des indications claires sur les données étant obligatoires/facultatives (mettre en valeur les lignes obligatoires). Cf FloatLabel. Harmonisation partout  
-- [ ] [HIGH] Moteur de notifications. Distinguer les notifications "vues" des notifications "dismissed" -> Il n'est probablement pas nécessaire d'afficher les chiffres pour des notification que l'utilisateur a déjà pris connaissance !
 
 ### Done ✓
 

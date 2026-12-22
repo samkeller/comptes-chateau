@@ -11,3 +11,7 @@ Ce qui dépasse un nettoyage local (refacto transverse, bug sans rapport, dette 
 ## Changelog
 
 Chaque PR complète [CHANGELOG.md](react/src/assets/CHANGELOG.md), affiché dans l'application : une ligne par changement visible, en français, écrite pour l'utilisateur. La CI le vérifie ; le label `sans-changelog` dispense une PR sans effet visible.
+
+## Déploiement
+
+Merger sur `main` met en production : Railway déploie automatiquement (environ 2 minutes) et lance les migrations TypeORM. Ne jamais merger sans demande explicite, et ne pas lancer de migration à la main sur la production. La base de développement locale, elle, se migre avec `npm run typeorm -- migration:run` (dans `node/`).
