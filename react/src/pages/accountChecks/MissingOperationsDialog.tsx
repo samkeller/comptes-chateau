@@ -109,7 +109,7 @@ function CreateMissingOperationDialog({ accountId, operation, onCreated, onHide 
         <AppDialog
             visible
             size="md"
-            header="Ajouter l'opération"
+            header="Ajouter l'opération absente"
             onHide={onHide}
             footer={
                 <div>
@@ -126,6 +126,7 @@ function CreateMissingOperationDialog({ accountId, operation, onCreated, onHide 
                     accountId={accountId}
                     operationLabel={label}
                     changeLabel={setLabel}
+                    bankLabel={operation.label}
                     selectOperation={(suggestion) => {
                         setLabel(suggestion.label);
                         setPosteId((current) => suggestion.posteId ?? current);

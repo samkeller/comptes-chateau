@@ -3,6 +3,8 @@ import { toAccountSuggestions } from "@/utils/accountLineRuleUtils";
 import AccountLineCategorizationService from "@/services/AccountLineCategorizationService";
 import { AutoComplete, AutoCompleteChangeEvent, AutoCompleteCompleteEvent } from "primereact/autocomplete";
 import { FloatLabel } from "primereact/floatlabel";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
 import { useState } from "react";
 
 interface OperationLabelAutocompleteProps {
@@ -10,6 +12,8 @@ interface OperationLabelAutocompleteProps {
     operationLabel: string;
     changeLabel: (event: string) => void;
     selectOperation: (operation: AccountLineRule) => void;
+    /** Libellé du relevé bancaire : affiche un bouton pour le reprendre tel quel. */
+    bankLabel?: string;
 }
 
 const accountLineCategorizationService = new AccountLineCategorizationService();
@@ -19,6 +23,7 @@ export default function OperationLabelAutocomplete({
     operationLabel,
     changeLabel,
     selectOperation,
+    bankLabel,
 }: OperationLabelAutocompleteProps) {
     const [suggestedOperations, setSuggestedOperations] = useState<AccountLineRule[]>([]);
 
@@ -43,17 +48,40 @@ export default function OperationLabelAutocomplete({
         }
     }
 
+    const autocomplete = (
+        <AutoComplete
+            id="operation"
+            value={operationLabel}
+            onChange={changeOperationLabelAutocomplete}
+            completeMethod={searchOperationsSuggestions} // Autocomplete search method
+            suggestions={suggestedOperations.map(v => v.label)} // Suggestions autocomplete
+            className="w-full"
+            // `!` : le padding de .p-inputtext est injecté hors @layer
+            inputClassName={bankLabel ? "w-full pr-10!" : "w-full"}
+        />
+    );
+
     return (
         <FloatLabel className="flex-1">
-            <AutoComplete
-                id="operation"
-                value={operationLabel}
-                onChange={changeOperationLabelAutocomplete}
-                completeMethod={searchOperationsSuggestions} // Autocomplete search method
-                suggestions={suggestedOperations.map(v => v.label)} // Suggestions autocomplete
-                className="w-full"
-                inputClassName="w-full"
-            />
+            {/* IconField n'accepte pas d'enfant conditionnel (`null`) : il n'enveloppe le champ qu'avec le bouton. */}
+            {bankLabel ? (
+                <IconField iconPosition="right">
+                    {autocomplete}
+                    <InputIcon>
+                        <button
+                            type="button"
+                            aria-label="Reprendre le libellé du relevé"
+                            title="Reprendre le libellé du relevé"
+                            className="relative flex h-4 cursor-pointer items-center leading-none after:absolute after:-inset-3 after:content-['']"
+                            // Garde le focus (et le clavier) sur le champ
+                            onPointerDown={(event) => event.preventDefault()}
+                            onClick={() => changeLabel(bankLabel)}
+                        >
+                            <i className="pi pi-sparkles" />
+                        </button>
+                    </InputIcon>
+                </IconField>
+            ) : autocomplete}
             <label htmlFor="operation">Opération</label>
         </FloatLabel>
     )

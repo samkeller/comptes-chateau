@@ -147,7 +147,7 @@
 ## [1.2.10 - 15/12/2026]
 
 ### Added
-- Import d'un relevé : les opérations jamais saisies dans l'application sont listées et peuvent être ajoutées directement, déjà vérifiées
+- Import d'un relevé : les opérations jamais saisies dans l'application sont listées et peuvent être ajoutées directement, déjà vérifiées ; un bouton reprend le libellé du relevé
 
 ### Changes
 - Éditeur de texte : les boutons « code » et « bloc de code » n'ont plus la même icône
