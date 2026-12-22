@@ -7,14 +7,12 @@ Project Description
 ### Todo
 
 
-- [ ] Les boutons "Supprimer" "Renommer" etc devraient être factorisés dans composants/atoms pour permettre l'homogénéité graphique dans toute l'appli. Globalement dans 90% des cas on utilise qu'une icone + tooltip en fonction de ou on est dans la page mais parfois il y a le label. On peut faire des atoms "DeleteButton", "EditButton" etc (tout ce qui apparait + de trois fois dans l'application) & permettre de passer des ButtonProps au composants si besoin d'overrides (normalement cela devrait être minimal).  
-- [ ] De plus, on pourrait de cette manière ajouter les actions clavier (touche entrée pour valider, echap pour annuler) de manière uniforme dans toute l'application.  
+- [ ] Ajouter les actions clavier (touche entrée pour valider, echap pour annuler) de manière uniforme dans toute l'application, par exemple via les boutons de `ActionButtons.tsx`.  
 - [ ] Ajouter cache frontend (kanban, stocks, accountLines) - données qui changent peu ou batch quotidien. (node-cache obsolète ???)  
-- [ ] Cache des notifications : la cloche (montée dans `PageTemplate`) appelle GET /notifications à chaque changement de page et à chaque ouverture, et chaque appel recalcule `DashboardService.getOverview` pour tous les comptes (+ stocks, jobs). Mettre en cache côté serveur (courte durée) ou sortir la cloche du template de page / ne rafraîchir qu'à l'ouverture du panneau. Peu gênant tant qu'il y a peu d'utilisateurs.  
-- [ ] [MEDIUM] Utiliser `useResponsiveDataTable` dans toutes les datatabes pour le responsive -> Va permettre de supprimer pas mal de code mort
-- [ ] [LOW] - Corriger BudgetItemTable.tsx pour qu'elle respecte les normes de l'application  
+- [ ] Cache des notifications côté serveur (courte durée) : chaque GET /notifications recalcule `DashboardService.getOverview` pour tous les comptes (+ stocks, jobs). Côté front c'est réglé : la cloche garde ses données 60 s (`notificationStore.ts`). Peu gênant tant qu'il y a peu d'utilisateurs.  
+- [ ] [MEDIUM] Utiliser `useResponsiveDataTable` dans les datatables restantes : `MonthlyPosteTable`, `AccountBook` et `AccountChecks` (pour ces deux dernières, voir TODO_agent.md)
+- [ ] [LOW] Passer `BudgetItemsTable.tsx` du `<table>` HTML à une `DataTable`, comme le reste de l'application (boutons et confirmation déjà aux normes)  
 - [ ] [LOW] Ajout Ctrl+Click sur liens pour qu'ils s'ouvrent dans un nouvel onglet (recherche react router)
-- [ ] [LOW] Repasser les icones liées à un input (utiliser primereact Iconfield>InputIcon en parallèle de l'Input)
 - [ ] [LOW] /shared - simplifier les exports pour permettre de n'importe que le type voulu et non pas tout depuis '@chocosous/shared' (nécessaire ?) 
 - [ ] [MEDIUM] Ajouter graphique d'ensoillement pour visualiser le temps qui avance et que le soleil progresse
 - [ ] [LOW] Ajouter des évènements/un calendrier simple
@@ -22,11 +20,13 @@ Project Description
 ### In Progress
 
 - [ ] Gestion d'erreurs centralisés (AppError back -> catchés par Interceptors.ts -> Supprimer tous les catchs() front inutiles - le back envoie les messages d'erreurs)  
-- [ ] Mettre à plat la création d'opérations / accountLines (back) & assurer que la modification unitaire avec isChecked & dateValeur ajoute bien de l'xp.  
-- [ ] Ajouter dans les formulaires des indications claires sur les données étant obligatoires/facultatives (mettre en valeur les lignes obligatoires). Cf FloatLabel. Harmonisation partout  
+- [ ] Mettre à plat la création d'opérations / accountLines (back). L'xp de la validation unitaire est gérée pour une opération existante (`AccountLineService.applySaveXp`).  
+- [ ] Ajouter dans les formulaires des indications claires sur les données étant obligatoires/facultatives (mettre en valeur les lignes obligatoires). Cf FloatLabel. `RequiredMark` existe et sert déjà dans une partie des formulaires : harmoniser les autres  
 
 ### Done ✓
 
+- [x] Factoriser les boutons répétés (Supprimer, Modifier, Ajouter, Valider, Annuler) dans `components/atoms/actions/ActionButtons.tsx`  
+- [x] [LOW] Repasser les icones liées à un input en IconField > InputIcon  
 - [x] [LOW] Fixtures back : factories maison dans `node/src/db/fixtures` (tests + scénarios de dev via `npm run seed`)  
 - [x] Factoriser accountLineNatureDropdown & accountLinePosteDropdown -> Régler les contrats API id vs objet complet -> Repasser tous les dropdowns "nature" (DropdownProps) & "postes" (DropdownProps & accountId)  
 - [x] Auto-backup  
