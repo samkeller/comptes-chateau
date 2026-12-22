@@ -9,10 +9,10 @@ Ce fichier est maintenu par l'agent ; le développeur valide et déplace.
 
 ### Todo
 
+- [ ] [HIGH] Compte lié et opérations miroir (zone très sensible : écrire d'abord des tests qui figent le comportement actuel de `AccountLineService.save`, `checkBatch` et `delete` sur les virements). Constat (22/12/2026) : `save()` crée le miroir sans regarder si l'opération existe déjà dans l'autre compte, d'où un doublon ; le miroir reprend aussi `isChecked` et `dateValeur`, donc naît « vérifié » sans relevé de l'autre compte. Vaut pour l'ajout ou la modification depuis le carnet. À trancher avec le développeur : (1) si une opération correspond en face, la lier, demander ou créer quand même ; (2) laisser ou non le miroir « à vérifier ». Ensuite seulement, proposer le compte lié dans `MissingOperationsDialog` (import du relevé)
 - [ ] Nettoyer les notes de test de la base de dev (ex. notes 19 et 34 contenant des items dupliqués / &nbsp; issus des anciens essais)
 - [ ] [LOW] Notifications : pousser les nouvelles notifications en temps réel via le flux SSE existant (`/events/stream`) plutôt qu'au chargement de l'accueil
 - [ ] [LOW] Aligner l'espacement des autres formulaires à `FloatLabel` sur la règle de docs/front/DESIGN.md (section Dialogues) : `KanbanTaskDialogForm` (`gap-8 mt-8`), `StockProductFields` et `StockLotEditor` (`gap-4` + `pt-2`). Vérifier aussi le débordement des `InputNumber` en ligne flex (ajouter `min-w-0` au `FloatLabel` et `inputClassName="w-full"`)
-- [ ] [LOW] MissingOperationsDialog : proposer un compte lié, pour créer directement un virement interne absent de l'application (aujourd'hui : créer l'opération puis la modifier)
 - [ ] [MEDIUM] AccountBook et AccountChecks : affichage en cartes sur mobile. useResponsiveDataTable masque l'en-tête, donc le tri, les filtres et « tout sélectionner » : choisir d'abord où les replacer — suite du todo « useResponsiveDataTable dans toutes les datatables »
 - [ ] [MEDIUM] OperationService.save accepte un posteId appartenant à un autre compte : l'opération sort alors des totaux de budget. Le vérifier côté serveur (création, modification, dépenses récurrentes)
  
