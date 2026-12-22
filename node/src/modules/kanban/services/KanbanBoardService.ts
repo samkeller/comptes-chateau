@@ -9,11 +9,11 @@ import type {
 import type { EntityManager } from "typeorm";
 import { AppDataSource } from "../../../db/dataSource";
 import { forbidden, notFound } from "../../../utils/AppError";
+import { runInTransaction } from "../../../utils/transaction";
 import type { User } from "../../core/entities/User";
 import { toUserDto } from "../../core/mappers/UserMapper";
 import UserService from "../../core/services/UserService";
 import UserXpService from "../../core/services/UserXpService";
-import { xpEventBus } from "../../core/events/XpEventBus";
 import type { KanbanColumn } from "../entities/KanbanColumn";
 import type { KanbanComment } from "../entities/KanbanComment";
 import type { KanbanTask } from "../entities/KanbanTask";
@@ -70,14 +70,11 @@ export default class KanbanBoardService {
     }
 
     async createTask(body: CreateKanbanTaskRequest, connectedUserId: number): Promise<KanbanTaskResponse> {
-        let xpEvent: Parameters<typeof xpEventBus.emit>[0] | null = null;
-        const createdTask = await this.manager.transaction(async (manager) => {
+        return runInTransaction(this.manager, async (manager) => {
             const columnService = new KanbanColumnService(manager);
             const taskService = new KanbanTaskService(manager);
             const userService = new UserService(manager);
-            const userXpService = new UserXpService(manager, (event) => {
-                xpEvent = event;
-            });
+            const userXpService = new UserXpService(manager);
 
             const column = await columnService.getById(body.columnId);
             if (!column) {
@@ -100,9 +97,6 @@ export default class KanbanBoardService {
             if (!loadedTask) throw notFound("KANBAN_TASK_NOT_FOUND", "Tâche kanban introuvable");
             return toKanbanTaskDto(loadedTask);
         });
-
-        if (xpEvent) xpEventBus.emit(xpEvent);
-        return createdTask;
     }
 
     async saveTask(body: UpdateKanbanTaskRequest, id: number, connectedUserId: number): Promise<KanbanTaskResponse> {
@@ -131,7 +125,7 @@ export default class KanbanBoardService {
         }
 
         const newAssigneeIds = existingTask.assignees.map((user) => user.id).filter((userId) => !previousAssigneeIds.has(userId));
-        const savedTask = await this.manager.transaction(async (manager) => {
+        const savedTask = await runInTransaction(this.manager, async (manager) => {
             const savedTask = await new KanbanTaskService(manager).save(existingTask);
             await this.notifyAssigned(savedTask, newAssigneeIds, connectedUserId, manager);
             return savedTask;
@@ -148,13 +142,10 @@ export default class KanbanBoardService {
     }
 
     async markTaskAsDone(taskId: number, userId: number): Promise<void> {
-        let xpEvent: Parameters<typeof xpEventBus.emit>[0] | null = null;
-        await this.manager.transaction(async (manager) => {
+        await runInTransaction(this.manager, async (manager) => {
             const taskService = new KanbanTaskService(manager);
             const userService = new UserService(manager);
-            const userXpService = new UserXpService(manager, (event) => {
-                xpEvent = event;
-            });
+            const userXpService = new UserXpService(manager);
 
             if (!await taskService.getById(taskId)) {
                 throw notFound("KANBAN_TASK_NOT_FOUND", "Tâche kanban introuvable");
@@ -166,7 +157,6 @@ export default class KanbanBoardService {
             if (!await taskService.markDoneIfNotDone(taskId, userId)) return;
             await userXpService.addXPForUser(userId, "KANBAN_TASK_COMPLETED");
         });
-        if (xpEvent) xpEventBus.emit(xpEvent);
     }
 
     async getTaskComments(taskId: number): Promise<KanbanCommentResponse[]> {
@@ -192,7 +182,7 @@ export default class KanbanBoardService {
         }
 
         const content = dto.content.trim();
-        const saved = await this.manager.transaction(async (manager) => {
+        const saved = await runInTransaction(this.manager, async (manager) => {
             const commentService = new KanbanCommentService(manager);
             const previousCommenterIds = await commentService.getAuthorIdsByTaskId(task.id);
             const saved = await commentService.create(content, task.id, authorId);

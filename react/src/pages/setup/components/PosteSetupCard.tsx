@@ -5,6 +5,7 @@ import { Card } from "primereact/card";
 import { Column } from "primereact/column";
 import { ColorPicker, ColorPickerChangeEvent } from "primereact/colorpicker";
 import { DataTable } from "primereact/datatable";
+import { useResponsiveDataTable } from "@/components/atoms/primereact/datatable/useResponsiveDataTable";
 import { InputText } from "primereact/inputtext";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Dropdown } from "primereact/dropdown";
@@ -33,6 +34,7 @@ type PosteTableRow = AccountLinePoste & {
 }
 
 export default function PosteSetupCard() {
+    const responsiveTableProps = useResponsiveDataTable<PosteTableRow[]>();
     const showToast = useGlobalToast();
 
     const [accounts, setAccounts] = useState<Account[]>([]);
@@ -226,6 +228,7 @@ export default function PosteSetupCard() {
                 size="small"
                 dataKey="id"
                 cellMemo
+                {...responsiveTableProps}
             >
                 <Column
                     header="Label"

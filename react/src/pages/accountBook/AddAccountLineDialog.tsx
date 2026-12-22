@@ -168,15 +168,14 @@ export default function AddAccountLineDialog() {
                     autoFocus={!isEditing}
                 />
                 <OperationLabelAutocomplete
+                    accountId={accountId}
                     operationLabel={operationLabel}
                     changeLabel={setOperationLabel}
                     selectOperation={(op) => {
                         setOperationLabel(op.label);
                         // Le poste et la nature de l'opération reprise remplacent ceux saisis, s'ils existent
-                        if (op.natureId !== null)
-                            setNatureId(op.natureId!);
-                        if (op.posteId !== null)
-                            setPosteId(op.posteId!);
+                        setNatureId((current) => op.natureId ?? current);
+                        setPosteId((current) => op.posteId ?? current);
                     }}
                 />
                 <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-2">

@@ -31,7 +31,7 @@ export function useResponsiveDataTable<T extends DataTableValueArray>(): DataTab
                     columnTitle: ({ props }: ColumnPassThroughMethodOptions) => {
                         return props && props.header === ""
                             ? { className: "hidden!" }
-                            : { className: "block!" };
+                            : { className: "text-left! block!" };
                     },
                 },
             }),

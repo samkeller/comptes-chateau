@@ -4,6 +4,7 @@ import { AccountLinePoste } from "../entities/AccountLinePoste";
 import { AccountLinePosteDto, SavePostePayload } from "@chocosous/shared";
 import { conflict, notFound } from "../../../utils/AppError";
 import { isUniqueViolation } from "../../../utils/dbErrors";
+import { runInTransaction } from "../../../utils/transaction";
 import AccountLineService from "./AccountLineService";
 
 export default class PosteService {
@@ -81,7 +82,7 @@ export default class PosteService {
     }
 
     async delete(id: number, accountId: number): Promise<void> {
-        await this.manager.transaction(async (manager) => {
+        await runInTransaction(this.manager, async (manager) => {
             const posteRepo = manager.getRepository(AccountLinePoste);
             const accountLineService = new AccountLineService(manager);
 

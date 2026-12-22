@@ -16,7 +16,7 @@ class BanquePostaleImportMatchingCandidate {
     constructor(matchingCandidate: Partial<BanquePostaleOperationImportDto>) {
         Object.assign(this, matchingCandidate);
         if (matchingCandidate.dateOperation) {
-            const parsed =  parseApiDate(matchingCandidate.dateOperation)
+            const parsed = parseApiDate(matchingCandidate.dateOperation)
             this.dateOperation = parsed || new Date()
         }
     }
@@ -56,7 +56,8 @@ class BanquePostaleImportResult {
     linesSkipped: number = 0
     matched: BanquePostaleImportResultMatched[] = []
     ambiguous: BanquePostaleImportResultAmbiguous[] = []
-
+    /** Opérations du relevé absentes de l'application. */
+    missing: BanquePostaleImportMatchingCandidate[] = []
 
     constructor(importResult: Partial<BanquePostaleImportResultPayload>) {
         Object.assign(this, importResult);
@@ -66,6 +67,9 @@ class BanquePostaleImportResult {
         }
         if (importResult.ambiguous && importResult.ambiguous.length > 0) {
             this.ambiguous = importResult.ambiguous.map(item => new BanquePostaleImportResultAmbiguous(item));
+        }
+        if (importResult.missing) {
+            this.missing = importResult.missing.map(item => new BanquePostaleImportMatchingCandidate(item));
         }
     }
 }

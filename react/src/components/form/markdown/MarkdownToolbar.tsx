@@ -49,28 +49,12 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
         chain.setHeading({ level: level as HeadingLevel }).run();
     }
 
-    /**
-     * Associe chaque option de titre à son rendu HTML correspondant pour l'afficher tel que le .css le rendra.
-     * @param option 
-     * @returns 
-     */
-    const styledDropdownItemTemplate = (option: HeadingOption) => {
-        switch (option.tag) {
-            case "p":
-                return <p>{option.label}</p>
-            case "h1":
-                return <h1>{option.label}</h1>
-            case "h2":
-                return <h2>{option.label}</h2>
-            case "h3":
-                return <h3>{option.label}</h3>
+    /** Affiche chaque niveau de titre tel que le .css le rendra. */
+    const styledDropdownItemTemplate = ({ tag: Tag, label }: HeadingOption) => <Tag>{label}</Tag>;
 
-            default:
-                return <span>{option.label}</span>
-        }
-    }
+    const btnClassnames = "p-2 w-8 h-8 text-sm";
 
-    const btnProps: (isActive: boolean) => ButtonProps = (isActive) => ({
+    const btnProps = (isActive: boolean): ButtonProps => ({
         size: "small",
         type: "button",
         text: true,
@@ -78,8 +62,6 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
         "aria-pressed": isActive,
         className: btnClassnames,
     });
-
-    const btnClassnames = "p-2 w-8 h-8 text-sm"
 
     const startContent = (
         <div className="flex flex-wrap justify-end gap-1 items-center">
@@ -144,9 +126,10 @@ export default function MarkdownToolbar({ editor }: MarkdownToolbarProps) {
 
             <Button
                 {...btnProps(editor.isActive("codeBlock"))}
-                icon="pi pi-code"
+                label="{}"
                 tooltip="Bloc de code"
                 aria-label="Bloc de code"
+                className={`font-mono ${btnClassnames}`}
                 onClick={() => editor.chain().focus().toggleCodeBlock().run()}
             />
 

@@ -13,6 +13,8 @@ export const SaveOperationSchema = z.object({
     targetAccount: z.object({ id: z.number().int().positive() }).nullable().optional(),
     natureId: z.number().int().positive().nullable().optional(),
     posteId: z.number().int().positive().nullable().optional(),
+    /** Opération du relevé bancaire à rattacher (création depuis l'import CSV). */
+    banquePostaleExternalId: z.string().min(1).optional(),
 });
 
 export type SaveOperationPayload = z.infer<typeof SaveOperationSchema>;
