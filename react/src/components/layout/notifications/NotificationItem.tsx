@@ -11,8 +11,10 @@ const severityStyles: Record<NotificationSeverity, { icon: string; accent: strin
 
 interface NotificationItemProps {
     notification: NotificationDto;
-    /** Pas encore vue avant cette ouverture du panneau. */
+    /** Découverte pendant cette ouverture du panneau et pas encore lue. */
     isNew?: boolean;
+    /** Survol ou focus clavier d'une notification encore nouvelle. */
+    onRead?: () => void;
     onOpen?: () => void;
     /** Ignore la notification ; une promesse rejetée annule l'animation de sortie. */
     onDismiss?: () => Promise<void>;
@@ -22,7 +24,7 @@ interface NotificationItemProps {
  * Ligne de notification : toute la ligne est cliquable quand la notification a une cible.
  * Une notification ignorée est atténuée et n'a plus de bouton « Ignorer ».
  */
-export default function NotificationItem({ notification, isNew = false, onOpen, onDismiss }: NotificationItemProps) {
+export default function NotificationItem({ notification, isNew = false, onRead, onOpen, onDismiss }: NotificationItemProps) {
     const style = severityStyles[notification.severity];
     const isClickable = Boolean(onOpen);
     const [isDismissing, setIsDismissing] = useState(false);
@@ -41,6 +43,9 @@ export default function NotificationItem({ notification, isNew = false, onOpen, 
 
     return (
         <li
+            // `mousemove` plutôt que `mouseenter` : la ligne peut devenir nouvelle alors que le pointeur est déjà dessus.
+            onMouseMove={isNew ? onRead : undefined}
+            onFocus={isNew ? onRead : undefined}
             className={[
                 "group relative flex items-center gap-3 overflow-hidden",
                 "rounded-lg",
@@ -84,12 +89,15 @@ export default function NotificationItem({ notification, isNew = false, onOpen, 
 
 
                 <div className="min-w-0 flex-1">
-                    <div className="flex min-w-0 items-center gap-2">
-                        {isNew && (
-                            <span className="h-2 w-2 shrink-0 rounded-full bg-primary">
-                                <span className="sr-only">Nouvelle :</span>
-                            </span>
-                        )}
+                    <div className="flex min-w-0 items-center">
+                        <span
+                            className={[
+                                "h-2 shrink-0 rounded-full bg-primary transition-all duration-500",
+                                isNew ? "mr-2 w-2 opacity-100" : "mr-0 w-0 opacity-0",
+                            ].join(" ")}
+                        >
+                            {isNew && <span className="sr-only">Nouvelle :</span>}
+                        </span>
                         <h4 className={`min-w-0 truncate text-surface-900 ${isNew ? "font-bold" : "font-normal"}`}>
                             {notification.title}
                         </h4>

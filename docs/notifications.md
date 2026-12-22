@@ -19,6 +19,8 @@ Back : `node/src/modules/notifications/`. Contrat : `NotificationDto` dans `@cho
 
 Les deux sont propres à chaque utilisateur. Un état (compte à découvert…) change de clé chaque jour : il redevient « non vu » le lendemain s'il dure encore.
 
+Dans le panneau, les notifications découvertes à l'ouverture gardent un point et un titre en gras jusqu'à leur survol, leur focus clavier ou la fermeture du panneau. C'est purement visuel (état local de `NotificationBell`).
+
 Purge : le cron nocturne supprime les événements, les « ignorées » et les « vues » de plus de 30 jours (`NotificationService.purgeExpired`).
 
 Cloche : elle réutilise le dernier résultat pendant une minute d'une page à l'autre (`notificationStore.ts`) et recharge toujours à l'ouverture du panneau.

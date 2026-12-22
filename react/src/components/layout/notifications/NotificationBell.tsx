@@ -37,7 +37,7 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
     const notifications = useNotifications(userId);
     const [loading, setLoading] = useState<boolean>(() => !areNotificationsFresh(userId));
 
-    /** Découvertes pendant cette ouverture du panneau : mises en évidence jusqu'à sa fermeture. */
+    /** Découvertes pendant cette ouverture du panneau : mises en évidence jusqu'à leur survol ou sa fermeture. */
     const [newKeys, setNewKeys] = useState<ReadonlySet<string>>(new Set());
     /** Ouverture en cours, `null` si le panneau est fermé ou démonté. */
     const openingRef = useRef<symbol | null>(null);
@@ -58,6 +58,11 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
 
         setNewKeys(new Set(unseenKeys));
         await markNotificationsSeen(userId, unseenKeys);
+    };
+
+    /** Purement visuel : le serveur les a enregistrées comme vues dès l'ouverture du panneau. */
+    const markAsRead = (key: string): void => {
+        setNewKeys((previous) => new Set([...previous].filter((newKey) => newKey !== key)));
     };
 
     const onPanelHide = (): void => {
@@ -95,6 +100,7 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
             key={notification.key}
             notification={notification}
             isNew={newKeys.has(notification.key)}
+            onRead={() => markAsRead(notification.key)}
             onOpen={notification.target ? () => open(notification.target!) : undefined}
             onDismiss={() => dismiss(notification.key)}
         />
