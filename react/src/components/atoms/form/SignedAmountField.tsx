@@ -53,8 +53,8 @@ export default function SignedAmountField({ id, label, value, onChange, onBlur, 
                         currency="EUR"
                         locale="fr-FR"
                         className="w-full"
-                        // `!` : le padding de .p-inputtext est injecté hors @layer
-                        inputClassName="pr-10!"
+                        // `w-full` : sans lui, la largeur par défaut de l'input déborde d'une colonne étroite. `!` : le padding de .p-inputtext est injecté hors @layer
+                        inputClassName="w-full pr-10!"
                         invalid={invalid}
                         autoFocus={autoFocus}
                         // Repère lu par le dialogue PrimeReact quand il place le focus à l'ouverture
