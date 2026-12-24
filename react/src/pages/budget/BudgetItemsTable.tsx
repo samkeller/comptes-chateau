@@ -39,7 +39,7 @@ export default function BudgetItemsTable() {
         const service = new BudgetService();
         return Promise.all([
             service.getAccountBudgetItems(accountId).then(setLines),
-            service.getBudgetHistory(accountId).then(setHistory),
+            service.getBudgetHistory(accountId).then(setHistory).catch(() => setHistory(null)),
         ]).then(() => undefined);
     }, [accountId]);
 
