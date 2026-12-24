@@ -169,3 +169,9 @@
 
 ### Fixes
 - Dashboard : si le solde ne se charge pas, un message et un bouton « Réessayer » remplacent le chargement sans fin
+
+
+## [1.2.12 - 24/12/2026]
+
+### Fixes
+- Dashboard : le budget de chaque poste compte enfin les lignes de budget de dépense ; il n'inclut plus les recettes prévues et ramène les dépenses récurrentes annuelles, trimestrielles ou hebdomadaires à leur montant mensuel

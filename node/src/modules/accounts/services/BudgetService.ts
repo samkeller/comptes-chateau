@@ -92,31 +92,26 @@ export default class BudgetService {
         return lines;
     }
 
+    /**
+     * Budget de dépenses mensuel par poste : somme des débits du budget unifié
+     * (lignes de budget et dépenses récurrentes actives, ramenées au mois).
+     * Les recettes prévues n'y entrent pas : ce montant se compare aux débits réalisés.
+     */
     async getBudgetByPoste(accountId: number, posteIds?: number[]): Promise<Map<number, PosteBudget>> {
-        const [budgetItems, recurringExpenses] = await Promise.all([
-            this.budgetItemRepo.find({
-                where: { isActive: true, account: { id: accountId } },
-                relations: { poste: true },
-            }),
-            this.recurringExpenseService.getAllRecurringExpenses(accountId, true),
-        ]);
+        const lines = await this.getUnifiedBudgetByPoste(accountId);
 
         const byPoste = new Map<number, PosteBudget>();
-        const addAmount = (poste: AccountLinePoste | null | undefined, amount: number): void => {
-            if (!poste || (posteIds && !posteIds.includes(poste.id))) return;
-            const existing = byPoste.get(poste.id);
-            if (existing) {
-                existing.amount += amount;
-            } else {
-                byPoste.set(poste.id, { label: poste.label, color: poste.color, amount });
+        for (const line of lines) {
+            if (line.posteId === null || line.debit === 0 || (posteIds && !posteIds.includes(line.posteId))) {
+                continue;
             }
-        };
 
-        for (const item of budgetItems) {
-            addAmount(item.poste, Number(item.amount));
-        }
-        for (const expense of recurringExpenses) {
-            addAmount(expense.poste, Math.abs(Number(expense.solde)));
+            const existing = byPoste.get(line.posteId);
+            if (existing) {
+                existing.amount += line.debit;
+            } else {
+                byPoste.set(line.posteId, { label: line.posteLabel ?? "", color: line.posteColor ?? "", amount: line.debit });
+            }
         }
 
         return byPoste;

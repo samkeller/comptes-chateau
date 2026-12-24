@@ -52,4 +52,25 @@ describe("BudgetService", () => {
             }),
         ]));
     });
+
+    it("budgets only planned expenses per poste, converted to a monthly amount", async () => {
+        const accountId = TEST_ACCOUNT_ID;
+        const courses = await fixtures.postes.create({ accountId, label: "Courses" });
+        const finances = await fixtures.postes.create({ accountId, label: "Finances" });
+
+        await fixtures.budgetItems.create({ accountId, posteId: courses.id, label: "Courses", amount: -500, sortOrder: 1 });
+        await fixtures.recurringExpenses.create({
+            accountId, posteId: courses.id, label: "Abonnement annuel", solde: -120,
+            nextOccurrence: new Date("2026-12-01"), frequency: RecurringExpenseFrequency.YEARLY,
+        });
+        await fixtures.recurringExpenses.create({
+            accountId, posteId: finances.id, label: "Salaire", solde: 3000,
+            nextOccurrence: new Date("2026-12-01"), frequency: RecurringExpenseFrequency.MONTHLY,
+        });
+
+        const byPoste = await new BudgetService(testDataSource.manager).getBudgetByPoste(accountId);
+
+        expect(byPoste.get(courses.id)?.amount).toBeCloseTo(510);
+        expect(byPoste.has(finances.id)).toBe(false);
+    });
 });
