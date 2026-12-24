@@ -11,6 +11,7 @@ import {
 import { AccountLineNature } from "./AccountLineNature";
 import { AccountLinePoste } from "./AccountLinePoste";
 import { Account } from "./Account";
+import { RecurringExpense } from "./RecurringExpense";
 import { decimalNumberTransformer } from "../../../utils/DecimalNumberTransformer";
 
 export enum AccountLineSource {
@@ -27,6 +28,8 @@ export enum AccountLineSource {
 // Une opération liée (virement inter-comptes) a TOUJOURS transfer_group_id ET target_account_id
 // renseignés ; une opération simple n'a NI l'un NI l'autre. Jamais un seul des deux.
 @Check(`(("transfer_group_id" IS NOT NULL AND "target_account_id" IS NOT NULL) OR ("transfer_group_id" IS NULL AND "target_account_id" IS NULL))`)
+// Seule la tâche des dépenses récurrentes relie une opération à sa récurrence, et elle la crée en source "system".
+@Check(`("recurring_expense_id" IS NULL OR "source" = 'system')`)
 export class AccountLine {
 
     @PrimaryGeneratedColumn()
@@ -78,6 +81,18 @@ export class AccountLine {
      */
     @Column({ type: "varchar", length: 36, nullable: true, name: "transfer_group_id" })
     transferGroupId?: string | null;
+
+    /**
+     * Dépense récurrente qui a généré l'opération (source "system").
+     * Le libellé peut être modifié au pointage : ce lien reste la seule trace fiable de l'échéance.
+     * NULL pour toute autre opération, et pour celles générées avant l'ajout du lien.
+     */
+    @ManyToOne(() => RecurringExpense, { nullable: true, onDelete: "SET NULL" })
+    @JoinColumn({ name: "recurring_expense_id" })
+    recurringExpense?: RecurringExpense | null;
+
+    @Column({ type: "int", name: "recurring_expense_id", nullable: true })
+    recurringExpenseId?: number | null;
 
     /* ========================
        MONTANTS (mouvement)

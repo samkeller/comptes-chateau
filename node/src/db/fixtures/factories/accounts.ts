@@ -80,7 +80,7 @@ export class BudgetItemFactory extends EntityFactory<BudgetItem, never, BudgetIt
     }
 
     protected defaults(sequence: number): DeepPartial<BudgetItem> {
-        return { label: `Budget ${sequence}`, amount: 100, isActive: true, sortOrder: 0, poste: null };
+        return { label: `Budget ${sequence}`, amount: -100, isActive: true, sortOrder: 0, poste: null };
     }
 
     protected toAttributes({ accountId, posteId, ...attributes }: BudgetItemInput): DeepPartial<BudgetItem> {

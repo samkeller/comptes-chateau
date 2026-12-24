@@ -2,11 +2,17 @@ import { AppDataSource } from "../../../db/dataSource";
 import { badRequest, notFound } from "../../../utils/AppError";
 import type { AccountLinePoste } from "../entities/AccountLinePoste";
 import { BudgetItem } from "../entities/BudgetItem";
-import type { BudgetItemDto, RecurringExpenseFrequency, SaveBudgetItemPayload, UnifiedBudgetLine } from "@chocosous/shared";
+import type { BudgetHistoryDto, BudgetItemDto, BudgetPosteHistoryDto, RecurringExpenseFrequency, SaveBudgetItemPayload, UnifiedBudgetLine } from "@chocosous/shared";
 import { toBudgetItemDto } from "../mappers/BudgetItemMapper";
 import type { EntityManager, Repository } from "typeorm";
+import { formatApiDate } from "../../../utils/DateUtils";
+import AccountLineService from "./AccountLineService";
+import { detectBudgetInsight, netSpend } from "./budgetInsightRules";
 import PosteService from "./PosteService";
 import RecurringExpenseService from "./RecurringExpenseService";
+
+/** Nombre de mois complets comparés au budget. */
+const HISTORY_MONTHS = 12;
 
 export interface PosteBudget {
     label: string;
@@ -20,9 +26,11 @@ export default class BudgetService {
     private readonly budgetItemRepo: Repository<BudgetItem>;
     private readonly posteService: PosteService;
     private readonly recurringExpenseService: RecurringExpenseService;
+    private readonly accountLineService: AccountLineService;
 
     constructor(manager: EntityManager = AppDataSource.manager) {
         this.budgetItemRepo = manager.getRepository(BudgetItem);
+        this.accountLineService = new AccountLineService(manager);
         this.posteService = new PosteService(manager);
         this.recurringExpenseService = new RecurringExpenseService(manager);
     }
@@ -92,34 +100,89 @@ export default class BudgetService {
         return lines;
     }
 
+    /**
+     * Budget de dépenses mensuel par poste : somme des débits du budget unifié
+     * (lignes de budget et dépenses récurrentes actives, ramenées au mois).
+     * Les recettes prévues n'y entrent pas : ce montant se compare aux débits réalisés.
+     */
     async getBudgetByPoste(accountId: number, posteIds?: number[]): Promise<Map<number, PosteBudget>> {
-        const [budgetItems, recurringExpenses] = await Promise.all([
-            this.budgetItemRepo.find({
-                where: { isActive: true, account: { id: accountId } },
-                relations: { poste: true },
-            }),
-            this.recurringExpenseService.getAllRecurringExpenses(accountId, true),
-        ]);
+        const lines = await this.getUnifiedBudgetByPoste(accountId);
 
         const byPoste = new Map<number, PosteBudget>();
-        const addAmount = (poste: AccountLinePoste | null | undefined, amount: number): void => {
-            if (!poste || (posteIds && !posteIds.includes(poste.id))) return;
-            const existing = byPoste.get(poste.id);
-            if (existing) {
-                existing.amount += amount;
-            } else {
-                byPoste.set(poste.id, { label: poste.label, color: poste.color, amount });
+        for (const line of lines) {
+            if (line.posteId === null || line.debit === 0 || (posteIds && !posteIds.includes(line.posteId))) {
+                continue;
             }
-        };
 
-        for (const item of budgetItems) {
-            addAmount(item.poste, Number(item.amount));
-        }
-        for (const expense of recurringExpenses) {
-            addAmount(expense.poste, Math.abs(Number(expense.solde)));
+            const existing = byPoste.get(line.posteId);
+            if (existing) {
+                existing.amount += line.debit;
+            } else {
+                byPoste.set(line.posteId, { label: line.posteLabel ?? "", color: line.posteColor ?? "", amount: line.debit });
+            }
         }
 
         return byPoste;
+    }
+
+    /**
+     * Compare le budget de chaque poste à ses dépenses des 12 derniers mois complets
+     * (le mois en cours est exclu, il n'est pas terminé). La période commence au plus tôt
+     * au mois de la première opération du compte, pour ne pas compter des mois vides.
+     * Les règles des indices sont décrites dans {@link detectBudgetInsight}.
+     * @param now Fixe le mois en cours (défaut : maintenant).
+     */
+    async getBudgetHistory(accountId: number, now: Date = new Date()): Promise<BudgetHistoryDto> {
+        const periodEndExclusive = new Date(now.getFullYear(), now.getMonth(), 1);
+        const firstOperationDate = await this.accountLineService.getFirstOperationDate(accountId);
+        const yearStart = new Date(now.getFullYear(), now.getMonth() - HISTORY_MONTHS, 1);
+        const firstOperationMonth = firstOperationDate
+            ? new Date(firstOperationDate.getFullYear(), firstOperationDate.getMonth(), 1)
+            : periodEndExclusive;
+        const periodStart = firstOperationMonth > yearStart ? firstOperationMonth : yearStart;
+        const monthKeys: string[] = [];
+        for (let month = new Date(periodStart); month < periodEndExclusive; month = new Date(month.getFullYear(), month.getMonth() + 1, 1)) {
+            monthKeys.push(BudgetService.toMonthKey(month.getFullYear(), month.getMonth() + 1));
+        }
+
+        const [budgetByPoste, flows] = await Promise.all([
+            this.getBudgetByPoste(accountId),
+            this.accountLineService.getMonthlyFlowsByPoste(accountId, periodStart, periodEndExclusive),
+        ]);
+
+        const postes = new Map<number, { label: string; color: string; flowsByMonth: Map<string, { debit: number; credit: number }> }>();
+        for (const [posteId, budget] of budgetByPoste) {
+            postes.set(posteId, { label: budget.label, color: budget.color, flowsByMonth: new Map() });
+        }
+        for (const flow of flows) {
+            const poste = postes.get(flow.posteId) ?? { label: flow.posteLabel, color: flow.posteColor, flowsByMonth: new Map() };
+            poste.flowsByMonth.set(BudgetService.toMonthKey(flow.year, flow.month), { debit: flow.debit, credit: flow.credit });
+            postes.set(flow.posteId, poste);
+        }
+
+        const posteHistories: BudgetPosteHistoryDto[] = Array.from(postes.entries()).map(([posteId, poste]) => {
+            const months = monthKeys.map((key) => poste.flowsByMonth.get(key) ?? { debit: 0, credit: 0 });
+            const plannedMonthly = budgetByPoste.get(posteId)?.amount ?? 0;
+            const actualTotal = months.reduce((sum, month) => sum + netSpend(month), 0);
+
+            return {
+                posteId,
+                posteLabel: poste.label,
+                posteColor: poste.color,
+                plannedMonthly,
+                actualTotal,
+                monthlyAverage: monthKeys.length > 0 ? actualTotal / monthKeys.length : 0,
+                activeMonths: months.filter((month) => netSpend(month) > 0).length,
+                insight: detectBudgetInsight({ plannedMonthly, months }),
+            };
+        });
+
+        return {
+            periodStart: formatApiDate(periodStart),
+            periodEnd: formatApiDate(new Date(periodEndExclusive.getFullYear(), periodEndExclusive.getMonth(), 0)),
+            monthCount: monthKeys.length,
+            postes: posteHistories.sort((a, b) => a.posteLabel.localeCompare(b.posteLabel)),
+        };
     }
 
     async create(payload: SaveBudgetItemPayload, accountId: number): Promise<BudgetItemDto> {
@@ -214,6 +277,10 @@ export default class BudgetService {
             debit: amount < 0 ? Math.abs(amount) : 0,
             credit: amount > 0 ? amount : 0,
         };
+    }
+
+    private static toMonthKey(year: number, month: number): string {
+        return `${year}-${String(month).padStart(2, "0")}`;
     }
 
     /**

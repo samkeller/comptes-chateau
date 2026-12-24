@@ -169,3 +169,16 @@
 
 ### Fixes
 - Dashboard : si le solde ne se charge pas, un message et un bouton « Réessayer » remplacent le chargement sans fin
+
+
+## [1.2.12 - 24/12/2026]
+
+### Added
+- Lignes de budget : la dépense moyenne réelle de chaque poste sur 12 mois s'affiche à côté du montant prévu, en rouge avec une flèche montante si le poste dépense nettement plus, en vert avec une flèche descendante s'il dépense nettement moins
+- Lignes de budget : les postes qui dépensent régulièrement sans budget apparaissent dans le tableau, avec un bouton pour créer leur ligne déjà préremplie
+
+### Changes
+- Lignes de budget : l'ajout et la modification se font dans une fenêtre, avec le même champ de montant que les opérations (bouton ± et rappel du sens saisi) et la moyenne réelle du poste choisi
+
+### Fixes
+- Dashboard : le budget de chaque poste compte enfin les lignes de budget de dépense ; il n'inclut plus les recettes prévues et ramène les dépenses récurrentes annuelles, trimestrielles ou hebdomadaires à leur montant mensuel

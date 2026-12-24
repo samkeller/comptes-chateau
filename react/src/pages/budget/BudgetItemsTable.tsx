@@ -1,121 +1,76 @@
-import { AddButton, CancelButton, ConfirmButton, DeleteButton, EditButton } from "@/components/atoms/actions/ActionButtons";
+import { AddButton, DeleteButton, EditButton } from "@/components/atoms/actions/ActionButtons";
 import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
-import AccountLinePosteDropdown from "@/components/atoms/accountLine/AccountLinePosteDropdown";
-import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
-import { InputNumber } from "primereact/inputnumber";
-import { InputText } from "primereact/inputtext";
-import { InputSwitch } from "primereact/inputswitch";
-import { ProgressSpinner } from "primereact/progressspinner";
-import { useCallback, useEffect, useState } from "react";
-import { ColoredLabel } from "../../components/datatableBodys/ColoredLabel";
-import BudgetService from "../../services/BudgetService";
-import { toMonetaryAmount } from "../../utils/NumberUtils";
+import { useResponsiveDataTable } from "@/components/atoms/primereact/datatable/useResponsiveDataTable";
 import { BooleanIcon } from "@/components/datatableBodys/BooleanIcon";
-import { useAccountId } from "../../hooks/useAccountId";
-import type { BudgetItemDto, SaveBudgetItemPayload } from "@chocosous/shared";
+import { ColoredLabel } from "@/components/datatableBodys/ColoredLabel";
+import { useAccountId } from "@/hooks/useAccountId";
+import BudgetService from "@/services/BudgetService";
+import { toMonetaryAmount } from "@/utils/NumberUtils";
+import type { BudgetHistoryDto, BudgetItemDto, BudgetPosteHistoryDto } from "@chocosous/shared";
+import { Column } from "primereact/column";
+import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
+import { DataTable } from "primereact/datatable";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Outlet, useNavigate } from "react-router-dom";
+import BudgetPosteAverage from "./BudgetPosteAverage";
+import type { BudgetItemDialogContext } from "./BudgetItemDialog";
 
-interface BudgetDraft {
-    label: string;
-    amount: number;
-    isActive: boolean;
-    sortOrder: number;
-    posteId: number | null;
-}
+/**
+ * Ligne du tableau : une ligne de budget, ou une ligne calculée pour un poste qui dépense sans budget
+ * (elle n'existe pas en base, son bouton en crée une préremplie).
+ */
+type BudgetTableRow =
+    | { key: string; item: BudgetItemDto; poste: BudgetPosteHistoryDto | undefined }
+    | { key: string; item: null; poste: BudgetPosteHistoryDto };
 
-const emptyDraft: BudgetDraft = {
-    label: "",
-    amount: 0,
-    isActive: true,
-    sortOrder: 0,
-    posteId: null,
-};
+const muted = <span className="text-muted-color">-</span>;
 
 export default function BudgetItemsTable() {
     const accountId = useAccountId();
+    const navigate = useNavigate();
+    const responsiveTableProps = useResponsiveDataTable<BudgetTableRow[]>();
     const [lines, setLines] = useState<BudgetItemDto[]>([]);
+    const [history, setHistory] = useState<BudgetHistoryDto | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
-    const [saving, setSaving] = useState<boolean>(false);
-    const [editingId, setEditingId] = useState<number | "new" | null>(null);
-    const [draft, setDraft] = useState<BudgetDraft>(emptyDraft);
+    const [deletingId, setDeletingId] = useState<number | null>(null);
 
-    const loadBudgetLines = useCallback((): Promise<void> => {
-        setLoading(true);
-        return new BudgetService().getAccountBudgetItems(accountId)
-            .then(setLines)
-            .finally(() => setLoading(false));
+    /** Recharge aussi l'historique : les écarts dépendent du budget qui vient de changer. */
+    const loadBudget = useCallback((): Promise<void> => {
+        const service = new BudgetService();
+        return Promise.all([
+            service.getAccountBudgetItems(accountId).then(setLines),
+            service.getBudgetHistory(accountId).then(setHistory).catch(() => setHistory(null)),
+        ]).then(() => undefined);
     }, [accountId]);
 
     useEffect(() => {
-        // Chargement des lignes de budget du compte (état piloté par l'API).
+        // Chargement des lignes de budget et de l'historique du compte (état piloté par l'API).
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        void loadBudgetLines();
-    }, [loadBudgetLines]);
+        setLoading(true);
+        void loadBudget().finally(() => setLoading(false));
+    }, [loadBudget]);
 
-    const refreshBudgetLines = (): Promise<void> => {
-        return new BudgetService().getAccountBudgetItems(accountId).then(setLines);
-    };
+    const rows = useMemo((): BudgetTableRow[] => {
+        const posteById = new Map(history?.postes.map((poste) => [poste.posteId, poste]) ?? []);
+        const itemRows: BudgetTableRow[] = lines.map((item) => ({
+            key: `item-${item.id}`,
+            item,
+            poste: item.poste ? posteById.get(item.poste.id) : undefined,
+        }));
+        const noBudgetRows: BudgetTableRow[] = (history?.postes ?? [])
+            .filter((poste) => poste.insight === "noBudget")
+            .map((poste) => ({ key: `poste-${poste.posteId}`, item: null, poste }));
 
-    const startCreate = (): void => {
-        const nextSortOrder = lines.reduce((max, line) => Math.max(max, line.sortOrder), 0) + 1;
-        setEditingId("new");
-        setDraft({ ...emptyDraft, sortOrder: nextSortOrder });
-    };
-
-    const startEdit = (line: BudgetItemDto): void => {
-        setEditingId(line.id);
-        setDraft({
-            label: line.label,
-            amount: Number(line.amount ?? 0),
-            isActive: line.isActive,
-            sortOrder: line.sortOrder,
-            posteId: line.poste?.id ?? null,
-        });
-    };
-
-    const cancelEdit = (): void => {
-        setEditingId(null);
-        setDraft(emptyDraft);
-    };
-
-    const saveDraft = async (): Promise<void> => {
-        if (draft.label.trim().length === 0) {
-            return;
-        }
-
-        const payload: SaveBudgetItemPayload = {
-            label: draft.label.trim(),
-            amount: Number(draft.amount ?? 0),
-            isActive: draft.isActive,
-            sortOrder: Number(draft.sortOrder ?? 0),
-            posteId: draft.posteId,
-        };
-
-        setSaving(true);
-        try {
-            const service = new BudgetService();
-            if (editingId === "new") {
-                await service.createAccountBudgetItem(accountId, payload);
-            } else if (typeof editingId === "number") {
-                await service.updateAccountBudgetItem(accountId, editingId, payload);
-            }
-
-            await refreshBudgetLines();
-            cancelEdit();
-        } finally {
-            setSaving(false);
-        }
-    };
+        return [...itemRows, ...noBudgetRows];
+    }, [lines, history]);
 
     const deleteLine = async (line: BudgetItemDto): Promise<void> => {
-        setSaving(true);
+        setDeletingId(line.id);
         try {
             await new BudgetService().deleteAccountBudgetItem(accountId, line.id);
-            await refreshBudgetLines();
-            if (editingId === line.id) {
-                cancelEdit();
-            }
+            await loadBudget();
         } finally {
-            setSaving(false);
+            setDeletingId(null);
         }
     };
 
@@ -128,150 +83,85 @@ export default function BudgetItemsTable() {
         });
     };
 
+    /** Création préremplie : la moyenne arrondie à 10 €, en dépense. L'utilisateur la valide ou la corrige. */
+    const addBudgetLineFor = (poste: BudgetPosteHistoryDto): void => {
+        const prefill = new URLSearchParams({
+            posteId: String(poste.posteId),
+            amount: String(-Math.round(poste.monthlyAverage / 10) * 10),
+            label: poste.posteLabel,
+        });
+        navigate(`new?${prefill}`);
+    };
+
+    const dialogContext: BudgetItemDialogContext = { lines, history, refresh: loadBudget };
+
     return (
         <>
             <ConfirmDialog />
-            <div className="flex justify-end mb-3">
-                <AddButton
-                    showLabel
-                    onClick={startCreate}
-                    disabled={saving || loading || editingId !== null}
-                />
+            {/* Le dialogue de modification a besoin des lignes chargées pour retrouver la sienne. */}
+            {!loading && <Outlet context={dialogContext} />}
+            <div className="flex justify-end mb-6">
+                <AddButton showLabel label="Ajouter une ligne" onClick={() => navigate("new")} disabled={loading} />
             </div>
 
-            {loading && (
-                <div className="flex justify-center p-12">
-                    <ProgressSpinner />
-                </div>
-            )}
-
-            {!loading && (lines.length > 0 || editingId === "new") && (
-                <div className="overflow-x-auto">
-                    <table className="w-full border-collapse" style={{ borderSpacing: 0 }}>
-                        <thead>
-                            <tr className="bg-surface-100">
-                                <th className="text-left p-2 border border-surface">Poste</th>
-                                <th className="text-left p-2 border border-surface">Libellé</th>
-                                <th className="text-right p-2 border border-surface">Montant</th>
-                                <th className="text-center p-2 border border-surface">Actif</th>
-                                <th className="text-right p-2 border border-surface">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {editingId === "new" && (
-                                <tr>
-                                    <td className="p-2 border border-surface">
-                                        <AccountLinePosteDropdown
-                                            accountId={accountId}
-                                            value={draft.posteId}
-                                            onChange={(e) => setDraft((previous) => ({ ...previous, posteId: (e.value as number | null) ?? null }))}
-                                            showClear
-                                            className="w-full"
-                                        />
-                                    </td>
-                                    <td className="p-2 border border-surface">
-                                        <InputText
-                                            value={draft.label}
-                                            onChange={(e) => setDraft((previous) => ({ ...previous, label: e.target.value }))}
-                                            className="w-full"
-                                        />
-                                    </td>
-                                    <td className="p-2 border border-surface text-right">
-                                        <InputNumber
-                                            value={draft.amount}
-                                            onValueChange={(e) => setDraft((previous) => ({ ...previous, amount: e.value ?? 0 }))}
-                                            mode="currency"
-                                            currency="EUR"
-                                            locale="fr-FR"
-                                            className="w-full"
-                                            inputMode="numeric" // Nécessaire pour téléphone - signe "-"
-                                        />
-                                    </td>
-                                    <td className="text-center p-2 border border-surface">
-                                        <InputSwitch
-                                            checked={draft.isActive}
-                                            onChange={(e) => setDraft((previous) => ({ ...previous, isActive: e.value }))}
-                                        />
-                                    </td>
-                                    <td className="text-right p-2 border border-surface">
-                                        <div className="flex justify-end gap-2">
-                                            <ConfirmButton onClick={() => void saveDraft()} disabled={saving} />
-                                            <CancelButton onClick={cancelEdit} disabled={saving} />
-                                        </div>
-                                    </td>
-                                </tr>
+            <DataTable<BudgetTableRow[]>
+                value={rows}
+                loading={loading}
+                size="small"
+                dataKey="key"
+                emptyMessage="Aucune ligne de budget."
+                rowClassName={(row: BudgetTableRow) => (row.item && !row.item.isActive ? "opacity-60" : "")}
+                {...responsiveTableProps}
+            >
+                <Column
+                    header="Poste"
+                    body={(row: BudgetTableRow) => {
+                        const poste = row.item ? row.item.poste : { label: row.poste.posteLabel, color: row.poste.posteColor };
+                        return poste ? <ColoredLabel data={poste} /> : <span className="text-muted-color">Sans poste</span>;
+                    }}
+                />
+                <Column header="Libellé" body={(row: BudgetTableRow) => row.item?.label ?? muted} />
+                <Column
+                    header="Montant"
+                    align="right"
+                    body={(row: BudgetTableRow) => (row.item ? toMonetaryAmount(row.item.amount) : muted)}
+                />
+                <Column
+                    header={`Moyenne réelle (${history?.monthCount ?? 12} mois)`}
+                    align="right"
+                    body={(row: BudgetTableRow) => (row.poste ? <BudgetPosteAverage poste={row.poste} /> : muted)}
+                />
+                <Column
+                    header="Actif"
+                    align="center"
+                    body={(row: BudgetTableRow) => (row.item ? <BooleanIcon value={row.item.isActive} /> : null)}
+                />
+                <Column
+                    header=""
+                    align="right"
+                    body={(row: BudgetTableRow) => (
+                        <div className="flex justify-end gap-2">
+                            {row.item ? (
+                                <>
+                                    <EditButton
+                                        label="Modifier la ligne de budget"
+                                        onClick={() => navigate(String(row.item.id))}
+                                        disabled={deletingId !== null}
+                                    />
+                                    <DeleteButton
+                                        label="Supprimer la ligne de budget"
+                                        onClick={() => confirmDeleteLine(row.item)}
+                                        loading={deletingId === row.item.id}
+                                        disabled={deletingId !== null}
+                                    />
+                                </>
+                            ) : (
+                                <AddButton label={`Ajouter une ligne de budget ${row.poste.posteLabel}`} onClick={() => addBudgetLineFor(row.poste)} />
                             )}
-
-                            {lines.map((line) => (
-                                <tr key={line.id} className={!line.isActive ? "opacity-60" : undefined}>
-                                    <td className="p-2 border border-surface">
-                                        {editingId === line.id ? (
-                                            <AccountLinePosteDropdown
-                                                accountId={accountId}
-                                                value={draft.posteId}
-                                                onChange={(e) => setDraft((previous) => ({ ...previous, posteId: (e.value as number | null) ?? null }))}
-                                                showClear
-                                                className="w-full"
-                                            />
-                                        ) : (
-                                            line.poste ? <ColoredLabel data={line.poste} /> : <span className="text-surface-500">Sans poste</span>
-                                        )}
-                                    </td>
-                                    <td className="p-2 border border-surface">
-                                        {editingId === line.id ? (
-                                            <InputText
-                                                value={draft.label}
-                                                onChange={(e) => setDraft((previous) => ({ ...previous, label: e.target.value }))}
-                                                className="w-full"
-                                            />
-                                        ) : line.label}
-                                    </td>
-                                    <td className="text-right p-2 border border-surface">
-                                        {editingId === line.id ? (
-                                            <InputNumber
-                                                value={draft.amount}
-                                                onValueChange={(e) => setDraft((previous) => ({ ...previous, amount: e.value ?? 0 }))}
-                                                mode="currency"
-                                                currency="EUR"
-                                                locale="fr-FR"
-                                                className="w-full"
-                                                inputMode="numeric" // Nécessaire pour téléphone - signe "-"
-                                            />
-                                        ) : toMonetaryAmount(line.amount)}
-                                    </td>
-                                    <td className="text-center p-2 border border-surface">
-                                        {editingId === line.id ? (
-                                            <InputSwitch
-                                                checked={draft.isActive}
-                                                onChange={(e) => setDraft((previous) => ({ ...previous, isActive: e.value }))}
-                                            />
-                                        ) :
-                                            <BooleanIcon value={line.isActive} />
-                                        }
-                                    </td>
-                                    <td className="text-right p-2 border border-surface">
-                                        {editingId === line.id ? (
-                                            <div className="flex justify-end gap-2">
-                                                <ConfirmButton onClick={() => void saveDraft()} disabled={saving} />
-                                                <CancelButton onClick={cancelEdit} disabled={saving} />
-                                            </div>
-                                        ) : (
-                                            <div className="flex justify-end gap-2">
-                                                <EditButton onClick={() => startEdit(line)} disabled={saving || editingId !== null} />
-                                                <DeleteButton onClick={() => confirmDeleteLine(line)} disabled={saving || editingId !== null} />
-                                            </div>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            )}
-
-            {!loading && lines.length === 0 && editingId !== "new" && (
-                <div className="text-surface-500">Aucune ligne de budget.</div>
-            )}
+                        </div>
+                    )}
+                />
+            </DataTable>
         </>
     );
 }

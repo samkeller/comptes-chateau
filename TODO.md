@@ -11,7 +11,6 @@ Project Description
 - [ ] Ajouter cache frontend (kanban, stocks, accountLines) - données qui changent peu ou batch quotidien. (node-cache obsolète ???)  
 - [ ] Cache des notifications côté serveur (courte durée) : chaque GET /notifications recalcule `DashboardService.getOverview` pour tous les comptes (+ stocks, jobs). Côté front c'est réglé : la cloche garde ses données 60 s (`notificationStore.ts`). Peu gênant tant qu'il y a peu d'utilisateurs.  
 - [ ] [MEDIUM] Utiliser `useResponsiveDataTable` dans les datatables restantes : `MonthlyPosteTable`, `AccountBook` et `AccountChecks` (pour ces deux dernières, voir TODO_agent.md)
-- [ ] [LOW] Passer `BudgetItemsTable.tsx` du `<table>` HTML à une `DataTable`, comme le reste de l'application (boutons et confirmation déjà aux normes)  
 - [ ] [LOW] Ajout Ctrl+Click sur liens pour qu'ils s'ouvrent dans un nouvel onglet (recherche react router)
 - [ ] [LOW] /shared - simplifier les exports pour permettre de n'importe que le type voulu et non pas tout depuis '@chocosous/shared' (nécessaire ?) 
 - [ ] [MEDIUM] Ajouter graphique d'ensoillement pour visualiser le temps qui avance et que le soleil progresse

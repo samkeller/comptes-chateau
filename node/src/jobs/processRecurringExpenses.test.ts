@@ -3,6 +3,7 @@ import { TEST_ACCOUNT_ID, fixtures, testDataSource } from "../tests/testDbSetup"
 import { processRecurringExpenses } from "./processRecurringExpenses"
 import { JobExecutionLog } from "../modules/core/entities/JobExecutionLog";
 import { RecurringExpense, RecurringExpenseFrequency } from "../modules/accounts/entities/RecurringExpense";
+import { AccountLine, AccountLineSource } from "../modules/accounts/entities/AccountLine";
 
 
 describe("processRecurringExpenses", () => {
@@ -50,6 +51,19 @@ describe("processRecurringExpenses", () => {
         const lastLog = await getLastLog();
         // Deux inserts (pour un la date n'est pas passée)
         expect(lastLog?.message).toBe(`Successfully created 2 accounting lines from recurring expenses`);
+    });
+
+    it("links each generated operation to its recurring expense", async () => {
+        const [loyer] = await fixtures.recurringExpenses.createEach([
+            { accountId: TEST_ACCOUNT_ID, label: "Loyer", solde: -850.00, nextOccurrence: new Date() },
+        ]);
+
+        const { createdAccountLines } = await processRecurringExpenses(testDataSource.manager, new Date());
+
+        expect(createdAccountLines).toHaveLength(1);
+        const line = await testDataSource.getRepository(AccountLine).findOneByOrFail({ id: createdAccountLines[0]!.id });
+        expect(line.recurringExpenseId).toBe(loyer!.id);
+        expect(line.source).toBe(AccountLineSource.SYSTEM);
     });
 
 

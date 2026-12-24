@@ -18,6 +18,7 @@ import BudgetOverview from "@/pages/budget/budgetOverview/BudgetOverview";
 import RecurringExpenses from "@/pages/budget/recurringExpenses/RecurringExpenses";
 import AddRecurringExpenseDialog from "@/pages/budget/recurringExpenses/AddRecurringExpenseDialog";
 import BudgetItemsTable from "@/pages/budget/BudgetItemsTable";
+import BudgetItemDialog from "@/pages/budget/BudgetItemDialog";
 import ProtectedLayout from "./ProtectedLayout";
 import { routePaths } from "./routePaths";
 import StocksPage from "@/pages/stocks/StocksPage";
@@ -88,6 +89,12 @@ const router = createBrowserRouter([
               {
                 path: "budgetLines",
                 element: <BudgetItemsTable />,
+                children: [
+                  {
+                    path: ":budgetItemId",
+                    element: <BudgetItemDialog />,
+                  }
+                ]
               },
             ]
           },

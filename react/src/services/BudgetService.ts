@@ -1,6 +1,6 @@
 import axios from "axios";
 import BaseService from "./BaseService";
-import type { BudgetItemDto, SaveBudgetItemPayload, UnifiedBudgetLine } from "@chocosous/shared";
+import type { BudgetHistoryDto, BudgetItemDto, SaveBudgetItemPayload, UnifiedBudgetLine } from "@chocosous/shared";
 import { showGlobalToast } from "./GlobalToast";
 
 class BudgetService extends BaseService {
@@ -36,6 +36,11 @@ class BudgetService extends BaseService {
      */
     getUnifiedBudget(accountId: number): Promise<UnifiedBudgetLine[]> {
         return axios.get(`${this.apiUrl}/accounts/${accountId}/budget/unified`).then((response) => response.data);
+    }
+
+    /** Budget de chaque poste comparé aux dépenses des 12 derniers mois complets, avec les indices à montrer. */
+    getBudgetHistory(accountId: number): Promise<BudgetHistoryDto> {
+        return axios.get(`${this.apiUrl}/accounts/${accountId}/budget/history`).then((response) => response.data);
     }
 }
 
