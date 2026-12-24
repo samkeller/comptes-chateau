@@ -42,6 +42,7 @@ export async function processRecurringExpenses(
         nature: expense.nature,
         poste: expense.poste,
         source: AccountLineSource.SYSTEM,
+        recurringExpenseId: expense.id,
         dateOperation: currentDate,
         dateValeur: null,
         accountId: expense.accountId,
