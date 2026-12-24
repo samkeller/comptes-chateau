@@ -1,3 +1,4 @@
+import { budgetInsightsDemo } from "./budgetInsightsDemo";
 import { notificationsDemo } from "./notificationsDemo";
 import type { Scenario } from "./Scenario";
 
@@ -7,4 +8,5 @@ import type { Scenario } from "./Scenario";
  */
 export const scenarios: Scenario[] = [
     notificationsDemo,
+    budgetInsightsDemo,
 ];
