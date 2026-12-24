@@ -674,6 +674,59 @@ export default class AccountLineService {
             .getRawMany();
     }
 
+    /**
+     * Débits et crédits par mois et par poste, sur [from, toExclusive[.
+     * Les opérations sans poste sont ignorées.
+     */
+    async getMonthlyFlowsByPoste(accountId: number, from: Date, toExclusive: Date): Promise<Array<{
+        posteId: number;
+        posteLabel: string;
+        posteColor: string;
+        year: number;
+        month: number;
+        debit: number;
+        credit: number;
+    }>> {
+        const rows = await this.accountLineRepo
+            .createQueryBuilder("line")
+            .innerJoin("line.poste", "poste")
+            .select("poste.id", "posteId")
+            .addSelect("poste.label", "posteLabel")
+            .addSelect("poste.color", "posteColor")
+            .addSelect("EXTRACT(YEAR FROM line.dateOperation)", "year")
+            .addSelect("EXTRACT(MONTH FROM line.dateOperation)", "month")
+            .addSelect("COALESCE(SUM(line.debit), 0)", "debit")
+            .addSelect("COALESCE(SUM(line.credit), 0)", "credit")
+            .where("line.account_id = :accountId", { accountId })
+            .andWhere("line.dateOperation >= :from", { from })
+            .andWhere("line.dateOperation < :toExclusive", { toExclusive })
+            .groupBy("poste.id")
+            .addGroupBy("poste.label")
+            .addGroupBy("poste.color")
+            .addGroupBy("year")
+            .addGroupBy("month")
+            .getRawMany<{ posteId: number; posteLabel: string; posteColor: string; year: string; month: string; debit: string; credit: string }>();
+
+        return rows.map((row) => ({
+            ...row,
+            year: Number(row.year),
+            month: Number(row.month),
+            debit: Number(row.debit),
+            credit: Number(row.credit),
+        }));
+    }
+
+    /** Date de la plus ancienne opération du compte, ou null s'il n'en a aucune. */
+    async getFirstOperationDate(accountId: number): Promise<Date | null> {
+        const row = await this.accountLineRepo
+            .createQueryBuilder("line")
+            .select("MIN(line.dateOperation)", "firstDate")
+            .where("line.account_id = :accountId", { accountId })
+            .getRawOne<{ firstDate: string | Date | null }>();
+
+        return row?.firstDate ? new Date(row.firstDate) : null;
+    }
+
     async getMonthlyByPosteRaw(
         fromMonth: Date,
         toMonth: Date,

@@ -73,4 +73,52 @@ describe("BudgetService", () => {
         expect(byPoste.get(courses.id)?.amount).toBeCloseTo(510);
         expect(byPoste.has(finances.id)).toBe(false);
     });
+
+    describe("getBudgetHistory", () => {
+        const now = new Date(2026, 11, 24);
+
+        const monthlyDebits = async (posteId: number, label: string, debit: number, monthCount: number) => {
+            for (let index = 0; index < monthCount; index++) {
+                await fixtures.accountLines.create({
+                    accountId: TEST_ACCOUNT_ID, posteId, label, debit,
+                    dateOperation: new Date(2026, 10 - index, 10),
+                });
+            }
+        };
+
+        it("compares each poste to the last 12 complete months and flags the clear gaps", async () => {
+            const accountId = TEST_ACCOUNT_ID;
+            const courses = await fixtures.postes.create({ accountId, label: "Courses" });
+            const sante = await fixtures.postes.create({ accountId, label: "Santé" });
+            const loyer = await fixtures.postes.create({ accountId, label: "Loyer" });
+            await fixtures.budgetItems.create({ accountId, posteId: courses.id, label: "Courses", amount: -300, sortOrder: 1 });
+            await fixtures.recurringExpenses.create({ accountId, posteId: loyer.id, label: "Loyer", solde: -800, nextOccurrence: now });
+            await monthlyDebits(courses.id, "Supermarché", 450, 12);
+            await monthlyDebits(sante.id, "Pharmacie", 60, 12);
+            await monthlyDebits(loyer.id, "Loyer", 800, 12);
+            // Le mois en cours n'est pas terminé : il ne compte pas.
+            await fixtures.accountLines.create({ accountId, posteId: courses.id, label: "Supermarché", debit: 5000, dateOperation: new Date(2026, 11, 2) });
+
+            const history = await new BudgetService(testDataSource.manager).getBudgetHistory(accountId, now);
+
+            expect(history).toMatchObject({ periodStart: "2025-12-01", periodEnd: "2026-11-30", monthCount: 12 });
+            expect(history.postes).toEqual([
+                expect.objectContaining({ posteLabel: "Courses", plannedMonthly: 300, actualTotal: 5400, monthlyAverage: 450, activeMonths: 12, insight: "overBudget" }),
+                expect.objectContaining({ posteLabel: "Loyer", plannedMonthly: 800, insight: null }),
+                expect.objectContaining({ posteLabel: "Santé", plannedMonthly: 0, actualTotal: 720, insight: "noBudget" }),
+            ]);
+        });
+
+        it("starts the period at the first operation of a recent account", async () => {
+            const accountId = TEST_ACCOUNT_ID;
+            const epargne = await fixtures.postes.create({ accountId, label: "Épargne" });
+            await fixtures.budgetItems.create({ accountId, posteId: epargne.id, label: "Épargne", amount: -100, sortOrder: 1 });
+            await monthlyDebits(epargne.id, "Virement", 100, 4);
+
+            const history = await new BudgetService(testDataSource.manager).getBudgetHistory(accountId, now);
+
+            expect(history).toMatchObject({ periodStart: "2026-08-01", monthCount: 4 });
+            expect(history.postes[0]).toMatchObject({ actualTotal: 400, insight: null });
+        });
+    });
 });

@@ -19,6 +19,13 @@ BudgetRoutes.get("/unified", async (req: Request, res: Response) => {
     res.json(lines);
 });
 
+/** Budget de chaque poste comparé aux dépenses des 12 derniers mois complets, avec les indices à montrer. */
+BudgetRoutes.get("/history", async (req: Request, res: Response) => {
+    const accountId = getAccountIdFromParams(req.params);
+    const history = await budgetService.getBudgetHistory(accountId);
+    res.json(history);
+});
+
 BudgetRoutes.post("/", validateBody(SaveBudgetItemSchema), async (req: Request, res: Response) => {
     const accountId = getAccountIdFromParams(req.params);
     const created = await budgetService.create(req.body, accountId);

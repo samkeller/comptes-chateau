@@ -7,7 +7,7 @@ export { SavePosteSchema } from "./AccountLinePosteDtos";
 export type { SavePostePayload, AccountLinePosteDto } from "./AccountLinePosteDtos";
 
 export { SaveBudgetItemSchema } from "./BudgetDtos";
-export type { SaveBudgetItemPayload, BudgetPosteDto, BudgetItemDto, UnifiedBudgetLine } from "./BudgetDtos";
+export type { SaveBudgetItemPayload, BudgetPosteDto, BudgetItemDto, UnifiedBudgetLine, BudgetInsightKind, BudgetPosteHistoryDto, BudgetHistoryDto } from "./BudgetDtos";
 
 export {
     SaveOperationSchema,
