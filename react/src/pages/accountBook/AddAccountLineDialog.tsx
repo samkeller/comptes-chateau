@@ -19,7 +19,7 @@ import { generatePath, useNavigate, useOutletContext, useParams } from "react-ro
 import { routePaths } from "@/routes/routePaths";
 import Optional from "@/components/atoms/form/Optional";
 import OperationLabelAutocomplete from "./atoms/OperationLabelAutocomplete";
-import SignedAmountField from "./molecules/SignedAmountField";
+import SignedAmountField from "@/components/atoms/form/SignedAmountField";
 
 const accountService = new AccountService();
 const accountLineService = new AccountLineService()
