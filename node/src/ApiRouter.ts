@@ -13,6 +13,8 @@ import EventStreamRoutes from "./modules/core/controllers/EventStreamController"
 import BanquePostaleRoutes from "./modules/externals/controllers/BanquePostaleController";
 import NoteRoutes from "./modules/notes/controllers/NoteController";
 import NotificationRoutes from "./modules/notifications/controllers/NotificationController";
+import PushRoutes from "./modules/push/controllers/PushController";
+import SeerrRoutes from "./modules/seerr/controllers/SeerrController";
 
 const ApiRouter = Router()
 
@@ -33,5 +35,7 @@ ApiRouter.use('/jobs', JobRoutes)
 ApiRouter.use('/categorization', AccountLineCategorizationRoutes)
 ApiRouter.use('/events', EventStreamRoutes)
 ApiRouter.use('/externals/banque-postale', BanquePostaleRoutes);
+ApiRouter.use('/push', PushRoutes);
+ApiRouter.use('/seerr', SeerrRoutes);
 
 export default ApiRouter

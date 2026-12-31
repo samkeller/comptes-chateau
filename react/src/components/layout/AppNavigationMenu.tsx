@@ -25,7 +25,8 @@ type NavKey =
     | "stocks"
     | "kanban"
     | "notes"
-    | "xp-leaderboard";
+    | "xp-leaderboard"
+    | "seerr";
 
 interface NavHandle {
     navKey?: NavKey;
@@ -175,6 +176,12 @@ export default function AppNavigationMenu({
     ];
 
     const endItems: MenuItem[] = [
+        {
+            label: "Seerr",
+            icon: "pi pi-video",
+            className: itemClassName("seerr"),
+            command: () => navigateTo(routePaths.seerr)
+        },
         {
             label: "Stocks",
             icon: "pi pi-box",

@@ -9,7 +9,8 @@ export type NotificationTarget =
     | { kind: "stocks" }
     | { kind: "accountDashboard"; accountId: number }
     | { kind: "accountChecks"; accountId: number }
-    | { kind: "budgetOverview"; accountId: number };
+    | { kind: "budgetOverview"; accountId: number }
+    | { kind: "seerr" };
 
 export interface NotificationDto {
     /**

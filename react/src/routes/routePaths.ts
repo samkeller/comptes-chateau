@@ -35,4 +35,5 @@ export const routePaths = {
         index: "/stocks",
     },
     xpLeaderboard: "/xpLeaderboard",
+    seerr: "/seerr",
 } as const;

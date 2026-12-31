@@ -5,6 +5,7 @@ import { AppDataSource } from './db/dataSource';
 import { errorMiddleware } from './modules/core/middlewares/errorMiddleware';
 
 import AuthRoutes from './modules/core/controllers/AuthController';
+import SeerrWebhookRoutes from './modules/seerr/controllers/SeerrWebhookController';
 import morgan from 'morgan';
 import cors from 'cors';
 import 'dotenv/config';
@@ -33,6 +34,7 @@ AppDataSource.initialize().then(() => {
                     "'self'",
                     "data:",
                     "https://images.openfoodfacts.org",
+                    "https://image.tmdb.org",
                 ],
             },
         },
@@ -56,6 +58,7 @@ AppDataSource.initialize().then(() => {
     });
 
     routes.use("/api/auth", AuthRoutes) // Avant -> Non protégé
+    routes.use("/api/seerr", SeerrWebhookRoutes) // Avant -> Token, pas session
     routes.use("/api", ApiRouter)
 
     app.use(routes)
