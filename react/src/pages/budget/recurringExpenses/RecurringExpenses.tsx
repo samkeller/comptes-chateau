@@ -42,7 +42,7 @@ export default function RecurringExpenses() {
 
     const handleSkip = (event: React.MouseEvent, expense: RecurringExpense) => {
         confirmPopup({
-            target: event.currentTarget,
+            target: event.currentTarget as HTMLElement,
             message: `Sauter la prochaine occurrence de « ${expense.label} » ?`,
             icon: 'pi pi-forward',
             acceptLabel: 'Sauter',

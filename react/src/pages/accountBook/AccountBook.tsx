@@ -5,7 +5,8 @@ import { Column, ColumnFilterElementTemplateOptions } from "primereact/column"
 import { Card } from "primereact/card"
 import { AddButton } from "@/components/atoms/actions/ActionButtons"
 import { InputText } from "primereact/inputtext"
-import { Calendar, CalendarChangeEvent } from "primereact/calendar"
+import { Calendar } from "primereact/calendar"
+import type { FormEvent, Nullable } from "primereact/ts-helpers"
 import AccountLineNatureDropdown from "../../components/atoms/accountLine/AccountLineNatureDropdown";
 import AccountLinePosteDropdown from "../../components/atoms/accountLine/AccountLinePosteDropdown";
 import { PageTemplate } from "../PageTemplate"
@@ -24,20 +25,16 @@ import { generatePath, Outlet, useNavigate } from "react-router-dom"
 import { routePaths } from "@/routes/routePaths"
 
 function DateRangeFilter({ options }: { options: ColumnFilterElementTemplateOptions }) {
-    const [localValue, setLocalValue] = useState<Date | Date[] | null>(options.value);
+    const [localValue, setLocalValue] = useState<Nullable<(Date | null)[]>>(options.value);
 
     useEffect(() => { setLocalValue(options.value); }, [options.value]);
 
-    const handleChange = (e: CalendarChangeEvent) => {
+    const handleChange = (e: FormEvent<(Date | null)[]>) => {
         const v = e.value;
-        setLocalValue(v as Date | Date[] | null);
+        setLocalValue(v);
 
         if (Array.isArray(v) && v[0] instanceof Date && v[1] instanceof Date) {
             options.filterApplyCallback(v);
-            return;
-        }
-        if (v instanceof Date) {
-            options.filterApplyCallback([v, v]);
             return;
         }
         if (v == null) {
