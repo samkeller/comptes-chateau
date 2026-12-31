@@ -26,11 +26,11 @@ export default function RecurringExpenses() {
     const { isMobile } = useScreen();
     const [labelSortOrder, setLabelSortOrder] = useState<SortOrder>(null);
     const showGlobalToast = useGlobalToast();
+    const recurringExpenseService = new RecurringExpenseService();
     const jobService = new JobService()
 
     const loadRecurringExpenses = useCallback(async () => {
-        const service = new RecurringExpenseService()
-        const expenses = await service.getAccountRecurringExpenses(accountId)
+        const expenses = await recurringExpenseService.getAccountRecurringExpenses(accountId)
         setRecurringExpenses(expenses)
     }, [accountId])
 
@@ -48,13 +48,18 @@ export default function RecurringExpenses() {
             acceptLabel: 'Sauter',
             rejectLabel: 'Annuler',
             accept: () => {
-                const service = new RecurringExpenseService();
-                service.skipNextOccurrence(accountId, expense.id).then(() => {
+                recurringExpenseService.skipNextOccurrence(accountId, expense.id).then(() => {
                     loadRecurringExpenses();
                     showGlobalToast({
                         severity: 'success',
                         summary: 'Occurrence sautée',
                         detail: `La prochaine occurrence de « ${expense.label} » a été avancée.`
+                    });
+                }).catch(() => {
+                    showGlobalToast({
+                        severity: 'error',
+                        summary: 'Erreur',
+                        detail: `Impossible de sauter l'occurrence de « ${expense.label} ».`
                     });
                 });
             }

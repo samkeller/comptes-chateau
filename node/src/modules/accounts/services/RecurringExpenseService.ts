@@ -83,10 +83,7 @@ export default class RecurringExpenseService {
             relations: ['nature', 'poste']
         });
         expense.nextOccurrence = computeNextOccurrence(new Date(expense.nextOccurrence), expense.frequency);
-        return this.recurringExpenseRepo.save({
-            ...expense,
-            nextOccurrence: normalizeApiDateInput(expense.nextOccurrence) ?? undefined,
-        });
+        return this.recurringExpenseRepo.save(expense);
     }
 
     /**
