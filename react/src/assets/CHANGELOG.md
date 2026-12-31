@@ -195,3 +195,13 @@
 ### Fixes
 - Export CSV : ajout de la ligne d'en-têtes de colonnes, manquante jusqu'ici
 - Calendrier : espacement entre le mois et l'année dans l'en-tête du sélecteur de date
+
+## [1.4.0 - 31/12/2026]
+
+### Added
+- Nouvelle page Seerr : suivi des demandes de films et séries (statut, affiche, date de mise à jour)
+- Webhook Seerr : l'état des demandes se met à jour automatiquement depuis Seerr
+- Notifications push : activez la cloche sur la page Seerr pour être prévenu quand un film ou une série est disponible
+- Préférences push par utilisateur : choisissez quels types de notifications recevoir
+- Import initial : script pour récupérer les demandes existantes depuis Seerr
+- Préparation de la progression des téléchargements (données reçues depuis le homelab)
