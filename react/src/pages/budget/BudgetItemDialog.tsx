@@ -108,6 +108,7 @@ function BudgetItemForm({ editedLine }: { editedLine: BudgetItemDto | null }) {
             size="md"
             header={editedLine ? "Modifier la ligne de budget" : "Ajouter une ligne de budget"}
             footer={footer}
+            backToClose={false}
             onHide={hideDialog}
         >
             <div className="flex flex-col gap-8 pt-5">

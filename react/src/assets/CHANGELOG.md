@@ -190,6 +190,7 @@
 - Opérations : export CSV avec filtres actifs (« Exporter ») ou sans filtres (« Tout exporter »), noms de fichiers différenciés
 - Opérations : filtre montant par plage min/max, les deux facultatifs
 - Dépenses récurrentes : possibilité de sauter la prochaine occurrence (l'opération a déjà été saisie manuellement)
+- PWA : le bouton retour du mobile ferme les dialogues ouverts au lieu de quitter la page
 
 ### Fixes
 - Export CSV : ajout de la ligne d'en-têtes de colonnes, manquante jusqu'ici

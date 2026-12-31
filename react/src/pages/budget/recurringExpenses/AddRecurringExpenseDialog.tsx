@@ -122,7 +122,7 @@ export default function AddRecurringExpenseDialog() {
     </div>
 
     if (loading) {
-        return <AppDialog visible size="md" header="Chargement..." onHide={hideDialog}>
+        return <AppDialog visible size="md" header="Chargement..." onHide={hideDialog} backToClose={false}>
             <div>Chargement des options...</div>
         </AppDialog>
     }
@@ -133,6 +133,7 @@ export default function AddRecurringExpenseDialog() {
             header={editingExpense?.id ? "Modifier une dépense récurrente" : "Ajouter une dépense récurrente"}
             footer={footer}
             size="md"
+            backToClose={false}
             onHide={() => hideDialog()}
         >
             <div className="flex flex-col gap-8 pt-5">
