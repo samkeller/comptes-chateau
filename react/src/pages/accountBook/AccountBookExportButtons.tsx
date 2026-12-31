@@ -1,16 +1,28 @@
-import { useState } from "react";
-import { Button } from "primereact/button";
+import { useMemo, useState } from "react";
+import { SplitButton } from "primereact/splitbutton";
+import type { MenuItem } from "primereact/menuitem";
 import AccountLineService from "../../services/AccountLineService";
 import { parseDateToDDMMYYYY } from "../../utils/DatesUtils";
 import { useGlobalToast } from "../../context/useGlobalToast";
 import AccountLine from "../../interfaces/AccountLine";
 import { exportToCsv, ExportRow } from "../../utils/ExportUtils";
+import { type DataTableLazyState } from "../../services/tableQuery/DataTableQueryCodec";
 
 interface AccountBookExportButtonsProps {
     accountId: number;
+    lazyState: DataTableLazyState;
 }
 
-export default function AccountBookExportButtons({ accountId }: AccountBookExportButtonsProps) {
+const emptyLazyState: DataTableLazyState = {
+    first: 0,
+    rows: 0,
+    page: 1,
+    sortField: "dateOperation",
+    sortOrder: -1,
+    filters: {},
+};
+
+export default function AccountBookExportButtons({ accountId, lazyState }: AccountBookExportButtonsProps) {
     const [accountingService] = useState(new AccountLineService());
     const [isLoading, setIsLoading] = useState(false);
     const showGlobalToast = useGlobalToast();
@@ -29,13 +41,13 @@ export default function AccountBookExportButtons({ accountId }: AccountBookExpor
         }));
     }
 
-    const exportLines = () => {
+    const doExport = (state: DataTableLazyState, filename: string) => {
         setIsLoading(true);
         accountingService
-            .getAllAccountLinesForExport(accountId)
+            .getAllAccountLinesForExport(accountId, state)
             .then((lines) => {
                 const rows = getExportRows(lines);
-                exportToCsv("operations", rows);
+                exportToCsv(filename, rows);
 
                 showGlobalToast({
                     severity: "success",
@@ -48,17 +60,25 @@ export default function AccountBookExportButtons({ accountId }: AccountBookExpor
             });
     };
 
+    const secondaryItems: MenuItem[] = useMemo(() => [
+        {
+            label: "Tout exporter (sans filtres)",
+            icon: "pi pi-list",
+            command: () => doExport(emptyLazyState, "operations-complet"),
+        },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    ], [accountId]);
+
     return (
-        <>
-            <Button
-                label="Exporter CSV"
-                icon="pi pi-download"
-                outlined
-                severity="secondary"
-                onClick={exportLines}
-                loading={isLoading}
-                disabled={isLoading}
-            />
-        </>
+        <SplitButton
+            label="Exporter"
+            icon="pi pi-download"
+            outlined
+            severity="secondary"
+            onClick={() => doExport(lazyState, "operations")}
+            model={secondaryItems}
+            loading={isLoading}
+            disabled={isLoading}
+        />
     );
 }

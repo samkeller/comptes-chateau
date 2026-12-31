@@ -182,3 +182,14 @@
 
 ### Fixes
 - Dashboard : le budget de chaque poste compte enfin les lignes de budget de dépense ; il n'inclut plus les recettes prévues et ramène les dépenses récurrentes annuelles, trimestrielles ou hebdomadaires à leur montant mensuel
+
+## [1.3.0 - 31/12/2026]
+
+### Added
+- Opérations : les filtres de dates passent en mode plage (du… au…) pour filtrer sur une période, avec possibilité de filtrer sur un seul jour (bouton « Aujourd'hui »)
+- Opérations : export CSV avec filtres actifs (« Exporter ») ou sans filtres (« Tout exporter »), noms de fichiers différenciés
+- Opérations : filtre montant par plage min/max, les deux facultatifs
+
+### Fixes
+- Export CSV : ajout de la ligne d'en-têtes de colonnes, manquante jusqu'ici
+- Calendrier : espacement entre le mois et l'année dans l'en-tête du sélecteur de date

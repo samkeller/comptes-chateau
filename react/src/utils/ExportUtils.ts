@@ -7,9 +7,9 @@ export interface ExportRow {
 export const exportToCsv = (filename: string, data: ExportRow[]) => {
     const dateTime = parseDateToDDMMYYYY(new Date());
     const fullFilename = `${dateTime}-${filename}.csv`;
-    const csvContent = data
-        .map((columns) => Object.values(columns).map(escapeCsvValue).join(";"))
-        .join("\n");
+    const headers = data.length > 0 ? Object.keys(data[0]).map(escapeCsvValue).join(";") : "";
+    const rows = data.map((columns) => Object.values(columns).map(escapeCsvValue).join(";")).join("\n");
+    const csvContent = headers ? `${headers}\n${rows}` : rows;
 
     downloadFile(`\uFEFF${csvContent}`, "text/csv;charset=utf-8;", fullFilename);
 }

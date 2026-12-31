@@ -16,7 +16,7 @@ AccountLineRoutes.get('/lazy', async (req: Request, res: Response) => {
 
 AccountLineRoutes.get('/export', async (req: Request, res: Response) => {
     const accountId = getAccountIdFromParams(req.params);
-    const data = await accountLineService.getAllForExport(accountId);
+    const data = await accountLineService.getAllForExport(req.query, accountId);
     res.json(data);
 });
 

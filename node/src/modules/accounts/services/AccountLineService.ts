@@ -17,9 +17,13 @@ import BanquePostaleService from "../../externals/service/BanquePostaleService";
 import AccountService from "./AccountService";
 import { runInTransaction } from "../../../utils/transaction";
 
-const lazyTableQueryParserOptions = {
+const operationAllowedFields = {
     allowedSortFields: new Set(Object.keys(operationTableQueryConfig.sortHandlers)),
     allowedFilterFields: new Set(Object.keys(operationTableQueryConfig.filterHandlers)),
+};
+
+const lazyTableQueryParserOptions = {
+    ...operationAllowedFields,
     defaultTake: 100,
     maxTake: 200
 };
@@ -577,20 +581,24 @@ export default class AccountLineService {
     }
 
     /**
-     * Retourne toutes les opérations d'un compte pour l'export (CSV...).
-     * @param accountId - Identifiant du compte.
+     * Retourne les opérations d'un compte pour l'export (CSV...), filtrées et triées
+     * selon les mêmes paramètres que la requête lazy (sans pagination).
      */
-    async getAllForExport(accountId: number): Promise<AccountLine[]> {
-        return this.accountLineRepo
+    async getAllForExport(query: ParsedQs, accountId: number): Promise<AccountLine[]> {
+        const parsedQuery = TableQueryParser.parse(query, { ...operationAllowedFields, pagination: false as const });
+
+        const qb = this.accountLineRepo
             .createQueryBuilder("al")
             .leftJoinAndSelect("al.account", "account")
             .leftJoinAndSelect("al.targetAccount", "targetAccount")
             .leftJoinAndSelect("al.nature", "nature")
             .leftJoinAndSelect("al.poste", "poste")
-            .where("al.account_id = :accountId", { accountId })
-            .orderBy("al.dateOperation", "DESC")
-            .addOrderBy("al.id", "DESC")
-            .getMany();
+            .where("al.account_id = :accountId", { accountId });
+
+        TableQueryMapper.applyFilters(qb, parsedQuery.filters, operationTableQueryConfig.filterHandlers);
+        TableQueryMapper.applySort(qb, parsedQuery.sort, operationTableQueryConfig.sortHandlers, operationTableQueryConfig.defaultSort);
+
+        return qb.getMany();
     }
 
     async getCategorizationHistory(): Promise<AccountLine[]> {

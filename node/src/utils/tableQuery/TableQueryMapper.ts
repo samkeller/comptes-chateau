@@ -451,24 +451,31 @@ function applyNumericConstraint(
         }
 
         const [minRaw, maxRaw] = constraint.value;
-        const minValue = Number(minRaw);
-        const maxValue = Number(maxRaw);
-        if (Number.isNaN(minValue) || Number.isNaN(maxValue)) {
-            return;
+        const hasMin = minRaw != null && minRaw !== "";
+        const hasMax = maxRaw != null && maxRaw !== "";
+
+        if (!hasMin && !hasMax) return;
+
+        const addWhere = (sql: string, params: Record<string, number>) =>
+            useOr ? qb.orWhere(sql, params) : qb.andWhere(sql, params);
+
+        if (hasMin && hasMax) {
+            const minValue = Number(minRaw);
+            const maxValue = Number(maxRaw);
+            if (Number.isNaN(minValue) || Number.isNaN(maxValue)) return;
+            addWhere(`${fieldSql} BETWEEN :${paramName}Min AND :${paramName}Max`, {
+                [`${paramName}Min`]: minValue,
+                [`${paramName}Max`]: maxValue
+            });
+        } else if (hasMin) {
+            const minValue = Number(minRaw);
+            if (Number.isNaN(minValue)) return;
+            addWhere(`${fieldSql} >= :${paramName}Min`, { [`${paramName}Min`]: minValue });
+        } else {
+            const maxValue = Number(maxRaw);
+            if (Number.isNaN(maxValue)) return;
+            addWhere(`${fieldSql} <= :${paramName}Max`, { [`${paramName}Max`]: maxValue });
         }
-
-        const sql = `${fieldSql} BETWEEN :${paramName}Min AND :${paramName}Max`;
-        const params = {
-            [`${paramName}Min`]: minValue,
-            [`${paramName}Max`]: maxValue
-        };
-
-        if (useOr) {
-            qb.orWhere(sql, params);
-            return;
-        }
-
-        qb.andWhere(sql, params);
         return;
     }
 
