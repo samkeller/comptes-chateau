@@ -269,6 +269,22 @@ describe("RecurringExpenseService", () => {
         expect(total).toBe(7600);
     });
 
+    it("skipNextOccurrence advances nextOccurrence by one period without creating an operation", async () => {
+        await fixtures.recurringExpenses.create({
+            id: 1,
+            accountId: TEST_ACCOUNT_ID,
+            label: "Loyer",
+            solde: -850,
+            nextOccurrence: new Date("2026-09-15"),
+            frequency: RecurringExpenseFrequency.MONTHLY,
+        });
+
+        await service.skipNextOccurrence(TEST_ACCOUNT_ID, 1);
+
+        const updated = await testDataSource.getRepository(RecurringExpense).findOneByOrFail({ id: 1 });
+        expect(updated.nextOccurrence).toBe("2026-10-15");
+    });
+
     it("[simulateFutureRecurrent()] calculates quarterly occurrences using calendar months", async () => {
         const firstOccurrence = new Date("2026-09-30");
         const horizon = new Date("2027-06-30");

@@ -40,10 +40,40 @@ export default function RecurringExpenses() {
         void loadRecurringExpenses()
     }, [loadRecurringExpenses])
 
+    const handleSkip = (event: React.MouseEvent, expense: RecurringExpense) => {
+        confirmPopup({
+            target: event.currentTarget,
+            message: `Sauter la prochaine occurrence de « ${expense.label} » ?`,
+            icon: 'pi pi-forward',
+            acceptLabel: 'Sauter',
+            rejectLabel: 'Annuler',
+            accept: () => {
+                const service = new RecurringExpenseService();
+                service.skipNextOccurrence(accountId, expense.id).then(() => {
+                    loadRecurringExpenses();
+                    showGlobalToast({
+                        severity: 'success',
+                        summary: 'Occurrence sautée',
+                        detail: `La prochaine occurrence de « ${expense.label} » a été avancée.`
+                    });
+                });
+            }
+        });
+    };
+
     const actionsBody = (data: RecurringExpense) => {
         if (!data) return null
         return (
             <div className="flex">
+                <Button
+                    icon="pi pi-forward"
+                    text rounded
+                    severity="warning"
+                    tooltip="Sauter la prochaine occurrence"
+                    tooltipOptions={{ position: "left" }}
+                    disabled={!data.isActive}
+                    onClick={(e) => handleSkip(e, data)}
+                />
                 <EditButton onClick={() => navigate(`${data.id}`)} />
             </div>
         )
@@ -169,7 +199,7 @@ export default function RecurringExpenses() {
                     <Column
                         header="Actions"
                         body={actionsBody}
-                        style={{ width: '5rem' }}
+                        style={{ width: '7rem' }}
                     />
                 </DataTable>
             </div>

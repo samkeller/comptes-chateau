@@ -41,6 +41,15 @@ class RecurringExpenseService extends BaseService {
             return new RecurringExpense(response.data)
         })
     }
+    
+    /**
+     * Skip the next occurrence of a recurring expense (advance nextOccurrence by one period).
+     */
+    skipNextOccurrence(accountId: number, expenseId: number): Promise<RecurringExpense> {
+        return axios.post(`${this.apiUrl}/accounts/${accountId}/recurring-expenses/${expenseId}/skip`).then(response => {
+            return new RecurringExpense(response.data)
+        })
+    }
 }
 
 export default RecurringExpenseService
