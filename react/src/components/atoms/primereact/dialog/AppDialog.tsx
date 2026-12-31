@@ -1,5 +1,6 @@
 import { Dialog, type DialogProps } from "primereact/dialog";
 import { classNames } from "primereact/utils";
+import { useBackToClose } from "@/hooks/useBackToClose";
 import { useScreen } from "@/hooks/useScreen";
 
 /**
@@ -42,18 +43,24 @@ interface AppDialogProps extends DialogProps {
      * <AppDialog size="md" visible header="Ajouter" onHide={hide}>...</AppDialog>
      */
     size: AppDialogSize;
+    /** Désactiver pour les dialogs routés (Outlet) où back fonctionne déjà via React Router. @default true */
+    backToClose?: boolean;
 }
 
 /**
  * `Dialog` PrimeReact dimensionné selon les gabarits de l'application.
  * Seule source de vérité pour la taille des dialogues : ne pas passer de largeur via `style` ou `className`.
  */
-export default function AppDialog({ size, className, maskClassName, contentClassName, ...props }: AppDialogProps) {
+export default function AppDialog({ size, backToClose = true, className, maskClassName, contentClassName, visible, onHide, ...props }: AppDialogProps) {
     const { isMobile } = useScreen();
     const isExpanded = isMobile && size !== "sm";
 
+    useBackToClose(backToClose ? visible : false, onHide);
+
     return (
         <Dialog
+            visible={visible}
+            onHide={onHide}
             {...props}
             className={classNames(isExpanded ? MOBILE_EXPANDED_CLASSNAME : DESKTOP_SIZE_CLASSNAMES[size], className)}
             maskClassName={classNames(isMobile && MOBILE_MASK_CLASSNAME, maskClassName)}

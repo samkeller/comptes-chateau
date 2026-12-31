@@ -3,7 +3,7 @@ import AccountLineService from "../modules/accounts/services/AccountLineService"
 import RecurringExpenseService from "../modules/accounts/services/RecurringExpenseService";
 import JobExecutionLogService from "../modules/core/services/JobExecutionLogService";
 import { EntityManager } from "typeorm";
-import { addWeeks, addMonths, addYears } from "date-fns";
+import { computeNextOccurrence } from "../modules/accounts/utils/recurringExpenseUtils";
 
 export const RECURRING_EXPENSES_JOB_NAME = 'recurring-expenses-monthly';
 
@@ -53,28 +53,7 @@ export async function processRecurringExpenses(
 
     // 3 - Modifier les recurring_expense pour mettre à jour la prochaine occurrence
     for (const expense of expensesToProcess) {
-        const safeNextOccurrenceDate = new Date(expense.nextOccurrence);
-
-        /**
-         * Attention, on utilise addDays/addWeeks/addMonths/addYears pour calculer la prochaine occurrence
-         * -> Evite les problèmes de safe (month+1 qui créé le 31 septembre qui n'existe pas)
-         */
-        switch (expense.frequency) {
-            case 'weekly':
-                expense.nextOccurrence = addWeeks(safeNextOccurrenceDate, 1);
-                break;
-            case 'monthly':
-                expense.nextOccurrence = addMonths(safeNextOccurrenceDate, 1);
-                break;
-            case 'quarterly':
-                expense.nextOccurrence = addMonths(safeNextOccurrenceDate, 3);
-                break;
-            case 'yearly':
-                expense.nextOccurrence = addYears(safeNextOccurrenceDate, 1);
-                break;
-            default:
-                throw new Error(`Unknown frequency: ${expense.frequency}`);
-        }
+        expense.nextOccurrence = computeNextOccurrence(new Date(expense.nextOccurrence), expense.frequency);
     }
 
     const updatedRecurringExpenses = await recurringExpenseService.saveAll(expensesToProcess);

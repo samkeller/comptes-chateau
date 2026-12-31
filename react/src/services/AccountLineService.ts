@@ -2,7 +2,7 @@ import axios from "axios"
 import AccountLine from "../interfaces/AccountLine"
 import { formatApiDate } from "../utils/DatesUtils"
 import BaseService from "./BaseService"
-import DataTableQueryCodec, { DataTableLazyState } from "./tableQuery/DataTableQueryCodec"
+import DataTableQueryCodec, { type DataTableLazyState } from "./tableQuery/DataTableQueryCodec"
 import { OperationBatchCheckInput, OperationBatchCheckSchema } from "@chocosous/shared"
 
 export interface LazyLoadResponse {
@@ -79,11 +79,14 @@ class AccountLineService extends BaseService {
     }
 
     /**
-     * Get all account lines for a specific account (for export).
+     * Get account lines for export, filtered and sorted like the lazy view (without pagination).
      * @param accountId - The account ID
+     * @param lazyState - Current table state (filters + sort)
      */
-    getAllAccountLinesForExport(accountId: number): Promise<AccountLine[]> {
-        return axios.get(`${this.apiUrl}/accounts/${accountId}/operations/export`).then((response) => {
+    getAllAccountLinesForExport(accountId: number, lazyState: DataTableLazyState): Promise<AccountLine[]> {
+        const requestParams = DataTableQueryCodec.toQueryParams(lazyState, { includePagination: false }).toString();
+        const qs = requestParams ? `?${requestParams}` : "";
+        return axios.get(`${this.apiUrl}/accounts/${accountId}/operations/export${qs}`).then((response) => {
             return response.data.map((value: Partial<AccountLine>) => new AccountLine(value));
         });
     }

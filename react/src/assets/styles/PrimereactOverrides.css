@@ -21,3 +21,7 @@
 .p-component.p-card.light {
         background-color: var(--surface-100) !important;
 }
+
+.p-datepicker-title > .p-datepicker-year.p-link {
+    margin-left: 0.25rem !important;
+}

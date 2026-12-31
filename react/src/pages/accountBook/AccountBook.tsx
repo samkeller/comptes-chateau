@@ -6,6 +6,7 @@ import { Card } from "primereact/card"
 import { AddButton } from "@/components/atoms/actions/ActionButtons"
 import { InputText } from "primereact/inputtext"
 import { Calendar } from "primereact/calendar"
+import type { FormEvent, Nullable } from "primereact/ts-helpers"
 import AccountLineNatureDropdown from "../../components/atoms/accountLine/AccountLineNatureDropdown";
 import AccountLinePosteDropdown from "../../components/atoms/accountLine/AccountLinePosteDropdown";
 import { PageTemplate } from "../PageTemplate"
@@ -19,10 +20,108 @@ import { BooleanIcon } from "../../components/datatableBodys/BooleanIcon"
 import AccountBookExportButtons from "./AccountBookExportButtons"
 import { useAccountId } from "../../hooks/useAccountId"
 import AccountBookActionsBody from "./molecules/AccountBookActionsBody"
-import { InputNumber } from "primereact/inputnumber"
 import { toMonetaryAmount } from "@/utils/NumberUtils"
 import { generatePath, Outlet, useNavigate } from "react-router-dom"
 import { routePaths } from "@/routes/routePaths"
+
+function DateRangeFilter({ options }: { options: ColumnFilterElementTemplateOptions }) {
+    const [localValue, setLocalValue] = useState<Nullable<(Date | null)[]>>(options.value);
+
+    useEffect(() => { setLocalValue(options.value); }, [options.value]);
+
+    const handleChange = (e: FormEvent<(Date | null)[]>) => {
+        const v = e.value;
+        setLocalValue(v);
+
+        if (Array.isArray(v) && v[0] instanceof Date && v[1] instanceof Date) {
+            options.filterApplyCallback(v);
+            return;
+        }
+        if (v == null) {
+            options.filterApplyCallback(null);
+        }
+    };
+
+    const handleHide = () => {
+        const v = localValue;
+        if (Array.isArray(v) && v[0] instanceof Date && !v[1]) {
+            const applied: [Date, Date] = [v[0], v[0]];
+            setLocalValue(applied);
+            options.filterApplyCallback(applied);
+        }
+    };
+
+    return (
+        <Calendar
+            value={localValue}
+            onChange={handleChange}
+            onHide={handleHide}
+            selectionMode="range"
+            hideOnRangeSelection
+            readOnlyInput
+            dateFormat="dd/mm/yy"
+            placeholder="Du… au…"
+            showButtonBar
+            className="w-full"
+        />
+    );
+}
+
+function parseAmount(text: string): number | null {
+    const normalized = text.replace(/\s/g, "").replace(",", ".");
+    if (normalized === "" || normalized === "-") return null;
+    const n = Number(normalized);
+    return Number.isFinite(n) ? n : null;
+}
+
+function formatAmount(value: number | null): string {
+    if (value == null) return "";
+    return value.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+}
+
+function AmountRangeFilter({ options }: { options: ColumnFilterElementTemplateOptions }) {
+    const value = options.value as [number | null, number | null] | null;
+    const [minText, setMinText] = useState(() => formatAmount(value?.[0] ?? null));
+    const [maxText, setMaxText] = useState(() => formatAmount(value?.[1] ?? null));
+
+    useEffect(() => {
+        setMinText(formatAmount(value?.[0] ?? null));
+        setMaxText(formatAmount(value?.[1] ?? null));
+    }, [value]);
+
+    const apply = useCallback(() => {
+        const min = parseAmount(minText);
+        const max = parseAmount(maxText);
+        options.filterApplyCallback(
+            min == null && max == null ? null : [min, max]
+        );
+    }, [minText, maxText, options]);
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === "Enter") apply();
+    };
+
+    return (
+        <div className="flex gap-1 items-center">
+            <InputText
+                value={minText}
+                onChange={(e) => setMinText(e.target.value)}
+                onBlur={apply}
+                onKeyDown={handleKeyDown}
+                placeholder="Min €"
+                className="flex-1 min-w-0"
+            />
+            <InputText
+                value={maxText}
+                onChange={(e) => setMaxText(e.target.value)}
+                onBlur={apply}
+                onKeyDown={handleKeyDown}
+                placeholder="Max €"
+                className="flex-1 min-w-0"
+            />
+        </div>
+    );
+}
 
 const accountLineService = new AccountLineService()
 
@@ -41,12 +140,12 @@ export default function AccountBook() {
         sortField: 'dateOperation',
         sortOrder: -1, // DESC
         filters: {
-            dateValeur: { value: null, matchMode: FilterMatchMode.DATE_IS },
-            dateOperation: { value: null, matchMode: FilterMatchMode.DATE_IS },
+            dateValeur: { value: null, matchMode: FilterMatchMode.BETWEEN },
+            dateOperation: { value: null, matchMode: FilterMatchMode.BETWEEN },
             label: { value: "", matchMode: FilterMatchMode.CONTAINS },
             'nature.id': { value: null, matchMode: FilterMatchMode.EQUALS },
             'poste.id': { value: null, matchMode: FilterMatchMode.EQUALS },
-            amount: { value: "", matchMode: FilterMatchMode.EQUALS },
+            amount: { value: null, matchMode: FilterMatchMode.BETWEEN },
             isChecked: { value: null, matchMode: FilterMatchMode.EQUALS }
         }
     });
@@ -84,7 +183,7 @@ export default function AccountBook() {
             />
             <div className="flex justify-end mb-6">
                 <div className="flex flex-wrap justify-end gap-2">
-                    <AccountBookExportButtons accountId={accountId} />
+                    <AccountBookExportButtons accountId={accountId} lazyState={lazyState} />
                     <AddButton showLabel label="Ajouter une dépense" onClick={() => navigate(generatePath(routePaths.account.accountBookDialog, {
                         accountId: String(accountId),
                         accountLineId: "new",
@@ -139,14 +238,8 @@ export default function AccountBook() {
                         body={(v: AccountLine) => v ? v.displayDateOperation : null}
                         sortable
                         filter
-                        filterElement={(options) => (
-                            <Calendar
-                                value={options.value}
-                                onChange={(e) => options.filterApplyCallback(e.value)}
-                                dateFormat="dd/mm/yy"
-                                className="w-full"
-                            />
-                        )}
+                        showFilterMenu={false}
+                        filterElement={(options) => <DateRangeFilter options={options} />}
                         style={{ maxWidth: "200px" }}
                     ></Column>
                     <Column
@@ -156,14 +249,8 @@ export default function AccountBook() {
                         body={(v: AccountLine) => v ? v.displayDateValeur : null}
                         sortable
                         filter
-                        filterElement={(options) => (
-                            <Calendar
-                                value={options.value}
-                                onChange={(e) => options.filterApplyCallback(e.value)}
-                                dateFormat="dd/mm/yy"
-                                className="w-full"
-                            />
-                        )}
+                        showFilterMenu={false}
+                        filterElement={(options) => <DateRangeFilter options={options} />}
                         style={{ maxWidth: "200px" }}
                     ></Column>
                     <Column
@@ -179,7 +266,6 @@ export default function AccountBook() {
                                 className="w-full"
                             />
                         )}
-                        // TODO: Opérateurs customs less than, greater than, between
                         body={(data: AccountLine) => {
                             return (
                                 <div>
@@ -229,7 +315,6 @@ export default function AccountBook() {
                         body={(data: AccountLine) => data && data.poste ? <ColoredLabel data={data.poste} /> : null}
                         sortable
                         filter
-                        // TODO: Opérateurs customs less than, greater than, between
                         showFilterMenu={false}
                         filterElement={(options: ColumnFilterElementTemplateOptions) => (
                             <AccountLinePosteDropdown
@@ -248,18 +333,9 @@ export default function AccountBook() {
                         sortable
                         body={(data: AccountLine) => toMonetaryAmount(data.total)}
                         filter
-                        filterElement={(options) => (
-                            <InputNumber
-                                value={options.value || null}
-                                onChange={(e) => options.filterApplyCallback(e.value)}
-                                mode="currency"
-                                currency="EUR"
-                                locale="fr-FR"
-                                className="w-full"
-                                inputMode="numeric" // Nécessaire pour téléphone - signe "-"
-                            />
-                        )}
-                        style={{ maxWidth: "200px" }}
+                        showFilterMenu={false}
+                        filterElement={(options: ColumnFilterElementTemplateOptions) => <AmountRangeFilter options={options} />}
+                        style={{ maxWidth: "240px" }}
                     />
                     <Column
                         field="isChecked"

@@ -136,7 +136,7 @@ export default function AddAccountLineDialog() {
 
     if (loading) {
         return (
-            <AppDialog visible size="md" header="Chargement..." onHide={hideDialog}>
+            <AppDialog visible size="md" header="Chargement..." onHide={hideDialog} backToClose={false}>
                 <div>Chargement des options...</div>
             </AppDialog>
         );
@@ -148,6 +148,7 @@ export default function AddAccountLineDialog() {
             header={isEditing ? "Modifier une dépense" : "Ajouter une dépense"}
             footer={footer}
             size="md"
+            backToClose={false}
             onHide={hideDialog}
         >
             <div className="flex flex-col gap-8 pt-5">

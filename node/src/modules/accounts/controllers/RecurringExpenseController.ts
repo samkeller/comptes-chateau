@@ -28,4 +28,11 @@ RecurringExpenseRoutes.post('/save', validateBody(SaveRecurringExpenseSchema), a
     res.json(expense);
 });
 
+RecurringExpenseRoutes.post('/:id/skip', validateParams(IdParamSchema), async (req: Request, res: Response) => {
+    const accountId = getAccountIdFromParams(req.params);
+    const id = Number(req.params.id);
+    const expense = await recurringExpenseService.skipNextOccurrence(accountId, id);
+    res.json(expense);
+});
+
 export default RecurringExpenseRoutes

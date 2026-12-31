@@ -4,7 +4,7 @@ import { RecurringExpense, RecurringExpenseFrequency } from "../entities/Recurri
 import { normalizeApiDateInput } from "../../../utils/ApiDateUtils";
 import UserXpService from "../../core/services/UserXpService";
 import { SaveRecurringExpensePayload } from "@chocosous/shared";
-import { addMonths, addWeeks, addYears } from "date-fns";
+import { computeNextOccurrence } from "../utils/recurringExpenseUtils";
 
 export default class RecurringExpenseService {
     private recurringExpenseRepo;
@@ -77,6 +77,15 @@ export default class RecurringExpenseService {
         return savedExpense;
     }
 
+    async skipNextOccurrence(accountId: number, id: number): Promise<RecurringExpense> {
+        const expense = await this.recurringExpenseRepo.findOneOrFail({
+            where: { id, accountId },
+            relations: ['nature', 'poste']
+        });
+        expense.nextOccurrence = computeNextOccurrence(new Date(expense.nextOccurrence), expense.frequency);
+        return this.recurringExpenseRepo.save(expense);
+    }
+
     /**
      * Récupère les dépenses récurrentes futures pour un compte donné à partir d'une date spécifiée.
      * @param accountId 
@@ -129,23 +138,7 @@ export default class RecurringExpenseService {
 
             while (occurrenceDate <= toDate) {
                 occurrencesCount++;
-
-                switch (item.frequency) {
-                    case RecurringExpenseFrequency.WEEKLY:
-                        occurrenceDate = addWeeks(occurrenceDate, 1);
-                        break;
-                    case RecurringExpenseFrequency.MONTHLY:
-                        occurrenceDate = addMonths(occurrenceDate, 1);
-                        break;
-                    case RecurringExpenseFrequency.QUARTERLY:
-                        occurrenceDate = addMonths(occurrenceDate, 3);
-                        break;
-                    case RecurringExpenseFrequency.YEARLY:
-                        occurrenceDate = addYears(occurrenceDate, 1);
-                        break;
-                    default:
-                        throw new Error(`Unsupported recurring expense frequency: ${item.frequency}`,);
-                }
+                occurrenceDate = computeNextOccurrence(occurrenceDate, item.frequency);
             }
 
 
