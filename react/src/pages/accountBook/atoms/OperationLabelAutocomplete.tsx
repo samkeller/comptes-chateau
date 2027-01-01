@@ -30,7 +30,7 @@ export default function OperationLabelAutocomplete({
     /** Cherche les suggestions d'opérations correspondant au pattern fourni (LIKE). */
     async function searchOperationsSuggestions(event: AutoCompleteCompleteEvent): Promise<void> {
         const query = event.query.trim().toLowerCase();
-        const results = await accountLineCategorizationService.search(query);
+        const results = await accountLineCategorizationService.search(query, accountId);
 
         setSuggestedOperations(toAccountSuggestions(results, accountId));
     }
