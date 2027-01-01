@@ -94,7 +94,7 @@ export default class NotificationService {
     async getForUser(userId: number, now: Date = new Date()): Promise<NotificationDto[]> {
         const [events, states, dismissedKeys, seenKeys] = await Promise.all([
             this.getEvents(userId, now),
-            this.collectFromProviders({ now, manager: this.manager }),
+            this.collectFromProviders({ now, manager: this.manager, userId }),
             this.getKeys(this.dismissalRepo, userId),
             this.getKeys(this.viewRepo, userId),
         ]);

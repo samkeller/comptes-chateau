@@ -3,26 +3,43 @@ import { Account } from "../../../modules/accounts/entities/Account";
 import { AccountLine, AccountLineSource } from "../../../modules/accounts/entities/AccountLine";
 import { AccountLineNature } from "../../../modules/accounts/entities/AccountLineNature";
 import { AccountLinePoste } from "../../../modules/accounts/entities/AccountLinePoste";
+import { AccountUser, AccountUserRole } from "../../../modules/accounts/entities/AccountUser";
 import { BudgetItem } from "../../../modules/accounts/entities/BudgetItem";
 import { RecurringExpense, RecurringExpenseFrequency } from "../../../modules/accounts/entities/RecurringExpense";
-import { EntityFactory } from "../EntityFactory";
+import { EntityFactory, type FactoryInput } from "../EntityFactory";
 
-export class AccountFactory extends EntityFactory<Account> {
+type AccountInput = FactoryInput<Account> & { ownerUserId?: number };
+
+export class AccountFactory extends EntityFactory<Account, never, AccountInput> {
     constructor(manager: EntityManager) {
         super(manager, Account);
     }
 
-    /**
-     * L'id d'un compte n'est pas généré par la base : on prend le suivant.
-     * Date de référence fixe et ancienne : toute opération datée compte dans le solde, et le résultat ne dépend pas du jour.
-     */
-    protected async defaults(sequence: number): Promise<DeepPartial<Account>> {
+    protected defaults(sequence: number): DeepPartial<Account> {
         return {
-            id: (await this.maxOf("id")) + 1,
             label: `Compte ${sequence}`,
             baseLineAmount: 0,
             baseLineEffectiveDate: new Date("2000-01-01"),
+            createdById: 1,
         };
+    }
+
+    protected toAttributes({ ownerUserId, ...attrs }: AccountInput): DeepPartial<Account> {
+        if (ownerUserId !== undefined) {
+            return { ...attrs, createdById: ownerUserId };
+        }
+        return attrs as DeepPartial<Account>;
+    }
+
+    async create(...[input]: [input?: AccountInput]): Promise<Account> {
+        const account = await super.create(input);
+        const userId = input?.ownerUserId ?? account.createdById;
+        await this.manager.getRepository(AccountUser).save({
+            accountId: account.id,
+            userId,
+            role: AccountUserRole.OWNER,
+        });
+        return account;
     }
 }
 

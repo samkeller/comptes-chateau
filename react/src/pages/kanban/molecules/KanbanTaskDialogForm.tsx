@@ -7,9 +7,8 @@ import { getPriorityLabel } from "../atoms/priorityUtils";
 import MarkdownEditor from "../../../components/form/markdown/MarkdownEditor";
 import { AutoComplete } from "primereact/autocomplete";
 import KanbanTagDisplay from "../atoms/KanbanTagDisplay";
-import { MultiSelect } from "primereact/multiselect";
 import { User } from "../../../interfaces/core/User";
-import UserAvatar from "@/components/atoms/UserAvatar";
+import UserMultiSelect from "@/components/form/UserMultiSelect";
 import { SelectItem } from "primereact/selectitem";
 import { useMemo, useState } from "react";
 import { InputText } from "primereact/inputtext";
@@ -150,18 +149,11 @@ export default function KanbanTaskDialogForm({ taskData, setTaskData, allTags, c
                         <label htmlFor="tags-input">Tags</label>
                     </FloatLabel>
                     <FloatLabel className="flex-1">
-                        <MultiSelect
+                        <UserMultiSelect
                             inputId="assignees-input"
-                            value={allUsers.filter(user => taskData.assigneeIds?.includes(user.id))}
-                            options={allUsers}
-                            optionLabel="username"
-                            onChange={v => setTaskData({ ...taskData, assigneeIds: v.value.map((user: User) => user.id) })}
-                            itemTemplate={(option) => option && (
-                                <div className="flex items-center gap-2">
-                                    <UserAvatar user={option} />
-                                    <h2>{option.username}</h2>
-                                </div>
-                            )}
+                            users={allUsers}
+                            selectedUserIds={taskData.assigneeIds ?? []}
+                            onChange={(ids) => setTaskData({ ...taskData, assigneeIds: ids })}
                             className="w-full"
                         />
                         <label htmlFor="assignees-input">Assignés</label>

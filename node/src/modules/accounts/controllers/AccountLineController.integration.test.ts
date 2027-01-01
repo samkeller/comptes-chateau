@@ -568,9 +568,9 @@ describe("AccountLineController /lazy integration", () => {
     });
 
     it("POST creates a transfer: source gets debit line, target gets mirror credit line, visible via /lazy on both accounts", async () => {
-        const targetAccountId = 2;
         const lineRepo = testDataSource.getRepository(AccountLine);
-        await fixtures.accounts.create({ id: targetAccountId, label: "Epargne" });
+        const targetAccount = await fixtures.accounts.create({ label: "Epargne" });
+        const targetAccountId = targetAccount.id;
 
         const response = await request(app)
             .post(`/accounts/${accountId}/operations`)

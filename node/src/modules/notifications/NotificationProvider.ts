@@ -8,6 +8,7 @@ export type NotificationDraft = Omit<NotificationDto, "dismissed" | "seen">;
 export interface NotificationContext {
     now: Date;
     manager: EntityManager;
+    userId: number;
 }
 
 /**

@@ -2,6 +2,7 @@ import { In, Like, type EntityManager } from "typeorm";
 import { Account } from "../../../modules/accounts/entities/Account";
 import { AccountLine } from "../../../modules/accounts/entities/AccountLine";
 import { AccountLinePoste } from "../../../modules/accounts/entities/AccountLinePoste";
+import { AccountUser } from "../../../modules/accounts/entities/AccountUser";
 import { BudgetItem } from "../../../modules/accounts/entities/BudgetItem";
 import { RecurringExpense } from "../../../modules/accounts/entities/RecurringExpense";
 import type { Scenario } from "./Scenario";
@@ -45,6 +46,7 @@ async function clean(manager: EntityManager): Promise<void> {
     await manager.delete(RecurringExpense, { accountId: In(accountIds) });
     await manager.delete(BudgetItem, { account: { id: In(accountIds) } });
     await manager.delete(AccountLinePoste, { accountId: In(accountIds) });
+    await manager.delete(AccountUser, { accountId: In(accountIds) });
     await manager.delete(Account, { id: In(accountIds) });
 }
 

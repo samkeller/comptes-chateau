@@ -5,6 +5,7 @@ import { OPEN_FOOD_FACTS_SYNC_JOB_NAME } from "../../../jobs/syncOpenFoodFacts";
 import { Account } from "../../../modules/accounts/entities/Account";
 import { AccountLine } from "../../../modules/accounts/entities/AccountLine";
 import { AccountLinePoste } from "../../../modules/accounts/entities/AccountLinePoste";
+import { AccountUser } from "../../../modules/accounts/entities/AccountUser";
 import { BudgetItem } from "../../../modules/accounts/entities/BudgetItem";
 import { JobExecutionLog } from "../../../modules/core/entities/JobExecutionLog";
 import { User } from "../../../modules/core/entities/User";
@@ -117,6 +118,7 @@ async function clean(manager: EntityManager): Promise<void> {
         await manager.delete(BudgetItem, { account: { id: In(accountIds) } });
         await manager.delete(AccountLine, { accountId: In(accountIds) });
         await manager.delete(AccountLinePoste, { accountId: In(accountIds) });
+        await manager.delete(AccountUser, { accountId: In(accountIds) });
         await manager.delete(Account, { id: In(accountIds) });
     }
 

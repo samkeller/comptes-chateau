@@ -1,4 +1,5 @@
-export type { AccountDto } from "./AccountDto";
+export type { AccountDto, AccountDetailDto, AccountMemberDto, SaveAccountPayload, AccountDeletionSummary } from "./AccountDto";
+export { AccountDtoSchema, AccountDetailDtoSchema, AccountMemberDtoSchema, SaveAccountSchema } from "./AccountDto";
 
 export { SaveNatureSchema } from "./AccountLineNatureDtos";
 export type { SaveNaturePayload, AccountLineNatureDto } from "./AccountLineNatureDtos";
