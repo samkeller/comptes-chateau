@@ -21,6 +21,7 @@ type NavKey =
     | "account-checks"
     | "account-budget"
     | "automatisations"
+    | "settings"
     | "setup"
     | "stocks"
     | "kanban"

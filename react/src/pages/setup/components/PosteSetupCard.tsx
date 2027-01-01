@@ -210,7 +210,7 @@ export default function PosteSetupCard() {
     };
 
     return (
-        <Card title="Postes de dépense" className="h-full">
+        <Card title="Postes de dépense">
             <div className="mb-4">
                 <Dropdown
                     value={selectedAccountId}

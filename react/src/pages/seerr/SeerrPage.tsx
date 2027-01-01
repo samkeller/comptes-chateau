@@ -5,8 +5,6 @@ import { Card } from "primereact/card";
 import type { SeerrRequestDto, SeerrStatus } from "@chocosous/shared";
 import { PageTemplate } from "../PageTemplate";
 import SeerrService from "@/services/SeerrService";
-import PushPreferencesPanel from "./atoms/PushPreferencesPanel";
-import PushToggleButton from "./atoms/PushToggleButton";
 import SeerrRequestCard from "./atoms/SeerrRequestCard";
 
 const seerrService = new SeerrService();
@@ -34,7 +32,6 @@ export default function SeerrPage() {
     const [requests, setRequests] = useState<SeerrRequestDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [statusFilter, setStatusFilter] = useState<SeerrStatus | null>(null);
-    const [pushSubscribed, setPushSubscribed] = useState(false);
 
     const load = useCallback(() => {
         setLoading(true);
@@ -53,17 +50,9 @@ export default function SeerrPage() {
 
     return (
         <PageTemplate pageTitle="Seerr">
-            <div className="flex flex-col gap-4 pb-20 md:pb-0">
-                <Card
-                    title={
-                        <div className="flex items-center justify-between">
-                            <h2 className="m-0 text-xl font-semibold">Films & Séries</h2>
-                            <PushToggleButton onSubscribedChange={setPushSubscribed} />
-                        </div>
-                    }
-                >
+            <div className="mx-auto flex max-w-3xl flex-col gap-4 pb-20 md:pb-0">
+                <Card title="Films & Séries">
                     <div className="flex flex-col gap-3">
-                        <PushPreferencesPanel visible={pushSubscribed} />
                         <SelectButton
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.value)}

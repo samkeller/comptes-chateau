@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "primereact/button";
+import { InputSwitch } from "primereact/inputswitch";
 import PushNotificationService from "@/services/PushService";
 
 const pushService = new PushNotificationService();
@@ -27,8 +27,12 @@ export default function PushToggleButton({ onSubscribedChange }: Props) {
             updateState("denied");
             return;
         }
-        pushService.getStatus()
-            .then((s) => updateState(s.subscribed ? "subscribed" : "unsubscribed"))
+        navigator.serviceWorker.getRegistration()
+            .then((reg) => {
+                if (!reg) return updateState("unsubscribed");
+                return pushService.getStatus()
+                    .then((s) => updateState(s.subscribed ? "subscribed" : "unsubscribed"));
+            })
             .catch(() => updateState("unsubscribed"));
     }, [updateState]);
 
@@ -49,24 +53,12 @@ export default function PushToggleButton({ onSubscribedChange }: Props) {
 
     if (state === "unsupported") return null;
 
-    const icon = state === "subscribed" ? "pi pi-bell" : "pi pi-bell-slash";
-    const tooltip = state === "denied"
-        ? "Notifications bloquées dans les paramètres du navigateur"
-        : state === "subscribed"
-            ? "Désactiver les notifications push"
-            : "Activer les notifications push";
-
     return (
-        <Button
-            icon={icon}
-            rounded
-            text
-            severity={state === "subscribed" ? "info" : "secondary"}
-            tooltip={tooltip}
-            tooltipOptions={{ position: "left" }}
-            loading={state === "loading"}
-            disabled={state === "denied"}
-            onClick={toggle}
+        <InputSwitch
+            checked={state === "subscribed"}
+            onChange={toggle}
+            disabled={state === "loading" || state === "denied"}
+            tooltip={state === "denied" ? "Notifications bloquées dans les paramètres du navigateur" : undefined}
         />
     );
 }
