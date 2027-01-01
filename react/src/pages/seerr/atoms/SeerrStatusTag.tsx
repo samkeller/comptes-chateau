@@ -3,14 +3,14 @@ import { Tag } from "primereact/tag";
 
 interface StatusDisplay {
     label: string;
-    severity: "success" | "info" | "warn" | "danger" | "secondary";
+    severity: "success" | "info" | "warning" | "danger" | "secondary";
     icon: string;
 }
 
 const STATUS_DISPLAY: Record<SeerrStatus, StatusDisplay> = {
     pending: { label: "Demandé", severity: "secondary", icon: "pi pi-clock" },
     processing: { label: "En cours", severity: "info", icon: "pi pi-spin pi-spinner" },
-    partial: { label: "Partiel", severity: "warn", icon: "pi pi-minus-circle" },
+    partial: { label: "Partiel", severity: "warning", icon: "pi pi-minus-circle" },
     available: { label: "Disponible", severity: "success", icon: "pi pi-check-circle" },
     failed: { label: "Échoué", severity: "danger", icon: "pi pi-times-circle" },
 };
