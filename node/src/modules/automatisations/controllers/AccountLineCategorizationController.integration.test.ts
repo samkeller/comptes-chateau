@@ -20,12 +20,12 @@ describe("AccountLineCategorizationController integration", () => {
 
         const { default: accountLineCategorizationRoutes } = await import("./AccountLineCategorizationController");
 
-        app = createTestApp("/categorization", accountLineCategorizationRoutes);
+        app = createTestApp("/accounts/:accountId/categorization", accountLineCategorizationRoutes);
     });
 
     it("increments user XP by 10 when a rule is created", async () => {
         const response = await request(app)
-            .post("/categorization")
+            .post("/accounts/1/categorization")
             .send({
                 label: "Netflix FR",
                 accountId: 1,
@@ -46,7 +46,7 @@ describe("AccountLineCategorizationController integration", () => {
 
     it("returns hydrated relations after updating a rule", async () => {
         const createdResponse = await request(app)
-            .post("/categorization")
+            .post("/accounts/1/categorization")
             .send({
                 label: "Abonnement sport",
                 accountId: 1,
@@ -56,7 +56,7 @@ describe("AccountLineCategorizationController integration", () => {
         expect(createdResponse.status).toBe(201);
 
         const updateResponse = await request(app)
-            .put(`/categorization/${createdResponse.body.id}`)
+            .put(`/accounts/1/categorization/${createdResponse.body.id}`)
             .send({
                 label: "Abonnement sport",
                 accountId: 1,

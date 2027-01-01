@@ -4,24 +4,22 @@ import AccountLineRule from '@/interfaces/AccountLineRule';
 import type { SaveAccountLineRuleRequest, SearchAccountLineRulePatternRequest, UnmappedAccountLineRuleResponse } from '@chocosous/shared';
 
 export default class AccountLineCategorizationService extends BaseService {
-  getAll(): Promise<AccountLineRule[]> {
-    return axios.get(`${this.apiUrl}/categorization`).then(r => r.data);
+  private accountUrl(accountId: number) {
+    return `${this.apiUrl}/accounts/${accountId}/categorization`;
   }
 
-  /**
-   * Cherches les règles de catégorisation correspondant au pattern fourni (LIKE).
-   * @param pattern 
-   * @returns 
-   */
-  search(pattern: string): Promise<AccountLineRule[]> {
+  getAll(accountId: number): Promise<AccountLineRule[]> {
+    return axios.get(this.accountUrl(accountId)).then(r => r.data);
+  }
 
-    const payload: SearchAccountLineRulePatternRequest = { pattern }
-    return axios.post(`${this.apiUrl}/categorization/search`, payload).then(r => r.data);
+  search(pattern: string, accountId: number): Promise<AccountLineRule[]> {
+    const payload: SearchAccountLineRulePatternRequest = { pattern };
+    return axios.post(`${this.accountUrl(accountId)}/search`, payload).then(r => r.data);
   }
 
   create(
-    label: string,
     accountId: number,
+    label: string,
     posteId?: number | null,
     natureId?: number | null
   ) {
@@ -30,19 +28,15 @@ export default class AccountLineCategorizationService extends BaseService {
       accountId,
       posteId,
       natureId
-    }
+    };
 
-    return axios.post(`${this.apiUrl}/categorization`, payload).then(r => r.data);
+    return axios.post(this.accountUrl(accountId), payload).then(r => r.data);
   }
 
-  /**
-   * Update an existing categorization rule.
-   * Payload may include any of pattern, posteId or natureId.
-   */
   update(
+    accountId: number,
     id: number,
     label: string,
-    accountId: number,
     posteId?: number | null,
     natureId?: number | null
   ) {
@@ -51,15 +45,15 @@ export default class AccountLineCategorizationService extends BaseService {
       accountId,
       posteId,
       natureId
-    }
-    return axios.put(`${this.apiUrl}/categorization/${id}`, payload).then(r => r.data);
+    };
+    return axios.put(`${this.accountUrl(accountId)}/${id}`, payload).then(r => r.data);
   }
 
-  delete(id: number) {
-    return axios.delete(`${this.apiUrl}/categorization/${id}`);
+  delete(accountId: number, id: number) {
+    return axios.delete(`${this.accountUrl(accountId)}/${id}`);
   }
 
-  getAllUnmapped(): Promise<UnmappedAccountLineRuleResponse[]> {
-    return axios.get(`${this.apiUrl}/categorization/unmapped`).then(r => r.data as UnmappedAccountLineRuleResponse[]);
+  getAllUnmapped(accountId: number): Promise<UnmappedAccountLineRuleResponse[]> {
+    return axios.get(`${this.accountUrl(accountId)}/unmapped`).then(r => r.data as UnmappedAccountLineRuleResponse[]);
   }
 }

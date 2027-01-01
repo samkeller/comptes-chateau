@@ -6,10 +6,12 @@ import AccountLineRule from '@/interfaces/AccountLineRule';
 import AccountLineCategorizationService from '../../../services/AccountLineCategorizationService';
 import type { UnmappedAccountLineRuleResponse } from '@chocosous/shared';
 import CategorizationDojo from './organisms/CategorizationDojo';
+import { useAccountId } from '@/hooks/useAccountId';
 
 const accountLineCategorizationService = new AccountLineCategorizationService();
 
 export default function AccountLineCategorization() {
+  const accountId = useAccountId();
 
   const [unmapped, setUnmapped] = useState<UnmappedAccountLineRuleResponse[]>([]);
   const [rules, setRules] = useState<AccountLineRule[]>([]);
@@ -17,12 +19,12 @@ export default function AccountLineCategorization() {
 
   const loadData = useCallback(async () => {
     const [loadedRules, loadedUnmapped] = await Promise.all([
-      accountLineCategorizationService.getAll(),
-      accountLineCategorizationService.getAllUnmapped(),
+      accountLineCategorizationService.getAll(accountId),
+      accountLineCategorizationService.getAllUnmapped(accountId),
     ]);
     setRules(loadedRules);
     setUnmapped(loadedUnmapped);
-  }, []);
+  }, [accountId]);
 
   useEffect(() => {
     // Chargement initial des données de la page (état piloté par l'API).
@@ -50,8 +52,8 @@ export default function AccountLineCategorization() {
   ): Promise<boolean> => {
     try {
       const createdRule = await accountLineCategorizationService.create(
-        pattern,
         accountId,
+        pattern,
         posteId,
         natureId
       );
@@ -82,7 +84,7 @@ export default function AccountLineCategorization() {
     setRules((previous) => previous.filter((rule) => rule.id !== id));
 
     try {
-      await accountLineCategorizationService.delete(id);
+      await accountLineCategorizationService.delete(accountId, id);
       showGlobalToast({ severity: "success", detail: "Règle supprimée." });
     } catch (error) {
       if (existingRule) {
@@ -110,9 +112,9 @@ export default function AccountLineCategorization() {
 
     try {
       const updatedRule = await accountLineCategorizationService.update(
+        accountId,
         id,
         label,
-        accountId,
         posteId,
         natureId
       );

@@ -26,10 +26,11 @@ export const routePaths = {
         recurringExpenses: "/:accountId/budget/recurringExpenses",
         recurringExpenseDialog: "/:accountId/budget/recurringExpenses/:expenseId",
         budgetLines: "/:accountId/budget/budgetLines",
+        postes: "/:accountId/postes",
+        automatisations: "/:accountId/automatisations",
     },
     settings: "/settings",
     setup: "/setup",
-    automatisations: "/automatisations",
     kanban: "/kanban",
     notes: "/notes",
     stocks: {
