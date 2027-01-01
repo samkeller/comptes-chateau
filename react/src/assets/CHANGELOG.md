@@ -205,3 +205,5 @@
 - Préférences push par utilisateur : choisissez quels types de notifications recevoir
 - Import initial : script pour récupérer les demandes existantes depuis Seerr
 - Préparation de la progression des téléchargements (données reçues depuis le homelab)
+- Nouvelle page Réglages : profil (avatar, niveau) et notifications push regroupés, séparés de la configuration du compte
+- Sélection d'avatar repensée : grille compacte avec indication visuelle de l'avatar actif
