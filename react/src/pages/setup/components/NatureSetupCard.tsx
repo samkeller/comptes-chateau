@@ -201,7 +201,7 @@ export default function NatureSetupCard() {
     };
 
     return (
-        <Card title="Natures de dépense" className="h-full">
+        <Card title="Natures de dépense">
             <ConfirmDialog group={NATURE_CONFIRM_GROUP} />
             <DataTable
                 value={tableRows}

@@ -1,0 +1,11 @@
+{
+  "notification_type": "{{notification_type}}",
+  "subject": "{{subject}}",
+  "message": "{{message}}",
+  "image": "{{image}}",
+  "media_type": "{{media_type}}",
+  "media_tmdbid": "{{media_tmdbid}}",
+  "media_status": "{{media_status}}",
+  "request_id": "{{request_id}}",
+  "requestedBy_username": "{{requestedBy_username}}"
+}

@@ -11,5 +11,6 @@ export function notificationTargetPath(target: NotificationTarget): string {
         case "accountDashboard": return generatePath(routePaths.account.dashboard, { accountId: String(target.accountId) });
         case "accountChecks": return generatePath(routePaths.account.accountChecks, { accountId: String(target.accountId) });
         case "budgetOverview": return generatePath(routePaths.account.budgetOverview, { accountId: String(target.accountId) });
+        case "seerr": return routePaths.seerr;
     }
 }

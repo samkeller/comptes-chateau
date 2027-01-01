@@ -1,3 +1,4 @@
+import type { PushPreferencesDto } from "@chocosous/shared";
 import { Column, Entity, ManyToMany, OneToMany, PrimaryGeneratedColumn, Unique } from "typeorm";
 import { KanbanTask } from "../../kanban/entities/KanbanTask";
 import type { UserXpLog } from "./UserXpLog";
@@ -19,6 +20,9 @@ export class User {
 
   @Column({ type: "varchar", length: 255, select: false })
   passwordHash: string;
+
+  @Column({ type: "simple-json", default: '{"seerr_available":true,"seerr_failed":true}' })
+  pushPreferences: PushPreferencesDto;
 
   @ManyToMany(() => KanbanTask, task => task.assignees)
   kanbanAssignedTasks: KanbanTask[];

@@ -24,6 +24,8 @@ import { routePaths } from "./routePaths";
 import StocksPage from "@/pages/stocks/StocksPage";
 import NotesPage from "@/pages/notes/NotesPage";
 import XpLeaderboardPage from "@/pages/xpLeaderboard/XpLeaderboardPage";
+import SeerrPage from "@/pages/seerr/SeerrPage";
+import UserSettingsPage from "@/pages/settings/UserSettingsPage";
 
 const router = createBrowserRouter([
   {
@@ -101,6 +103,11 @@ const router = createBrowserRouter([
         ]
       },
       {
+        path: routePaths.settings,
+        element: <UserSettingsPage />,
+        handle: { navKey: "settings" },
+      },
+      {
         path: routePaths.setup,
         element: <Setup />,
         handle: { navKey: "setup" },
@@ -133,6 +140,11 @@ const router = createBrowserRouter([
         path: routePaths.xpLeaderboard,
         element: <XpLeaderboardPage />,
         handle: { navKey: "xpLeaderboard" },
+      },
+      {
+        path: routePaths.seerr,
+        element: <SeerrPage />,
+        handle: { navKey: "seerr" },
       },
       {
         path: "*",

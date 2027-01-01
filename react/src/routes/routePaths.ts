@@ -27,6 +27,7 @@ export const routePaths = {
         recurringExpenseDialog: "/:accountId/budget/recurringExpenses/:expenseId",
         budgetLines: "/:accountId/budget/budgetLines",
     },
+    settings: "/settings",
     setup: "/setup",
     automatisations: "/automatisations",
     kanban: "/kanban",
@@ -35,4 +36,5 @@ export const routePaths = {
         index: "/stocks",
     },
     xpLeaderboard: "/xpLeaderboard",
+    seerr: "/seerr",
 } as const;

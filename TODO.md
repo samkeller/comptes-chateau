@@ -15,6 +15,10 @@ Project Description
 - [ ] [LOW] /shared - simplifier les exports pour permettre de n'importe que le type voulu et non pas tout depuis '@chocosous/shared' (nécessaire ?) 
 - [ ] [MEDIUM] Ajouter graphique d'ensoillement pour visualiser le temps qui avance et que le soleil progresse
 - [ ] [LOW] Ajouter des évènements/un calendrier simple
+- [ ] [LOW][BUG] Il n'y a pas de raisons qu'un utilisateur ne puisse pas supprimer une note que quelqu'un d'autre a créé ? Surtout qu'on n'affiche jamais dans l'app l'utilisateur créateur, etc.
+- [ ] [LOW] Pgdump -> Faire un fichier de dump dont qu'on est capable de remettre facilement en place depuis la pg dump cli
+- [ ] [MEDIUM] Enregistrer le solde courant de chaque compte en nocturne afin d'afficher des graphiques de l'évolution des différents soldes dans le temps (pourrait être calculé également mais bon) - Quelles autres statistiques ou data serait-il intéressant de logger chaque nuit pour en faire de belles datavisualisations ?
+- [ ] [LOW] Quelles tables/data ne sont jamais utilisés ou affichées dans l'app ? Se poser la question de leur pertinence de les y intégrer et comment.
 
 ### In Progress
 

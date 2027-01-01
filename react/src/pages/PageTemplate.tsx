@@ -9,7 +9,6 @@ import { Sidebar } from "primereact/sidebar";
 import { Button } from "primereact/button";
 import { Menu } from "primereact/menu";
 import AppNavigationMenu from "../components/layout/AppNavigationMenu";
-import UserConfigDialog from "../components/UserConfigDialog";
 import { useConnectedUser } from "../context/useConnectedUser";
 import LocalStorageUtils from "../utils/LocalStorageUtils";
 import ChangelogDialog from "@/components/ChangelogDialog";
@@ -27,7 +26,6 @@ interface PageTemplateProps {
 }
 
 export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
-  const [showConfigDialog, setShowConfigDialog] = useState(false);
   const [showChangelogDialog, setShowChangelogDialog] = useState(false);
   const [isMobileMenuVisible, setIsMobileMenuVisible] = useState(false)
   const [isDesktopMenuVisible, setIsDesktopMenuVisible] = useState(true)
@@ -98,10 +96,6 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
   return (
     <div className="h-dvh flex flex-col overflow-hidden p-safe">
       {
-        showConfigDialog &&
-        <UserConfigDialog hideDialog={() => setShowConfigDialog(false)} />
-      }
-      {
         showChangelogDialog &&
         <ChangelogDialog hideDialog={() => setShowChangelogDialog(false)} />
       }
@@ -137,7 +131,7 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
               {
                 label: "Réglages",
                 icon: "pi pi-cog",
-                command: () => setShowConfigDialog(true),
+                command: () => navigate(routePaths.settings),
               },
               {
                 label: "Changelog",
