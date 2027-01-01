@@ -1,6 +1,7 @@
 import { budgetInsightsDemo } from "./budgetInsightsDemo";
 import { notificationsDemo } from "./notificationsDemo";
 import type { Scenario } from "./Scenario";
+import { seerrDemo } from "./seerrDemo";
 
 /**
  * Scénarios disponibles via `npm run seed`.
@@ -9,4 +10,5 @@ import type { Scenario } from "./Scenario";
 export const scenarios: Scenario[] = [
     notificationsDemo,
     budgetInsightsDemo,
+    seerrDemo,
 ];

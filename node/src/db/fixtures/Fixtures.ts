@@ -12,6 +12,7 @@ import { UserFactory } from "./factories/core";
 import { BanquePostaleImportFactory } from "./factories/externals";
 import { KanbanColumnFactory, KanbanCommentFactory, KanbanTaskFactory } from "./factories/kanban";
 import { NoteFactory } from "./factories/notes";
+import { SeerrRequestFactory } from "./factories/seerr";
 import { StockItemFactory, StockLocationFactory, StockMovementFactory, StockUnitFactory } from "./factories/stocks";
 
 /**
@@ -41,6 +42,7 @@ export class Fixtures {
     readonly stockLocations: StockLocationFactory;
     readonly stockUnits: StockUnitFactory;
     readonly stockMovements: StockMovementFactory;
+    readonly seerrRequests: SeerrRequestFactory;
 
     constructor(readonly manager: EntityManager) {
         this.users = new UserFactory(manager);
@@ -60,5 +62,6 @@ export class Fixtures {
         this.stockLocations = new StockLocationFactory(manager);
         this.stockUnits = new StockUnitFactory(manager);
         this.stockMovements = new StockMovementFactory(manager);
+        this.seerrRequests = new SeerrRequestFactory(manager);
     }
 }
