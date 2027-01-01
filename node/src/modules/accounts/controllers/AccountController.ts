@@ -13,12 +13,20 @@ AccountRoutes.get("/", async (req: Request, res: Response) => {
 });
 
 AccountRoutes.get("/:id/detail", validateParams(IdParamSchema), async (req: Request, res: Response) => {
-    const detail = await new AccountService().getDetail(Number(req.params.id));
+    const userId = requireUserId(req);
+    const accountId = Number(req.params.id);
+    const service = new AccountService();
+    await service.requireMembership(accountId, userId);
+    const detail = await service.getDetail(accountId);
     res.json(detail);
 });
 
 AccountRoutes.get("/:id/deletion-summary", validateParams(IdParamSchema), async (req: Request, res: Response) => {
-    const summary = await new AccountService().getDeletionSummary(Number(req.params.id));
+    const userId = requireUserId(req);
+    const accountId = Number(req.params.id);
+    const service = new AccountService();
+    await service.requireOwnership(accountId, userId);
+    const summary = await service.getDeletionSummary(accountId);
     res.json(summary);
 });
 
@@ -30,12 +38,19 @@ AccountRoutes.post("/", validateBody(SaveAccountSchema), async (req: Request, re
 
 AccountRoutes.put("/:id", validateParams(IdParamSchema), validateBody(SaveAccountSchema), async (req: Request, res: Response) => {
     const userId = requireUserId(req);
-    const account = await new AccountService().update(Number(req.params.id), req.body, userId);
+    const accountId = Number(req.params.id);
+    const service = new AccountService();
+    await service.requireOwnership(accountId, userId);
+    const account = await service.update(accountId, req.body, userId);
     res.json(account);
 });
 
 AccountRoutes.delete("/:id", validateParams(IdParamSchema), async (req: Request, res: Response) => {
-    await new AccountService().delete(Number(req.params.id));
+    const userId = requireUserId(req);
+    const accountId = Number(req.params.id);
+    const service = new AccountService();
+    await service.requireOwnership(accountId, userId);
+    await service.delete(accountId);
     res.status(204).send();
 });
 

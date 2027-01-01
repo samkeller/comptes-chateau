@@ -247,4 +247,18 @@ export default class AccountService {
     async hasAccess(accountId: number, userId: number): Promise<boolean> {
         return this.accountUserRepo.exists({ where: { accountId, userId } });
     }
+
+    async requireMembership(accountId: number, userId: number): Promise<void> {
+        const has = await this.hasAccess(accountId, userId);
+        if (!has) throw forbidden("ACCOUNT_ACCESS_DENIED", "Accès refusé à ce compte");
+    }
+
+    async requireOwnership(accountId: number, userId: number): Promise<void> {
+        const membership = await this.accountUserRepo.findOne({
+            where: { accountId, userId },
+        });
+        if (!membership || membership.role !== AccountUserRole.OWNER) {
+            throw forbidden("ACCOUNT_OWNER_REQUIRED", "Seul un propriétaire peut effectuer cette action");
+        }
+    }
 }
