@@ -4,25 +4,30 @@ import { SaveAccountLineRuleSchema, SearchAccountLineRulePatternSchema } from "@
 import { validateBody, validateParams, IdParamSchema } from "../../core/middlewares/validate";
 import requireUserId from "../../accounts/utils/requireUserId";
 
-const AccountLineCategorizationRoutes = Router();
+const AccountLineCategorizationRoutes = Router({ mergeParams: true });
 const accountLineCategorizationService = new AccountLineCategorizationService();
 
-AccountLineCategorizationRoutes.get('/', async (_req: Request, res: Response) => {
-    const rules = await accountLineCategorizationService.getAll();
+AccountLineCategorizationRoutes.get('/', async (req: Request, res: Response) => {
+    const accountId = Number(req.params.accountId);
+    const rules = await accountLineCategorizationService.getAllByAccount(accountId);
     res.json(rules);
 });
 
 AccountLineCategorizationRoutes.post('/search', validateBody(SearchAccountLineRulePatternSchema), async (req: Request, res: Response) => {
-    res.json(await accountLineCategorizationService.search(req.body.pattern));
+    const accountId = Number(req.params.accountId);
+    res.json(await accountLineCategorizationService.search(req.body.pattern, accountId));
 });
 
-AccountLineCategorizationRoutes.get('/unmapped', async (_req: Request, res: Response) => {
-    const unmapped = await accountLineCategorizationService.getUnmapped();
+AccountLineCategorizationRoutes.get('/unmapped', async (req: Request, res: Response) => {
+    const accountId = Number(req.params.accountId);
+    const unmapped = await accountLineCategorizationService.getUnmappedByAccount(accountId);
     res.json(unmapped);
 });
 
 AccountLineCategorizationRoutes.post('/', validateBody(SaveAccountLineRuleSchema), async (req: Request, res: Response) => {
     const connectedUserId = requireUserId(req);
+    const accountId = Number(req.params.accountId);
+    req.body.accountId = accountId;
 
     const created = await accountLineCategorizationService.create(req.body, connectedUserId);
 
@@ -30,8 +35,9 @@ AccountLineCategorizationRoutes.post('/', validateBody(SaveAccountLineRuleSchema
 });
 
 AccountLineCategorizationRoutes.put('/:id', validateParams(IdParamSchema), validateBody(SaveAccountLineRuleSchema), async (req: Request, res: Response) => {
-
-    const id = Number(req.params.id)
+    const id = Number(req.params.id);
+    const accountId = Number(req.params.accountId);
+    req.body.accountId = accountId;
 
     res.status(201).json(await accountLineCategorizationService.updateById(id, req.body));
 });

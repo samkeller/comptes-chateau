@@ -59,8 +59,8 @@ describe("AccountLineCategorizationService", () => {
     });
 
     it("keeps patterns isolated by account", async () => {
-        const secondAccountId = 2;
-        await fixtures.accounts.create({ id: secondAccountId, label: "Compte B" });
+        const secondAccount = await fixtures.accounts.create({ label: "Compte B" });
+        const secondAccountId = secondAccount.id;
         await seedPattern(TEST_ACCOUNT_ID, "Café Paris", 1);
         const secondPoste = await seedPattern(secondAccountId, "Cafe Paris", 3);
         await fixtures.rules.create({

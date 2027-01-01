@@ -196,6 +196,21 @@
 - Export CSV : ajout de la ligne d'en-têtes de colonnes, manquante jusqu'ici
 - Calendrier : espacement entre le mois et l'année dans l'en-tête du sélecteur de date
 
+## [1.5.0 - 01/01/2027]
+
+### Added
+- Gestion des comptes : création, modification et suppression de comptes depuis la page Configuration
+- Comptes partagés : invitez d'autres utilisateurs comme membres d'un même compte
+- Contrôle d'accès : chaque utilisateur ne voit que les comptes dont il est membre
+- Suppression sécurisée : résumé des données impactées et confirmation par saisie du nom
+- Import Banque Postale : vérification d'accès au compte avant import
+- Notifications filtrées par comptes accessibles
+- Scénario de démo « accounts-demo » pour la base de développement (3 utilisateurs, 3 comptes, 6 mois d'opérations)
+- Navigation restructurée : comptes en accordéon dans le menu latéral, section Outils collapsible, Configuration ancrée en bas
+- Postes déplacés sous chaque compte dans la navigation (au lieu de Configuration)
+- Automatisations (catégorisation) désormais filtrées par compte
+
+
 ## [1.4.0 - 31/12/2026]
 
 ### Added

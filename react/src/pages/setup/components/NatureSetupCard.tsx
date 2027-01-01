@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { DELETE_CONFIRMATION } from "@/components/atoms/primereact/dialog/deleteConfirmation";
 import { AddButton, ConfirmButton, DeleteButton, EditButton } from "@/components/atoms/actions/ActionButtons";
-import { Card } from "primereact/card";
 import { Checkbox, CheckboxChangeEvent } from "primereact/checkbox";
 import { Column } from "primereact/column";
 import { ColorPicker, ColorPickerChangeEvent } from "primereact/colorpicker";
@@ -201,7 +200,7 @@ export default function NatureSetupCard() {
     };
 
     return (
-        <Card title="Natures de dépense">
+        <>
             <ConfirmDialog group={NATURE_CONFIRM_GROUP} />
             <DataTable
                 value={tableRows}
@@ -287,6 +286,6 @@ export default function NatureSetupCard() {
                     )}
                 />
             </DataTable>
-        </Card>
+        </>
     );
 }

@@ -69,9 +69,9 @@ export function accountNotifications(accounts: AccountSituation[], now: Date): N
 
 export const accountNotificationProvider: NotificationProvider = {
     name: "accounts",
-    async collect({ manager, now }) {
+    async collect({ manager, now, userId }) {
         const dashboardService = new DashboardService(manager);
-        const accounts = await new AccountService(manager).getAll();
+        const accounts = await new AccountService(manager).getAllForUser(userId);
         const situations = await Promise.all(accounts.map(async (account) => ({
             id: account.id,
             label: account.label,

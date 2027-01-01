@@ -46,18 +46,21 @@ export default class AccountLineCategorizationService {
         });
     }
 
-    /**
-     * Recherche les règles de catégorisation correspondant au motif (pattern) fourni, après normalisation du motif.
-     * @param pattern 
-     * @returns 
-     */
-    async search(pattern: string): Promise<AccountLineRule[]> {
+    async getAllByAccount(accountId: number): Promise<AccountLineRule[]> {
+        return this.ruleRepo.find({
+            where: { accountId },
+            relations: ["poste", "nature"],
+            order: { pattern: "ASC" },
+        });
+    }
+
+    async search(pattern: string, accountId?: number): Promise<AccountLineRule[]> {
         const cleanPattern = normalizeForMatching(pattern);
 
-        if (!cleanPattern) return []; // Pas de pattern valide, retourner un tableau vide
+        if (!cleanPattern) return [];
 
         return this.ruleRepo.find({
-            where: { pattern: Like(`%${cleanPattern}%`) },
+            where: { pattern: Like(`%${cleanPattern}%`), ...(accountId != null && { accountId }) },
             relations: ["poste", "nature"],
             order: { pattern: "ASC" },
         });
@@ -197,6 +200,11 @@ export default class AccountLineCategorizationService {
             }));
 
         return result;
+    }
+
+    async getUnmappedByAccount(accountId: number): Promise<UnmappedAccountLineRuleResponse[]> {
+        const all = await this.getUnmapped();
+        return all.filter((item) => item.account.id === accountId);
     }
 
     async updateById(id: number, body: SaveAccountLineRuleRequest): Promise<AccountLineRule> {

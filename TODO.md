@@ -19,6 +19,7 @@ Project Description
 - [ ] [LOW] Pgdump -> Faire un fichier de dump dont qu'on est capable de remettre facilement en place depuis la pg dump cli
 - [ ] [MEDIUM] Enregistrer le solde courant de chaque compte en nocturne afin d'afficher des graphiques de l'évolution des différents soldes dans le temps (pourrait être calculé également mais bon) - Quelles autres statistiques ou data serait-il intéressant de logger chaque nuit pour en faire de belles datavisualisations ?
 - [ ] [LOW] Quelles tables/data ne sont jamais utilisés ou affichées dans l'app ? Se poser la question de leur pertinence de les y intégrer et comment.
+- [ ] [MEDIUM] Ajouter le style custom des scrollbars sur chrome (déjà implémenté de manière générique sur firefox)
 
 ### In Progress
 

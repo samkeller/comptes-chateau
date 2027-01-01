@@ -16,7 +16,7 @@ export interface Baseline {
  */
 export async function seedBaseline(fixtures: Fixtures): Promise<Baseline> {
     const user = await fixtures.users.create({ username: "testuser", totalXp: 100 });
-    const account = await fixtures.accounts.create({ id: BASELINE_ACCOUNT_ID, label: "testaccount0" });
+    const account = await fixtures.accounts.create({ label: "testaccount0", ownerUserId: user.id });
 
     if (user.id !== BASELINE_USER_ID) {
         throw new Error(`Socle : utilisateur ${BASELINE_USER_ID} attendu, ${user.id} obtenu (base non vide ?)`);

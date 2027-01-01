@@ -6,10 +6,11 @@ import { TEST_ACCOUNT_ID, fixtures, testDataSource } from "../../../tests/testDb
 import { createTestApp } from "../../../tests/testApp";
 
 const accountId = TEST_ACCOUNT_ID;
-const targetAccountId = 2;
+let targetAccountId: number;
 
 async function seedAccounts(): Promise<void> {
-    await fixtures.accounts.create({ id: targetAccountId, label: "Epargne" });
+    const target = await fixtures.accounts.create({ label: "Epargne" });
+    targetAccountId = target.id;
 }
 
 async function createTransfer(amount: number = 100): Promise<{ id: number; transferGroupId: string }> {

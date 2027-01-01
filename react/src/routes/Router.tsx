@@ -13,6 +13,7 @@ import KanbanPage from "../pages/kanban/KanbanPage";
 import AccountDashboard from "../pages/accountDashboard/AccountDashboard";
 import AccountScopedOutlet from "./AccountScopedOutlet";
 import AccountLineCategorization from "@/pages/accountAutomatisations/accountLineCategorization/AccountLineCategorization";
+import PosteSetupPage from "@/pages/setup/PosteSetupPage";
 import AddAccountLineDialog from "@/pages/accountBook/AddAccountLineDialog";
 import BudgetOverview from "@/pages/budget/budgetOverview/BudgetOverview";
 import RecurringExpenses from "@/pages/budget/recurringExpenses/RecurringExpenses";
@@ -100,6 +101,16 @@ const router = createBrowserRouter([
               },
             ]
           },
+          {
+            path: "postes",
+            element: <PosteSetupPage />,
+            handle: { navKey: "account-postes" },
+          },
+          {
+            path: "automatisations",
+            element: <AccountLineCategorization />,
+            handle: { navKey: "account-automatisations" },
+          },
         ]
       },
       {
@@ -111,11 +122,6 @@ const router = createBrowserRouter([
         path: routePaths.setup,
         element: <Setup />,
         handle: { navKey: "setup" },
-      },
-      {
-        path: routePaths.automatisations,
-        element: <AccountLineCategorization />,
-        handle: { navKey: "automatisations" },
       },
       {
         path: routePaths.stocks.index,

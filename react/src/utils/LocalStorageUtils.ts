@@ -34,6 +34,10 @@ class LocalStorageUtils {
         this.setWithExpiry(LOCAL_STORAGE_KEYS.ACCOUNTS_LIST, JSON.stringify(accounts));
     }
 
+    invalidateAccounts(): void {
+        window.localStorage.removeItem(LOCAL_STORAGE_KEYS.ACCOUNTS_LIST);
+    }
+
     getActiveAccountId(): number | null {
         const rawValue = this.getWithExpiry(LOCAL_STORAGE_KEYS.ACTIVE_ACCOUNT_ID);
         if (!rawValue) {

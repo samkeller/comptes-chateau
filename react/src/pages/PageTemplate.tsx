@@ -45,12 +45,12 @@ export function PageTemplate({ children, pageTitle }: PageTemplateProps) {
   useEffect(() => {
     new AccountService().getAllAccounts().then((fetchedAccounts) => {
       const storedId = localStorageUtils.getActiveAccountId();
-      const resolvedId = storedId ?? fetchedAccounts[0]?.id ?? null;
-      if (resolvedId === null) {
-        throw new Error("No accounts available for the user.");
-      }
+      const validStoredId = storedId && fetchedAccounts.some((a) => a.id === storedId) ? storedId : null;
+      const resolvedId = validStoredId ?? fetchedAccounts[0]?.id ?? null;
 
-      localStorageUtils.setActiveAccountId(resolvedId);
+      if (resolvedId !== null) {
+        localStorageUtils.setActiveAccountId(resolvedId);
+      }
       setAccounts(fetchedAccounts);
       setActiveAccountId(resolvedId);
     });

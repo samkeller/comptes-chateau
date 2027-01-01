@@ -91,8 +91,8 @@ describe("DashboardController /monthly-by-poste integration", () => {
 
 describe("DashboardController monthly-by-poste with incoming transfers", () => {
     let app: ReturnType<typeof createTestApp>;
-    const sourceAccountId = 10;
-    const targetAccountId = 11;
+    let sourceAccountId: number;
+    let targetAccountId: number;
     let posteRevenuId: number;
 
     beforeAll(async () => {
@@ -101,8 +101,10 @@ describe("DashboardController monthly-by-poste with incoming transfers", () => {
     });
 
     beforeEach(async () => {
-        const sourceAccount = await fixtures.accounts.create({ id: sourceAccountId, label: "Source" });
-        const targetAccount = await fixtures.accounts.create({ id: targetAccountId, label: "Cible" });
+        const sourceAccount = await fixtures.accounts.create({ label: "Source" });
+        const targetAccount = await fixtures.accounts.create({ label: "Cible" });
+        sourceAccountId = sourceAccount.id;
+        targetAccountId = targetAccount.id;
         const posteRevenu = await fixtures.postes.create({ accountId: targetAccount.id, label: "Revenu", color: "#aabbcc" });
         posteRevenuId = posteRevenu.id;
 
