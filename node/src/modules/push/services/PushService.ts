@@ -1,9 +1,8 @@
-import { PUSH_PREFERENCE_DEFAULTS, type PushCategory } from "@chocosous/shared";
+import type { PushCategory } from "@chocosous/shared";
 import webpush from "web-push";
 import type { EntityManager, Repository } from "typeorm";
 import { AppDataSource } from "../../../db/dataSource";
 import customLog from "../../../jobs/customLog";
-import { User } from "../../core/entities/User";
 import { PushSubscription } from "../entities/PushSubscription";
 
 export interface PushPayload {
@@ -30,11 +29,9 @@ let configured = false;
 
 export default class PushService {
     private readonly repo: Repository<PushSubscription>;
-    private readonly userRepo: Repository<User>;
 
     constructor(manager: EntityManager = AppDataSource.manager) {
         this.repo = manager.getRepository(PushSubscription);
-        this.userRepo = manager.getRepository(User);
         if (!configured) {
             configure();
             configured = true;
@@ -64,18 +61,12 @@ export default class PushService {
     async sendByCategory(category: PushCategory, payload: PushPayload): Promise<void> {
         if (!isConfigured()) return;
 
-        const subscriptions = await this.repo.find({ relations: { user: true } });
-        const eligible = subscriptions.filter((sub) => {
-            const prefs = sub.user?.pushPreferences ?? PUSH_PREFERENCE_DEFAULTS;
-            return prefs[category] !== false;
-        });
+        const subscriptions = await this.repo
+            .createQueryBuilder("sub")
+            .innerJoin("sub.user", "user")
+            .where(`user."pushPreferences"::json->>:category IS DISTINCT FROM 'false'`, { category })
+            .getMany();
 
-        await this.sendToSubscriptions(eligible, payload);
-    }
-
-    async sendToAll(payload: PushPayload): Promise<void> {
-        if (!isConfigured()) return;
-        const subscriptions = await this.repo.find();
         await this.sendToSubscriptions(subscriptions, payload);
     }
 

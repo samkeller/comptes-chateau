@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { SeerrBootstrapPayloadSchema, SeerrProgressPayloadSchema, SeerrWebhookPayloadSchema } from "@chocosous/shared";
 import { validateBody } from "../../core/middlewares/validate";
@@ -13,7 +14,9 @@ function requireWebhookToken(req: Request, res: Response, next: NextFunction): v
     }
 
     const header = req.headers.authorization;
-    if (!header || header !== `Bearer ${secret}`) {
+    const expected = `Bearer ${secret}`;
+    if (!header || header.length !== expected.length
+        || !crypto.timingSafeEqual(Buffer.from(header), Buffer.from(expected))) {
         res.sendStatus(401);
         return;
     }
