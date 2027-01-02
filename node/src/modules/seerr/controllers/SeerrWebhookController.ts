@@ -23,9 +23,19 @@ function requireWebhookToken(req: Request, res: Response, next: NextFunction): v
     next();
 }
 
+/** Le bouton « Test » de Seerr envoie un payload sans média, que le schéma refuserait. */
+function acknowledgeTestNotification(req: Request, res: Response, next: NextFunction): void {
+    if (req.body?.notification_type === "TEST_NOTIFICATION") {
+        res.sendStatus(204);
+        return;
+    }
+    next();
+}
+
 SeerrWebhookRoutes.post(
     "/webhook",
     requireWebhookToken,
+    acknowledgeTestNotification,
     validateBody(SeerrWebhookPayloadSchema),
     async (req: Request, res: Response, next: NextFunction) => {
         try {

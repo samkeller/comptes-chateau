@@ -7,7 +7,7 @@ Ce dossier contient la configuration du webhook Seerr et les scripts d'import.
 1. Ouvrir Seerr → **Settings** → **Notifications** → **Webhook**
 2. **Enabled** : cocher
 3. **Webhook URL** : `https://<domaine-railway>/api/seerr/webhook`
-4. **Authorization Header** : le token choisi (le même que `SEERR_WEBHOOK_SECRET` sur Railway)
+4. **Authorization Header** : `Bearer <token>`, avec le mot `Bearer` et une espace (le token est la valeur de `SEERR_WEBHOOK_SECRET` sur Railway)
 5. **JSON Payload** : copier le contenu de `webhook-payload.json`
 6. **Notification Types** : cocher au minimum :
    - Request Automatically Approved

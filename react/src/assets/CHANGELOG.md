@@ -222,3 +222,11 @@
 - Préparation de la progression des téléchargements (données reçues depuis le homelab)
 - Nouvelle page Réglages : profil (avatar, niveau) et notifications push regroupés, séparés de la configuration du compte
 - Sélection d'avatar repensée : grille compacte avec indication visuelle de l'avatar actif
+
+
+## [1.4.1 - 02/01/2027]
+
+### Fixes
+- Page Seerr : la progression s'affiche dès que le téléchargement démarre, y compris pour les séries déjà disponibles en partie
+- Page Seerr : un téléchargement terminé affiche « Téléchargé, en attente de rangement » au lieu de « 100 % — 00:00:00 restant »
+- Webhook Seerr : le bouton « Test » de Seerr fonctionne

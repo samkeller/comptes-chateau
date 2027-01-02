@@ -73,14 +73,17 @@ export default class SeerrWebhookService {
 
     async handleProgress(payload: SeerrProgressPayload): Promise<void> {
         for (const item of payload.items) {
+            const target = { tmdbId: item.tmdbId, mediaType: item.mediaType };
             await this.repo.update(
-                { tmdbId: item.tmdbId, mediaType: item.mediaType },
+                target,
                 {
                     downloadedBytes: item.downloadedBytes,
                     totalBytes: item.totalBytes,
                     estimatedTimeLeft: item.estimatedTimeLeft,
                 },
             );
+            // Seerr n'envoie pas de webhook au démarrage du téléchargement : la progression en tient lieu.
+            await this.repo.update({ ...target, status: "pending" }, { status: "processing" });
         }
     }
 
