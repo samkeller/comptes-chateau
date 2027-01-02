@@ -35,6 +35,9 @@ export class SeerrRequest {
     @Column({ type: "varchar", length: 32, nullable: true })
     estimatedTimeLeft: string | null;
 
+    @Column({ type: "varchar", length: 1000, nullable: true })
+    issue: string | null;
+
     @CreateDateColumn()
     createdAt: Date;
 

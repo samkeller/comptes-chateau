@@ -1,6 +1,7 @@
 import type { SeerrRequestDto } from "@chocosous/shared";
 import SeerrStatusTag from "./SeerrStatusTag";
 import SeerrProgressBar from "./SeerrProgressBar";
+import SeerrIssueAlert from "./SeerrIssueAlert";
 
 const PLACEHOLDER_POSTER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='138' fill='%23374151'%3E%3Crect width='92' height='138' rx='4'/%3E%3Ctext x='46' y='69' text-anchor='middle' dominant-baseline='central' font-size='28' fill='%236b7280'%3E🎬%3C/text%3E%3C/svg%3E";
 
@@ -43,7 +44,9 @@ export default function SeerrRequestCard({ request }: SeerrRequestCardProps) {
                     </div>
                     <SeerrStatusTag status={request.status} />
                 </div>
-                <SeerrProgressBar request={request} />
+                {request.issue
+                    ? <SeerrIssueAlert request={request} issue={request.issue} />
+                    : <SeerrProgressBar request={request} />}
                 <span className="mt-auto text-xs text-surface-400">
                     {formatRelativeDate(request.updatedAt)}
                 </span>

@@ -7,7 +7,7 @@ Ce dossier contient la configuration du webhook Seerr et les scripts d'import.
 1. Ouvrir Seerr → **Settings** → **Notifications** → **Webhook**
 2. **Enabled** : cocher
 3. **Webhook URL** : `https://<domaine-railway>/api/seerr/webhook`
-4. **Authorization Header** : le token choisi (le même que `SEERR_WEBHOOK_SECRET` sur Railway)
+4. **Authorization Header** : `Bearer <token>`, avec le mot `Bearer` et une espace (le token est la valeur de `SEERR_WEBHOOK_SECRET` sur Railway)
 5. **JSON Payload** : copier le contenu de `webhook-payload.json`
 6. **Notification Types** : cocher au minimum :
    - Request Automatically Approved
@@ -67,6 +67,9 @@ L'agent homelab (repo séparé, tourne sur le homelab) pousse la progression des
 | `downloadedBytes` | `number` | Octets déjà téléchargés (≥ 0) |
 | `totalBytes` | `number` | Taille totale en octets (> 0) |
 | `estimatedTimeLeft` | `string` | Durée restante estimée, format libre |
+| `issue` | `string \| null` (optionnel) | Message de Radarr/Sonarr quand une intervention humaine est nécessaire |
+
+`items` est l'état complet des files : une demande absente perd sa progression et son alerte. L'agent envoie donc aussi une liste vide.
 
 L'agent doit :
 1. Interroger régulièrement les API Radarr (`GET /api/v3/queue`) et Sonarr (`GET /api/v3/queue`) locales

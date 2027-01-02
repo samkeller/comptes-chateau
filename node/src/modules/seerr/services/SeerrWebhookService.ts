@@ -1,5 +1,5 @@
 import type { SeerrBootstrapPayload, SeerrMediaType, SeerrProgressPayload, SeerrStatus, SeerrWebhookPayload } from "@chocosous/shared";
-import type { EntityManager, Repository } from "typeorm";
+import { IsNull, Not, type EntityManager, type Repository } from "typeorm";
 import { AppDataSource } from "../../../db/dataSource";
 import customLog from "../../../jobs/customLog";
 import NotificationService from "../../notifications/services/NotificationService";
@@ -12,6 +12,13 @@ const MEDIA_STATUS_MAP: Record<string, SeerrStatus> = {
     PROCESSING: "processing",
     PARTIALLY_AVAILABLE: "partial",
     AVAILABLE: "available",
+};
+
+const NO_PROGRESS = {
+    downloadedBytes: null,
+    totalBytes: null,
+    estimatedTimeLeft: null,
+    issue: null,
 };
 
 const PUSH_WORTHY_TYPES = new Set(["MEDIA_AVAILABLE", "MEDIA_FAILED"]);
@@ -48,9 +55,7 @@ export default class SeerrWebhookService {
             existing.posterUrl = payload.image || existing.posterUrl;
             existing.seerrRequestId = payload.request_id ?? existing.seerrRequestId;
             if (status === "available" || status === "failed") {
-                existing.downloadedBytes = null;
-                existing.totalBytes = null;
-                existing.estimatedTimeLeft = null;
+                Object.assign(existing, NO_PROGRESS);
             }
             await this.repo.save(existing);
         } else {
@@ -73,14 +78,29 @@ export default class SeerrWebhookService {
 
     async handleProgress(payload: SeerrProgressPayload): Promise<void> {
         for (const item of payload.items) {
+            const target = { tmdbId: item.tmdbId, mediaType: item.mediaType };
             await this.repo.update(
-                { tmdbId: item.tmdbId, mediaType: item.mediaType },
+                target,
                 {
                     downloadedBytes: item.downloadedBytes,
                     totalBytes: item.totalBytes,
                     estimatedTimeLeft: item.estimatedTimeLeft,
+                    issue: item.issue ?? null,
                 },
             );
+            // Seerr n'envoie pas de webhook au démarrage du téléchargement : la progression en tient lieu.
+            await this.repo.update({ ...target, status: "pending" }, { status: "processing" });
+        }
+        await this.clearFinishedDownloads(payload);
+    }
+
+    /** Une demande sortie des files Radarr/Sonarr ne doit garder ni progression ni alerte périmées. */
+    private async clearFinishedDownloads(payload: SeerrProgressPayload): Promise<void> {
+        const active = new Set(payload.items.map((item) => `${item.mediaType}:${item.tmdbId}`));
+        const tracked = await this.repo.find({ where: { totalBytes: Not(IsNull()) } });
+        for (const request of tracked) {
+            if (active.has(`${request.mediaType}:${request.tmdbId}`)) continue;
+            await this.repo.update(request.id, NO_PROGRESS);
         }
     }
 
