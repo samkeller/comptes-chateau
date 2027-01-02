@@ -226,6 +226,9 @@
 
 ## [1.4.1 - 02/01/2027]
 
+### Added
+- Page Seerr : « Action requise » signale un téléchargement bloqué dans Radarr ou Sonarr, avec le message d'erreur
+
 ### Fixes
 - Page Seerr : la progression s'affiche dès que le téléchargement démarre, y compris pour les séries déjà disponibles en partie
 - Page Seerr : un téléchargement terminé affiche « Téléchargé, en attente de rangement » au lieu de « 100 % — 00:00:00 restant »

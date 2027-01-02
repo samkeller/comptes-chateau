@@ -67,6 +67,9 @@ L'agent homelab (repo séparé, tourne sur le homelab) pousse la progression des
 | `downloadedBytes` | `number` | Octets déjà téléchargés (≥ 0) |
 | `totalBytes` | `number` | Taille totale en octets (> 0) |
 | `estimatedTimeLeft` | `string` | Durée restante estimée, format libre |
+| `issue` | `string \| null` (optionnel) | Message de Radarr/Sonarr quand une intervention humaine est nécessaire |
+
+`items` est l'état complet des files : une demande absente perd sa progression et son alerte. L'agent envoie donc aussi une liste vide.
 
 L'agent doit :
 1. Interroger régulièrement les API Radarr (`GET /api/v3/queue`) et Sonarr (`GET /api/v3/queue`) locales

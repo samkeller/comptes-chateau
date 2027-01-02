@@ -18,6 +18,7 @@ export class SeerrRequestFactory extends EntityFactory<SeerrRequest> {
             downloadedBytes: null,
             totalBytes: null,
             estimatedTimeLeft: null,
+            issue: null,
         };
     }
 }

@@ -25,10 +25,10 @@ describe("Seerr webhook routes", () => {
 
     afterAll(() => { vi.unstubAllEnvs(); });
 
-    const sendProgress = () => request(app)
+    const sendProgress = (items: object[] = [progressItem]) => request(app)
         .post("/seerr/progress")
         .set("Authorization", AUTHORIZATION)
-        .send({ items: [progressItem] });
+        .send({ items });
 
     const findRequest = () => testDataSource.manager.findOneByOrFail(SeerrRequest, { tmdbId: 550 });
 
@@ -49,6 +49,25 @@ describe("Seerr webhook routes", () => {
         await sendProgress();
 
         expect((await findRequest()).status).toBe("available");
+    });
+
+    it("stores the issue, then clears it once resolved", async () => {
+        await fixtures.seerrRequests.create({ tmdbId: 550, status: "processing" });
+
+        await sendProgress([{ ...progressItem, issue: "Manual Import required" }]);
+        expect((await findRequest()).issue).toBe("Manual Import required");
+
+        await sendProgress();
+        expect((await findRequest()).issue).toBeNull();
+    });
+
+    it("clears progress and issue when the download leaves the queue", async () => {
+        await fixtures.seerrRequests.create({ tmdbId: 550, status: "processing" });
+        await sendProgress([{ ...progressItem, issue: "Manual Import required" }]);
+
+        expect((await sendProgress([])).status).toBe(204);
+
+        expect(await findRequest()).toMatchObject({ status: "processing", downloadedBytes: null, totalBytes: null, issue: null });
     });
 
     it("accepts the Seerr test notification, which carries no media", async () => {

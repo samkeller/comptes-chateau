@@ -23,6 +23,8 @@ export interface SeerrRequestDto {
     totalBytes: number | null;
     /** Durée restante estimée, format libre (ex. "00:12:34"). */
     estimatedTimeLeft: string | null;
+    /** Message de Radarr/Sonarr quand le téléchargement demande une intervention humaine. */
+    issue: string | null;
     createdAt: string;
     updatedAt: string;
 }
@@ -51,8 +53,11 @@ export const SeerrProgressItemSchema = z.object({
     downloadedBytes: z.number().nonnegative(),
     totalBytes: z.number().positive(),
     estimatedTimeLeft: z.string(),
+    /** Absent ou null : rien à signaler. */
+    issue: z.string().max(1000).nullish(),
 });
 
+/** État complet des files : une demande absente de `items` n'est plus en téléchargement. */
 export const SeerrProgressPayloadSchema = z.object({
     items: z.array(SeerrProgressItemSchema).max(200),
 });

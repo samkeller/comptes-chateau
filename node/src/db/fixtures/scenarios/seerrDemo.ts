@@ -2,7 +2,6 @@ import { subDays, subHours, subMinutes } from "date-fns";
 import type { EntityManager } from "typeorm";
 import { Like } from "typeorm";
 import { SeerrRequest } from "../../../modules/seerr/entities/SeerrRequest";
-import type { Fixtures } from "../Fixtures";
 import type { Scenario } from "./Scenario";
 
 const DEMO = "[Démo]";
@@ -35,6 +34,17 @@ export const seerrDemo: Scenario = {
                 totalBytes: 12_000_000_000,
                 estimatedTimeLeft: "2h 15min",
                 updatedAt: subMinutes(now, 2),
+            },
+            {
+                tmdbId: 13,
+                mediaType: "movie",
+                title: `${DEMO} Forrest Gump`,
+                status: "processing",
+                downloadedBytes: 4_000_000_000,
+                totalBytes: 4_000_000_000,
+                estimatedTimeLeft: "00:00:00",
+                issue: "Found matching movie via grab history, but release was matched to movie by ID. Manual Import required",
+                updatedAt: subMinutes(now, 1),
             },
             {
                 tmdbId: 603,
